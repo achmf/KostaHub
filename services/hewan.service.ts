@@ -55,9 +55,11 @@ export async function createHewanLogic(data: any, session: SessionData, override
 }
 
 export async function transferHewanLogic(hewanId: string, toFarmId: string, alasan: string | undefined, session: SessionData) {
-  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId } })
+  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true, penjualan: true } })
   if (!hewan) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && hewan.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
+  const alasanNonaktif = alasanTidakAktif(statusHewan(hewan))
+  if (alasanNonaktif) return { error: alasanNonaktif }
   if (hewan.farmId === toFarmId) return { error: 'Hewan sudah berada di farm tersebut' }
 
   const tagConflict = await prisma.hewan.findUnique({ where: { tag_farmId: { tag: hewan.tag, farmId: toFarmId } } })

@@ -13,6 +13,7 @@ import { getSession } from '@/lib/auth'
 import { TZ } from '@/lib/tanggal'
 import { prisma } from '@/lib/prisma'
 import { rataRataBerat } from '@/lib/statistik'
+import { statusHewan } from '@/lib/hewan-aktif'
 import ExcelJS from 'exceljs'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -794,6 +795,7 @@ export async function GET(req: NextRequest) {
         id: true, tag: true, nama: true, kelamin: true,
         tanggalLahir: true, berat: true, kategori: true,
         kematian: { select: { tanggalMati: true } },
+        penjualan: { select: { id: true } },
         farm: { select: { nama: true } },
         createdAt: true,
       },
@@ -808,8 +810,8 @@ export async function GET(req: NextRequest) {
     const KELAMIN: Record<string, string> = { JANTAN: 'Jantan ♂', BETINA: 'Betina ♀' }
 
     const totalMati   = hewan.filter(h => !!h.kematian).length
-    const totalHidup  = hewan.length - totalMati
-    const avgBeratRaw = rataRataBerat(hewan.map(h => ({ berat: h.berat, mati: !!h.kematian })))
+    const totalHidup  = hewan.filter(h => statusHewan(h) === 'AKTIF').length
+    const avgBeratRaw = rataRataBerat(hewan.map(h => ({ berat: h.berat, mati: statusHewan(h) !== 'AKTIF' })))
     const avgBerat    = avgBeratRaw == null ? '-' : avgBeratRaw.toLocaleString('id-ID', { maximumFractionDigits: 1 })
 
     const ws = wb.addWorksheet('Data Hewan', {
@@ -891,8 +893,8 @@ export async function GET(req: NextRequest) {
       r.getCell(8).font      = { name: 'Calibri', size: 10, color: { argb: `FF${T.forest}` } }
       r.getCell(8).alignment = al.right()
 
-      // Status based on kematian relation
-      const hewanStatus = h.kematian ? 'MATI' : 'HIDUP'
+      // Status: AKTIF / MATI / TERJUAL
+      const hewanStatus = statusHewan(h)
       applyStatus(r.getCell(9), hewanStatus)
 
       r.getCell(10).value    = h.farm?.nama ?? '—'

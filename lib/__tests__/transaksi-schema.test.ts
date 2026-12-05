@@ -14,6 +14,11 @@ describe('penjualanSchema', () => {
   })
   it.each(['0', '-5', ''])('rejects harga %j', (harga) =>
     expect(penjualanSchema.safeParse({ ...jual, harga }).success).toBe(false))
+  it('harga max Int32: 2.147.483.647 lolos, 2.147.483.648 ditolak', () => {
+    expect(penjualanSchema.safeParse({ ...jual, harga: '2.147.483.647' }).success).toBe(true)
+    const r = penjualanSchema.safeParse({ ...jual, harga: '2.147.483.648' })
+    expect(!r.success && r.error.issues[0].message).toBe('Harga terlalu besar')
+  })
   it('blank pembeli rejected with message', () => {
     const r = penjualanSchema.safeParse({ ...jual, pembeli: '   ' })
     expect(!r.success && r.error.issues[0].message).toBe('Nama pembeli wajib diisi')

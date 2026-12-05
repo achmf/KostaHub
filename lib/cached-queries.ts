@@ -34,6 +34,8 @@ export const getCachedDashboardData = unstable_cache(
     const farmFilter = farmId ? { farmId } : {}
     const kematianFarmFilter = farmId ? { hewan: { farmId } } : {}
     const reproduksiFarmFilter = farmId ? { induk: { farmId } } : {}
+    // Hamil hanya dihitung untuk induk yang masih aktif (bukan mati/terjual)
+    const hamilFilter = { induk: { is: { ...HEWAN_AKTIF, ...farmFilter } } }
 
     // ── SINGLE BATCH: all stats in one Promise.all ──
     const [
@@ -60,7 +62,7 @@ export const getCachedDashboardData = unstable_cache(
       prisma.reproduksi.findMany({
         where: {
           status: 'HAMIL',
-          ...(farmId ? { induk: { is: { farmId } } } : {}),
+          ...hamilFilter,
         },
         orderBy: { estimasiLahir: 'asc' },
         take: 5,
@@ -99,9 +101,9 @@ export const getCachedDashboardData = unstable_cache(
         select: { id: true, berat: true },
       }),
       // reproduksiHamil di atas dibatasi 5 baris, jadi jumlahnya dihitung terpisah
-      prisma.reproduksi.count({ where: { status: 'HAMIL', ...reproduksiFarmFilter } }),
+      prisma.reproduksi.count({ where: { status: 'HAMIL', ...hamilFilter } }),
       prisma.reproduksi.count({
-        where: { status: 'HAMIL', estimasiLahir: { gte: startOfToday(), lte: daysFromToday(7) }, ...reproduksiFarmFilter },
+        where: { status: 'HAMIL', estimasiLahir: { gte: startOfToday(), lte: daysFromToday(7) }, ...hamilFilter },
       }),
       // Dalam perawatan = hewan hidup yang masih punya jadwal kontrol lanjutan
       prisma.hewan.count({
@@ -260,7 +262,7 @@ export const getCachedAdminDashboard = unstable_cache(
       // Reproduksi
       prisma.reproduksi.count({ where: { status: 'LAHIR' } }),
       prisma.reproduksi.count({ where: { status: 'GAGAL' } }),
-      prisma.reproduksi.count({ where: { status: 'HAMIL' } }),
+      prisma.reproduksi.count({ where: { status: 'HAMIL', induk: { is: HEWAN_AKTIF } } }),
       // Kategori
       prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { ...HEWAN_AKTIF } }),
     ])
@@ -281,7 +283,7 @@ export const getCachedAdminDashboard = unstable_cache(
       prisma.farm.findMany({
         select: {
           id: true, nama: true, status: true, updatedAt: true,
-          _count: { select: { hewan: true, members: true } },
+          _count: { select: { hewan: { where: HEWAN_AKTIF }, members: true } },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -376,8 +378,8 @@ export const getCachedAdminDashboard = unstable_cache(
     // Farm comparison
     const farmsWithHealth = farms.map(f => {
       const mati = farmKematianMap.get(f.id) ?? 0
-      const total = f._count.hewan
-      const hidup = total - mati
+      const hidup = f._count.hewan // hanya hewan aktif (hidup, belum terjual)
+      const total = hidup + mati
       const healthScore = total > 0 ? Math.round((hidup / total) * 100) : 100
       const mortalityRateFarm = total > 0 ? Math.round((mati / total) * 100) : 0
       return { ...f, aktif: hidup, mati, total, healthScore, mortalityRateFarm }

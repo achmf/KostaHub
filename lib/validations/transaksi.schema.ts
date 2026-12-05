@@ -8,7 +8,7 @@ export const rupiah = z
       const s = String(v ?? '')
       return s.includes('-') ? 0 : Number(s.replace(/\D/g, ''))
     },
-    z.number().int().positive('Harga harus lebih dari 0'),
+    z.number().int().positive('Harga harus lebih dari 0').max(2_147_483_647, 'Harga terlalu besar'),
   ) as z.ZodType<number>
 
 export const rupiahOpsional = z.preprocess(
@@ -17,7 +17,7 @@ export const rupiahOpsional = z.preprocess(
 )
 
 export const penjualanSchema = z.object({
-  tanggalJual: z.coerce.date(),
+  tanggalJual: z.coerce.date({ error: 'Tanggal tidak valid' }),
   harga: rupiah,
   pembeli: z.string().trim().min(1, 'Nama pembeli wajib diisi'),
   kontakPembeli: z.string().optional(),
@@ -25,7 +25,7 @@ export const penjualanSchema = z.object({
 })
 
 export const pembelianSchema = z.object({
-  tanggalBeli: z.coerce.date(),
+  tanggalBeli: z.coerce.date({ error: 'Tanggal tidak valid' }),
   harga: rupiah,
   penjual: z.string().trim().min(1, 'Nama penjual wajib diisi'),
   catatan: z.string().optional(),

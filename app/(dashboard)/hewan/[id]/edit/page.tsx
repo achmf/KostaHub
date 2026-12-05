@@ -2,6 +2,7 @@ import { getFarmSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect, notFound } from 'next/navigation'
 import EditHewanForm from '@/components/Hewan/EditHewanForm'
+import { statusHewan } from '@/lib/hewan-aktif'
 
 export default async function EditHewanPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params
@@ -17,6 +18,7 @@ export default async function EditHewanPage(props: { params: Promise<{ id: strin
         bapak: { select: { id: true, tag: true, nama: true, kelamin: true } },
         induk: { select: { id: true, tag: true, nama: true, kelamin: true } },
         kematian: true,
+        penjualan: { select: { id: true } },
       }
     }),
     prisma.hewan.findMany({
@@ -44,5 +46,5 @@ export default async function EditHewanPage(props: { params: Promise<{ id: strin
     finalSemuaHewan.push(hewan.induk as any)
   }
 
-  return <EditHewanForm hewan={hewan} isMati={!!hewan.kematian} semuaHewan={finalSemuaHewan} />
+  return <EditHewanForm hewan={hewan} isMati={statusHewan(hewan) !== 'AKTIF'} semuaHewan={finalSemuaHewan} />
 }

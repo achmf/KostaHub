@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import type { SessionData } from '@/services/hewan.service'
 import type { PenjualanData } from '@/lib/validations/transaksi.schema'
@@ -19,16 +20,22 @@ export async function catatPenjualanLogic(hewanId: string, data: PenjualanData, 
 
   if (!validasiTanggalTransaksi(data.tanggalJual, hewan.tanggalLahir)) return { error: 'Tanggal penjualan tidak valid' }
 
-  await prisma.penjualanHewan.create({
-    data: {
-      hewanId,
-      tanggalJual: data.tanggalJual,
-      harga: data.harga,
-      pembeli: data.pembeli,
-      kontakPembeli: data.kontakPembeli || null,
-      catatan: data.catatan || null,
-    },
-  })
+  try {
+    await prisma.penjualanHewan.create({
+      data: {
+        hewanId,
+        tanggalJual: data.tanggalJual,
+        harga: data.harga,
+        pembeli: data.pembeli,
+        kontakPembeli: data.kontakPembeli || null,
+        catatan: data.catatan || null,
+      },
+    })
+  } catch (e) {
+    // Dua penjualan bersamaan: unique hewanId menolak yang kedua
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return { error: 'Hewan sudah terjual' }
+    throw e
+  }
   return { success: true }
 }
 
