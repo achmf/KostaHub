@@ -21,6 +21,9 @@ import { HewanAvatarProfile } from '@/components/Hewan/HewanAvatarProfile'
 import { FITUR_RFID } from '@/lib/utils'
 import { HybridTagManager } from '@/components/Hewan/HybridTagManager'
 import { BatalkanKematianButton } from '@/components/Hewan/BatalkanKematianButton'
+import { BatalkanPenjualanButton } from '@/components/Hewan/BatalkanPenjualanButton'
+import { CatatPenjualanButton } from '@/components/Hewan/CatatPenjualanModal'
+import { statusHewan } from '@/lib/hewan-aktif'
 import { umurBulan } from '@/lib/tanggal'
 import { HapusRecordButton } from '@/components/HapusRecordButton'
 import { hapusBeratBadan } from '@/actions/berat'
@@ -76,6 +79,8 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
       rekamMedis: { orderBy: { tanggal: 'desc' }, take: 5 },
       tagsRfid: true,
       kematian: true,
+      penjualan: true,
+      pembelian: true,
     },
   })
 
@@ -83,7 +88,8 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
   if (session.role !== 'SUPER_ADMIN' && hewan.farmId !== session.activeFarmId) redirect('/hewan')
   const canEdit = session.role !== 'DINAS'
 
-  const isMati = !!hewan.kematian
+  const status = statusHewan(hewan)
+  const isMati = status === 'MATI'
   const umur = umurBulan(hewan.tanggalLahir, hewan.kematian?.tanggalMati ?? new Date())
 
   return (
@@ -97,6 +103,9 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
         >
           <ArrowLeft size={16} className="md:w-[14px] md:h-[14px]" /> <span>Kembali ke Populasi</span>
         </Link>
+        {canEdit && status === 'AKTIF' && (
+          <CatatPenjualanButton hewanId={hewan.id} hewanNama={hewan.nama || hewan.tag} hewanTag={hewan.tag} />
+        )}
         {canEdit && (
           <Link href={`/hewan/${hewan.id}/edit`}>
             <KostaButton variant="outline" className="hover:bg-black/5 px-3 md:px-4">
@@ -129,7 +138,9 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
               </Badge>
               {isMati
                 ? <Badge variant="rose" surface="dark">Mati</Badge>
-                : <Badge variant="emerald" surface="dark">Hidup</Badge>
+                : status === 'TERJUAL'
+                  ? <Badge variant="amber" surface="dark">Terjual</Badge>
+                  : <Badge variant="emerald" surface="dark">Hidup</Badge>
               }
               <Badge variant="ink" surface="dark">{hewan.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}</Badge>
             </div>
@@ -183,6 +194,27 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
               </div>
             </div>
             {canEdit && <BatalkanKematianButton hewanId={hewan.id} hewanNama={hewan.nama || hewan.tag} />}
+          </div>
+        </KostaCard>
+      )}
+
+      {/* Penjualan info card (only if sold) */}
+      {status === 'TERJUAL' && hewan.penjualan && (
+        <KostaCard className="p-5 sm:p-6 mb-5" style={{ borderColor: 'rgba(63,91,58,0.25)', background: 'rgba(63,91,58,0.04)' }}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="mb-3">
+                <KostaSectionLabel>CATATAN PENJUALAN</KostaSectionLabel>
+              </div>
+              <div className="space-y-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+                <div><span className="opacity-55 mr-2">Tanggal:</span>{hewan.penjualan.tanggalJual.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+                <div><span className="opacity-55 mr-2">Harga:</span>Rp {hewan.penjualan.harga.toLocaleString('id-ID')}</div>
+                <div><span className="opacity-55 mr-2">Pembeli:</span>{hewan.penjualan.pembeli}</div>
+                {hewan.penjualan.kontakPembeli && <div><span className="opacity-55 mr-2">Kontak:</span>{hewan.penjualan.kontakPembeli}</div>}
+                {hewan.penjualan.catatan && <div><span className="opacity-55 mr-2">Catatan:</span>{hewan.penjualan.catatan}</div>}
+              </div>
+            </div>
+            {canEdit && <BatalkanPenjualanButton hewanId={hewan.id} hewanNama={hewan.nama || hewan.tag} />}
           </div>
         </KostaCard>
       )}
