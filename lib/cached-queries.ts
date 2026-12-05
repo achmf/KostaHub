@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from './prisma'
 import { awalHariWIB } from './tanggal'
 import { rataRataBerat } from './statistik'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 // ─── Revalidation windows ────────────────────────────────────
 const REVALIDATE_SHORT = 30   // 30 detik — dashboard data
@@ -54,8 +55,8 @@ export const getCachedDashboardData = unstable_cache(
       dalamPerawatan,
     ] = await Promise.all([
       prisma.hewan.count({ where: farmFilter }),
-      prisma.hewan.count({ where: { kategori: 'INDUKAN', kematian: { is: null }, ...farmFilter } }),
-      prisma.hewan.count({ where: { kategori: 'PEJANTAN', kematian: { is: null }, ...farmFilter } }),
+      prisma.hewan.count({ where: { kategori: 'INDUKAN', ...HEWAN_AKTIF, ...farmFilter } }),
+      prisma.hewan.count({ where: { kategori: 'PEJANTAN', ...HEWAN_AKTIF, ...farmFilter } }),
       prisma.kematianHewan.count({ where: kematianFarmFilter }),
       prisma.reproduksi.findMany({
         where: {
@@ -86,7 +87,7 @@ export const getCachedDashboardData = unstable_cache(
       prisma.hewan.groupBy({
         by: ['kategori'],
         _count: true,
-        where: { kematian: { is: null }, ...farmFilter },
+        where: { ...HEWAN_AKTIF, ...farmFilter },
       }),
       prisma.reproduksi.count({ where: { status: 'LAHIR', ...reproduksiFarmFilter } }),
       prisma.reproduksi.count({ where: { status: 'GAGAL', ...reproduksiFarmFilter } }),
@@ -95,11 +96,11 @@ export const getCachedDashboardData = unstable_cache(
         select: { hewanId: true },
       }),
       prisma.hewan.findMany({
-        where: farmFilter,
+        where: { ...HEWAN_AKTIF, ...farmFilter },
         select: { id: true, tanggalLahir: true },
       }),
       prisma.hewan.findMany({
-        where: { berat: { not: null }, ...farmFilter },
+        where: { berat: { not: null }, ...HEWAN_AKTIF, ...farmFilter },
         select: { id: true, berat: true },
       }),
       // reproduksiHamil di atas dibatasi 5 baris, jadi jumlahnya dihitung terpisah
@@ -109,7 +110,7 @@ export const getCachedDashboardData = unstable_cache(
       }),
       // Dalam perawatan = hewan hidup yang masih punya jadwal kontrol lanjutan
       prisma.hewan.count({
-        where: { kematian: { is: null }, rekamMedis: { some: { tanggalLanjut: { gte: startOfToday() } } }, ...farmFilter },
+        where: { ...HEWAN_AKTIF, rekamMedis: { some: { tanggalLanjut: { gte: startOfToday() } } }, ...farmFilter },
       }),
     ])
 
@@ -249,7 +250,7 @@ export const getCachedAdminDashboard = unstable_cache(
       prisma.farm.count(),
       prisma.farm.count({ where: { status: 'AKTIF' } }),
       prisma.user.count({ where: { deletedAt: null, approvalStatus: 'APPROVED' } }),
-      prisma.hewan.count({ where: { kematian: { is: null } } }),
+      prisma.hewan.count({ where: { ...HEWAN_AKTIF } }),
       prisma.kematianHewan.count(),
       prisma.farm.count({ where: { status: 'NONAKTIF', deletedAt: null, rejectionReason: null } }),
       prisma.user.count({ where: { role: 'OWNER', deletedAt: null } }),
@@ -267,7 +268,7 @@ export const getCachedAdminDashboard = unstable_cache(
       prisma.reproduksi.count({ where: { status: 'GAGAL' } }),
       prisma.reproduksi.count({ where: { status: 'HAMIL' } }),
       // Kategori
-      prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { kematian: { is: null } } }),
+      prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { ...HEWAN_AKTIF } }),
     ])
 
     // ── Second batch: heavier queries ──
@@ -484,10 +485,10 @@ export const getCachedAdminAnalytics = unstable_cache(
       prisma.hewan.groupBy({
         by: ['farmId', 'kategori'],
         _count: true,
-        where: { kematian: { is: null } },
+        where: { ...HEWAN_AKTIF },
       }),
       prisma.kematianHewan.findMany({ select: { hewanId: true } }),
-      prisma.hewan.findMany({ select: { id: true, tanggalLahir: true, farmId: true } }),
+      prisma.hewan.findMany({ where: { ...HEWAN_AKTIF }, select: { id: true, tanggalLahir: true, farmId: true } }),
       prisma.rekamMedis.findMany({
         select: { diagnosis: true, kategori: true },
         take: 1000,

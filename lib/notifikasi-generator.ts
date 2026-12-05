@@ -8,6 +8,7 @@ import { prisma } from './prisma'
 import { pushToFarm } from './push'
 import { awalHariWIB } from './tanggal'
 import type { TipeNotifikasi } from '@prisma/client'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 const HARI = 24 * 60 * 60 * 1000
 const MAKS_PER_JENIS = 20
@@ -91,7 +92,7 @@ async function kontrolMedisDue(now: Date, farmId: string): Promise<Kandidat[]> {
     where: {
       tanggalLanjut: { gte: awalHariWIB(now), lte: new Date(now.getTime() + 3 * HARI) },
       butuhNotifikasi: true,
-      hewan: { farmId, kematian: { is: null } },
+      hewan: { farmId, ...HEWAN_AKTIF },
     },
     include: { hewan: { select: { tag: true, nama: true } } },
     orderBy: { tanggalLanjut: 'asc' },
@@ -114,7 +115,7 @@ async function kelahiranMendekat(now: Date, farmId: string): Promise<Kandidat[]>
     where: {
       status: 'HAMIL',
       estimasiLahir: { gte: awalHariWIB(now), lte: new Date(now.getTime() + 7 * HARI) },
-      induk: { farmId, kematian: { is: null } },
+      induk: { farmId, ...HEWAN_AKTIF },
     },
     include: { induk: { select: { tag: true, nama: true } } },
     orderBy: { estimasiLahir: 'asc' },
@@ -137,7 +138,7 @@ async function kehamilanTelat(now: Date, farmId: string): Promise<Kandidat[]> {
     where: {
       status: 'HAMIL',
       estimasiLahir: { lt: awalHariWIB(now) },
-      induk: { farmId, kematian: { is: null } },
+      induk: { farmId, ...HEWAN_AKTIF },
     },
     include: { induk: { select: { tag: true, nama: true } } },
     orderBy: { estimasiLahir: 'desc' },
@@ -160,7 +161,7 @@ async function penimbanganTerlambat(now: Date, farmId: string): Promise<Kandidat
   const hewan = await prisma.hewan.findMany({
     where: {
       farmId,
-      kematian: { is: null },
+      ...HEWAN_AKTIF,
       createdAt: { lte: batas },
       beratHistory: { none: { tanggal: { gte: batas } } },
     },

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import AdminMapClient from '@/components/Admin/AdminMapClient'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,7 +32,7 @@ export default async function AdminMapPage() {
 
   // Hitung di database: hewan hidup per farm+kategori, dan hewan mati per farm
   const [hidupGrouped, matiGrouped] = await Promise.all([
-    prisma.hewan.groupBy({ by: ['farmId', 'kategori'], where: { kematian: { is: null } }, _count: true }),
+    prisma.hewan.groupBy({ by: ['farmId', 'kategori'], where: { ...HEWAN_AKTIF }, _count: true }),
     prisma.hewan.groupBy({ by: ['farmId'], where: { kematian: { isNot: null } }, _count: true }),
   ])
   const hidupFarm = new Map<string, number>()

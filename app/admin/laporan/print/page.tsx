@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import AdminPrintClient from '@/components/Admin/AdminPrintClient'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export const metadata = { title: 'Cetak Laporan — Admin KostaHub' }
 
@@ -16,7 +17,7 @@ export default async function PrintPage() {
     prisma.farm.count(),
     prisma.farm.count({ where: { status: 'AKTIF' } }),
     prisma.user.count({ where: { deletedAt: null } }),
-    prisma.hewan.count({ where: { kematian: { is: null } } }),
+    prisma.hewan.count({ where: { ...HEWAN_AKTIF } }),
     prisma.kematianHewan.count(),
     prisma.farm.count({ where: { status: 'NONAKTIF', deletedAt: null, rejectionReason: null } }),
     prisma.farm.count({ where: { createdAt: { gte: thisMonthStart } } }),
@@ -26,12 +27,12 @@ export default async function PrintPage() {
     prisma.farm.findMany({
       select: {
         id: true, nama: true, status: true, alamat: true, createdAt: true,
-        _count: { select: { hewan: { where: { kematian: { is: null } } }, members: true } },
+        _count: { select: { hewan: { where: { ...HEWAN_AKTIF } }, members: true } },
       },
       orderBy: { createdAt: 'desc' },
       take: 50,
     }),
-    prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { kematian: { is: null } } }),
+    prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { ...HEWAN_AKTIF } }),
   ])
 
   // totalHewan hanya hewan hidup; penyebut = semua hewan yang pernah tercatat

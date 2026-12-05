@@ -3,6 +3,7 @@ import { hariIniWIB } from '@/lib/tanggal'
 import { cekOrangTua } from '@/lib/aturan-silsilah'
 import { ambilOrangTua, getAncestorIds } from '@/lib/silsilah'
 import { type Kelamin, type KategoriHewan } from '@prisma/client'
+import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 export type SessionData = { role: string; activeFarmId?: string | null }
 
@@ -68,11 +69,12 @@ export async function transferHewanLogic(hewanId: string, toFarmId: string, alas
 export async function editHewanLogic(hewanId: string, data: any, session: SessionData) {
   const existing = await prisma.hewan.findUnique({ 
     where: { id: hewanId },
-    include: { tagsRfid: { where: { status: 'AKTIF' } }, kematian: true }
+    include: { tagsRfid: { where: { status: 'AKTIF' } }, kematian: true, penjualan: true }
   })
   if (!existing) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && existing.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
-  if (existing.kematian) return { error: 'Hewan sudah tercatat mati' }
+  const alasan = alasanTidakAktif(statusHewan(existing))
+  if (alasan) return { error: alasan }
 
   if (data.tag !== existing.tag) {
     const checkTag = await prisma.hewan.findUnique({ where: { tag_farmId: { tag: data.tag, farmId: existing.farmId } } })

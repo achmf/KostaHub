@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { TambahBeratForm } from '@/components/Berat/TambahBeratForm'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function TambahBeratPage(props: { searchParams: Promise<{ hewanId?: string; farmId?: string }> }) {
   const session = await getFarmSession()
@@ -16,7 +17,7 @@ export default async function TambahBeratPage(props: { searchParams: Promise<{ h
   const farmFilter = farmId ? { farmId } : {}
 
   const hewanList = await prisma.hewan.findMany({
-    where: { kematian: { is: null }, ...farmFilter },
+    where: { ...HEWAN_AKTIF, ...farmFilter },
     select: { id: true, tag: true, nama: true }
   })
 

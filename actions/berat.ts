@@ -5,6 +5,7 @@ import { lewatHariIniWIB } from '@/lib/tanggal'
 import { withAuth, withMutationAuth } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { invalidateBerat } from '@/lib/cache-invalidation'
+import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
@@ -19,12 +20,13 @@ export const addBeratBadan = withMutationAuth(async (session, formData: FormData
   const hewanId = formData.get('hewanId') as string
   if (!hewanId) return { error: 'Hewan tidak dipilih' }
 
-  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true } })
+  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true, penjualan: true } })
   if (!hewan) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && hewan.farmId !== session.activeFarmId) {
     return { error: 'Akses ditolak' }
   }
-  if (hewan.kematian) return { error: 'Hewan sudah tercatat mati' }
+  const alasan = alasanTidakAktif(statusHewan(hewan))
+  if (alasan) return { error: alasan }
 
   const parsed = beratSchema.safeParse({
     berat: (formData.get('berat') as string | null)?.replace(',', '.') || undefined,

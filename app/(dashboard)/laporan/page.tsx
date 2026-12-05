@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import LaporanClient from './LaporanClient'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function LaporanPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const session = await getFarmSession()
@@ -116,14 +117,14 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     }),
     // Ternak Hidup: populasi sebenarnya (kematian is null), sama dengan dashboard
     prisma.hewan.findMany({
-      where: { kematian: { is: null }, ...hewanFarmFilter },
+      where: { ...HEWAN_AKTIF, ...hewanFarmFilter },
       include: { farm: { select: { nama: true } } },
       orderBy: { createdAt: 'desc' },
       take: 100,
     }),
     // Total memakai filter yang sama dengan tabelnya
     prisma.hewan.count({ where: hewanFarmFilter }),
-    prisma.hewan.count({ where: { kematian: { is: null }, ...hewanFarmFilter } }),
+    prisma.hewan.count({ where: { ...HEWAN_AKTIF, ...hewanFarmFilter } }),
     prisma.kematianHewan.count({ where: farmId ? { hewan: { farmId } } : {} }),
     prisma.transferHewan.count({ where: farmId ? { OR: [{ fromFarmId: farmId }, { toFarmId: farmId }] } : {} }),
     prisma.rekamMedis.count({ where: medisFarmFilter }),
