@@ -57,6 +57,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
   const [kategori, setKategori] = useState('')
   const [bapakId, setBapakId] = useState('')
   const [indukId, setIndukId] = useState('')
+  const [asal, setAsal] = useState('LAHIR')
 
   const KELAMIN_LABELS: Record<string, string> = { JANTAN: '♂ Jantan', BETINA: '♀ Betina' }
   const KATEGORI_LABELS: Record<string, string> = { ANAKAN: 'Anakan', DARA: 'Dara', JANTAN_MUDA: 'Jantan Muda', INDUKAN: 'Indukan', PEJANTAN: 'Pejantan' }
@@ -179,6 +180,43 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
               <label style={labelStyle}>BERAT BADAN (KG)</label>
               <input name="berat" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Angka, contoh 32,5" placeholder="0,0" style={inputStyle} />
             </div>
+          </div>
+
+          <div>
+            <label style={labelStyle}>HARGA TAKSIRAN (RP, OPSIONAL)</label>
+            <input name="hargaTaksiran" type="text" inputMode="numeric" placeholder="3.500.000" style={inputStyle} />
+          </div>
+
+          <div className="space-y-4">
+            <label style={labelStyle}>ASAL HEWAN</label>
+            <div className="flex gap-6" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="asal" value="LAHIR" checked={asal === 'LAHIR'} onChange={() => setAsal('LAHIR')} /> Lahir di farm
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="radio" name="asal" value="BELI" checked={asal === 'BELI'} onChange={() => setAsal('BELI')} /> Dibeli
+              </label>
+            </div>
+            {asal === 'BELI' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label style={labelStyle}>TANGGAL BELI *</label>
+                  <DatePickerField name="tanggalBeli" required disableFuture placeholder="Pilih tanggal beli" />
+                </div>
+                <div>
+                  <label style={labelStyle}>HARGA BELI (RP) *</label>
+                  <input required name="hargaBeli" type="text" inputMode="numeric" placeholder="3.500.000" style={inputStyle} />
+                </div>
+                <div>
+                  <label style={labelStyle}>PENJUAL *</label>
+                  <input required name="penjual" autoComplete="off" style={inputStyle} />
+                </div>
+                <div>
+                  <label style={labelStyle}>CATATAN</label>
+                  <input name="catatanBeli" autoComplete="off" style={inputStyle} />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* ASAL USUL / Silsilah */}

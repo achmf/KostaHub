@@ -26,3 +26,13 @@ describe('hewanSchema kategori vs kelamin', () => {
       expect(bad(k, c).success).toBe(true)
   })
 })
+
+describe('hewanSchema.hargaTaksiran', () => {
+  it('"3.500.000" -> 3500000', () => expect(hewanSchema.parse({ ...valid, hargaTaksiran: '3.500.000' }).hargaTaksiran).toBe(3500000))
+  it('empty string -> undefined, valid', () => {
+    const r = hewanSchema.safeParse({ ...valid, hargaTaksiran: '' })
+    expect(r.success).toBe(true)
+    if (r.success) expect(r.data.hargaTaksiran).toBeUndefined()
+  })
+  it('"0" rejected', () => expect(hewanSchema.safeParse({ ...valid, hargaTaksiran: '0' }).success).toBe(false))
+})

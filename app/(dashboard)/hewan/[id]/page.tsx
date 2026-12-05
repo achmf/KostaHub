@@ -153,6 +153,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
             {[
               { icon: <Calendar size={12} />, l: 'TANGGAL LAHIR', v: hewan.tanggalLahir.toLocaleDateString('id-ID'), sub: `${umur} bulan` },
               { icon: <Scale size={12} />, l: 'BERAT TERKINI', v: hewan.berat ? `${hewan.berat} kg` : '—', sub: 'tertimbang terakhir' },
+              ...(hewan.hargaTaksiran ? [{ icon: <Scale size={12} />, l: 'HARGA TAKSIRAN', v: `Rp ${hewan.hargaTaksiran.toLocaleString('id-ID')}`, sub: 'estimasi nilai' }] : []),
               { icon: <MapPin size={12} />, l: 'FARM', v: hewan.farm.nama.replace('Farm ', ''), sub: 'lokasi terdaftar' },
               { icon: <Stethoscope size={12} />, l: 'REKAM MEDIS', v: `${hewan.rekamMedis.length}`, sub: 'catatan tersimpan' },
             ].map((c) => (
@@ -215,6 +216,21 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
               </div>
             </div>
             {canEdit && <BatalkanPenjualanButton hewanId={hewan.id} hewanNama={hewan.nama || hewan.tag} />}
+          </div>
+        </KostaCard>
+      )}
+
+      {/* Pembelian info card (only if bought from outside) */}
+      {hewan.pembelian && (
+        <KostaCard className="p-5 sm:p-6 mb-5">
+          <div className="mb-3">
+            <KostaSectionLabel>PEMBELIAN</KostaSectionLabel>
+          </div>
+          <div className="space-y-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+            <div><span className="opacity-55 mr-2">Tanggal:</span>{hewan.pembelian.tanggalBeli.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+            <div><span className="opacity-55 mr-2">Harga:</span>Rp {hewan.pembelian.harga.toLocaleString('id-ID')}</div>
+            <div><span className="opacity-55 mr-2">Penjual:</span>{hewan.pembelian.penjual}</div>
+            {hewan.pembelian.catatan && <div><span className="opacity-55 mr-2">Catatan:</span>{hewan.pembelian.catatan}</div>}
           </div>
         </KostaCard>
       )}
