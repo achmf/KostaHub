@@ -811,6 +811,7 @@ export async function GET(req: NextRequest) {
 
     const totalMati   = hewan.filter(h => !!h.kematian).length
     const totalHidup  = hewan.filter(h => statusHewan(h) === 'AKTIF').length
+    const totalTerjual = hewan.filter(h => statusHewan(h) === 'TERJUAL').length
     const avgBeratRaw = rataRataBerat(hewan.map(h => ({ berat: h.berat, mati: statusHewan(h) !== 'AKTIF' })))
     const avgBerat    = avgBeratRaw == null ? '-' : avgBeratRaw.toLocaleString('id-ID', { maximumFractionDigits: 1 })
 
@@ -842,6 +843,7 @@ export async function GET(req: NextRequest) {
         { label: 'Total Hewan', value: hewan.length,  color: T.forest },
         { label: 'Hidup',       value: totalHidup,    color: T.moss   },
         { label: 'Mati',        value: totalMati,     color: T.red    },
+        { label: 'Terjual',     value: totalTerjual,  color: T.blue   },
         { label: 'Rata Berat',  value: `${avgBerat} kg`, color: T.ochre },
       ],
     })
