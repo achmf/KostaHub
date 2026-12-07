@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { type PenyebabKematian } from '@prisma/client'
 import type { SessionData } from '@/services/hewan.service'
 import { lewatHariIniWIB } from '@/lib/tanggal'
+import { alasanTidakAktif } from '@/lib/hewan-aktif'
 
 export type CatatKematianData = {
   tanggalMati: Date
@@ -13,9 +14,10 @@ export type CatatKematianData = {
  * Catat kematian hewan. Satu hewan hanya bisa mati satu kali (dijaga oleh @unique di DB).
  */
 export async function catatKematianLogic(hewanId: string, data: CatatKematianData, session: SessionData) {
-  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId } })
+  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { penjualan: { select: { id: true } } } })
   if (!hewan) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && hewan.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
+  if (hewan.penjualan) return { error: alasanTidakAktif('TERJUAL') }
 
   const existing = await prisma.kematianHewan.findUnique({ where: { hewanId } })
   if (existing) return { error: 'Hewan ini sudah tercatat mati' }

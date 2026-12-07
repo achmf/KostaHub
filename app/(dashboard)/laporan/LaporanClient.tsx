@@ -255,6 +255,20 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
         </div>
       </KostaCard>
 
+      <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {[
+          { label: 'Penjualan', n: totals?.terjualJumlah ?? 0, total: totals?.terjualTotal ?? 0, color: '#5B7FA6' },
+          { label: 'Pembelian', n: totals?.belianJumlah ?? 0, total: totals?.belianTotal ?? 0, color: palette.ochre },
+        ].map(c => (
+          <KostaCard key={c.label} className="p-4">
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.6 }}>{c.label}</div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 15, fontWeight: 600, color: c.color }}>
+              {c.n} ekor · Rp {c.total.toLocaleString('id-ID')}
+            </div>
+          </KostaCard>
+        ))}
+      </div>
+
       <div className="mb-5 flex flex-row items-center justify-between gap-3 sm:gap-4 mt-5">
         <SearchBar placeholder="Cari tag atau nama ternak..." />
         <span className="shrink-0" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.4 }}>100 data terbaru</span>

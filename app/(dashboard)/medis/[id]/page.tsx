@@ -5,6 +5,7 @@ import { ArrowLeft, Edit, Calendar, Activity, Eye, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { Badge, KostaCard, KostaButton } from '@/components/KostaUI'
 import { RekamMedisHistory } from '@/components/Hewan/RekamMedisHistory'
+import { statusHewan } from '@/lib/hewan-aktif'
 
 
 
@@ -20,6 +21,7 @@ export default async function RekamMedisHewanPage(props: { params: Promise<{ id:
       farm: true,
       rekamMedis: { orderBy: { tanggal: 'desc' } },
       kematian: true,
+      penjualan: { select: { id: true } },
     },
   })
 
@@ -70,7 +72,8 @@ export default async function RekamMedisHewanPage(props: { params: Promise<{ id:
                 <Badge variant={hewan.kelamin === 'JANTAN' ? 'ink' : 'cream'} surface="dark">
                   {hewan.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}
                 </Badge>
-                {!hewan.kematian && <Badge variant="emerald" surface="dark">Hidup</Badge>}
+                {statusHewan(hewan) === 'AKTIF' && <Badge variant="emerald" surface="dark">Hidup</Badge>}
+                {statusHewan(hewan) === 'TERJUAL' && <Badge variant="amber" surface="dark">Terjual</Badge>}
                 {hewan.kematian && <Badge variant="rose" surface="dark">Mati</Badge>}
               </div>
             </div>

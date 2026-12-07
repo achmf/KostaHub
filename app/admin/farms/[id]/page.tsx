@@ -23,6 +23,7 @@ import AdminFarmDetailHewanList from '@/components/Admin/AdminFarmDetailHewanLis
 import AdminFarmPopulasiChart from '@/components/Admin/AdminFarmPopulasiChart'
 import { KostaCard, KostaSectionLabel, Badge } from '@/components/KostaUI'
 import { palette } from '@/lib/palette'
+import { statusHewan } from '@/lib/hewan-aktif'
 
 // Extra palette tokens not exported from KostaUI
 const extra = {
@@ -111,6 +112,7 @@ export default async function AdminFarmDetailPage({
             berat: true,
             createdAt: true,
             kematian: { select: { tanggalMati: true, penyebab: true } },
+            penjualan: { select: { id: true } },
           },
           orderBy: { createdAt: 'desc' },
         },
@@ -158,10 +160,10 @@ export default async function AdminFarmDetailPage({
     }),
   ])
 
-  const totalSemua = farm._count.hewan
-  const hewanHidup = totalSemua - matiCount
+  const hidupList = farm.hewan.filter(h => statusHewan(h) === 'AKTIF')
+  const hewanHidup = hidupList.length
+  const totalSemua = hewanHidup + matiCount
   const mortalityRate = totalSemua > 0 ? Math.round((matiCount / totalSemua) * 100) : 0
-  const hidupList = farm.hewan.filter(h => !h.kematian)
   const byKategori = Object.entries(
     hidupList.reduce<Record<string, number>>((acc, h) => {
       acc[h.kategori] = (acc[h.kategori] ?? 0) + 1

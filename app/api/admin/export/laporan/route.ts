@@ -9,6 +9,7 @@
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 import ExcelJS from 'exceljs'
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
@@ -308,15 +309,14 @@ export async function GET() {
 
   const farmDetails = await Promise.all(
     farms.map(async (farm) => {
-      const [totalHewan, mati, hamil, totalMedis, lahir] = await Promise.all([
-        prisma.hewan.count({ where: { farmId: farm.id } }),
+      const [aktif, mati, hamil, totalMedis, lahir] = await Promise.all([
+        prisma.hewan.count({ where: { farmId: farm.id, ...HEWAN_AKTIF } }),
         prisma.kematianHewan.count({ where: { hewan: { farmId: farm.id } } }),
         prisma.reproduksi.count({ where: { induk: { farmId: farm.id }, status: 'HAMIL' } }),
         prisma.rekamMedis.count({ where: { hewan: { farmId: farm.id } } }),
         prisma.reproduksi.count({ where: { induk: { farmId: farm.id }, status: 'LAHIR' } }),
       ])
-      const aktif    = totalHewan - mati
-      const total    = totalHewan
+      const total    = aktif + mati
       const mortality = total > 0 ? Math.round((mati / total) * 100) : 0
       const health   = healthScore(aktif, mati)
       return { ...farm, aktif, mati, hamil, totalMedis, lahir, mortality, health, total }

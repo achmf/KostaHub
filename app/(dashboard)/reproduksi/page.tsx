@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { KostaPageHeader, KostaButton, KostaSectionLabel } from '@/components/KostaUI'
 import { palette } from '@/lib/palette'
 import ReproduksiClient from './ReproduksiClient'
+import { statusHewan } from '@/lib/hewan-aktif'
 
 
 
@@ -26,13 +27,14 @@ export default async function ReproduksiPage(props: {
   const reproduksiList = await prisma.reproduksi.findMany({
     where: farmFilter,
     include: {
-      induk: { select: { id: true, tag: true, nama: true, farm: { select: { nama: true } } } },
+      induk: { select: { id: true, tag: true, nama: true, farm: { select: { nama: true } }, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } },
       pejantan: { select: { id: true, tag: true, nama: true } },
     },
     orderBy: { estimasiLahir: 'asc' },
   })
 
-  const hamil = reproduksiList.filter((r) => r.status === 'HAMIL').length
+  // Induk yang sudah dijual tetap berstatus HAMIL (riwayat), tapi bukan kehamilan berjalan di farm ini
+  const hamil = reproduksiList.filter((r) => r.status === 'HAMIL' && statusHewan(r.induk) === 'AKTIF').length
   const lahir = reproduksiList.filter((r) => r.status === 'LAHIR').length
   const gagal = reproduksiList.filter((r) => r.status === 'GAGAL').length
   // Hanya kehamilan yang sudah selesai (lahir/gagal) — yang masih hamil belum punya hasil

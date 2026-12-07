@@ -157,6 +157,10 @@ export default function EditHewanForm({
                 placeholder="Pilih tanggal lahir"
               />
             </div>
+            <div>
+              <label style={labelStyle}>HARGA TAKSIRAN (RP)</label>
+              <input name="hargaTaksiran" type="text" inputMode="numeric" defaultValue={hewan.hargaTaksiran ?? ''} placeholder="3.500.000" style={inputStyle} />
+            </div>
           </div>
 
           {/* ASAL USUL / Silsilah */}

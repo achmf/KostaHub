@@ -17,13 +17,14 @@ const palette = {
 }
 
 import { getSession } from '@/lib/auth'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await props.searchParams).q ?? '').trim().toLowerCase()
   const session = await getSession()
   const farms = await prisma.farm.findMany({
     include: {
-      _count: { select: { members: true, hewan: { where: { kematian: { is: null } } } } },
+      _count: { select: { members: true, hewan: { where: { ...HEWAN_AKTIF } } } },
     },
     orderBy: { createdAt: 'desc' },
   })

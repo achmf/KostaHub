@@ -3,10 +3,12 @@ import { hariIniWIB } from '@/lib/tanggal'
 import { cekOrangTua } from '@/lib/aturan-silsilah'
 import { ambilOrangTua, getAncestorIds } from '@/lib/silsilah'
 import { type Kelamin, type KategoriHewan } from '@prisma/client'
+import { statusHewan, alasanTidakAktif, validasiTanggalTransaksi } from '@/lib/hewan-aktif'
+import type { PembelianData } from '@/lib/validations/transaksi.schema'
 
 export type SessionData = { role: string; activeFarmId?: string | null }
 
-export async function createHewanLogic(data: any, session: SessionData, overrideFarmId?: string) {
+export async function createHewanLogic(data: any, session: SessionData, overrideFarmId?: string, pembelian?: PembelianData) {
   const farmId = session.role === 'SUPER_ADMIN' ? overrideFarmId : session.activeFarmId
   if (!farmId) return { error: 'Farm harus dipilih' }
 
@@ -29,6 +31,9 @@ export async function createHewanLogic(data: any, session: SessionData, override
   })
   if (errOrtu) return { error: errOrtu }
 
+  // Validasi sebelum menulis apa pun; pembelian dibuat nested sehingga satu transaksi dengan hewan
+  if (pembelian && !validasiTanggalTransaksi(pembelian.tanggalBeli, data.tanggalLahir)) return { error: 'Tanggal pembelian tidak valid' }
+
   await prisma.hewan.create({
     data: {
       tag: data.tag,
@@ -37,20 +42,24 @@ export async function createHewanLogic(data: any, session: SessionData, override
       kategori: data.kategori as KategoriHewan,
       berat: typeof data.berat === 'number' ? data.berat : null,
       ...(typeof data.berat === 'number' && { beratHistory: { create: { tanggal: new Date(hariIniWIB()), berat: data.berat, catatan: 'Berat awal' } } }),
+      hargaTaksiran: data.hargaTaksiran ?? null,
       tanggalLahir: data.tanggalLahir,
       farmId,
       bapakId: data.bapakId || null,
       indukId: data.indukId || null,
-      ...(data.rfidUid && { tagsRfid: { create: { rfidUid: data.rfidUid } } })
+      ...(data.rfidUid && { tagsRfid: { create: { rfidUid: data.rfidUid } } }),
+      ...(pembelian && { pembelian: { create: { tanggalBeli: pembelian.tanggalBeli, harga: pembelian.harga, penjual: pembelian.penjual, catatan: pembelian.catatan || null } } }),
     }
   })
   return { success: true }
 }
 
 export async function transferHewanLogic(hewanId: string, toFarmId: string, alasan: string | undefined, session: SessionData) {
-  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId } })
+  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true, penjualan: true } })
   if (!hewan) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && hewan.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
+  const alasanNonaktif = alasanTidakAktif(statusHewan(hewan))
+  if (alasanNonaktif) return { error: alasanNonaktif }
   if (hewan.farmId === toFarmId) return { error: 'Hewan sudah berada di farm tersebut' }
 
   const tagConflict = await prisma.hewan.findUnique({ where: { tag_farmId: { tag: hewan.tag, farmId: toFarmId } } })
@@ -68,11 +77,12 @@ export async function transferHewanLogic(hewanId: string, toFarmId: string, alas
 export async function editHewanLogic(hewanId: string, data: any, session: SessionData) {
   const existing = await prisma.hewan.findUnique({ 
     where: { id: hewanId },
-    include: { tagsRfid: { where: { status: 'AKTIF' } }, kematian: true }
+    include: { tagsRfid: { where: { status: 'AKTIF' } }, kematian: true, penjualan: true }
   })
   if (!existing) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && existing.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
-  if (existing.kematian) return { error: 'Hewan sudah tercatat mati' }
+  const alasan = alasanTidakAktif(statusHewan(existing))
+  if (alasan) return { error: alasan }
 
   if (data.tag !== existing.tag) {
     const checkTag = await prisma.hewan.findUnique({ where: { tag_farmId: { tag: data.tag, farmId: existing.farmId } } })
@@ -118,6 +128,7 @@ export async function editHewanLogic(hewanId: string, data: any, session: Sessio
         nama: data.nama || null,
         kelamin: data.kelamin as Kelamin,
         kategori: data.kategori as KategoriHewan,
+        hargaTaksiran: data.hargaTaksiran ?? null,
         tanggalLahir: data.tanggalLahir,
         bapakId: data.bapakId || null,
         indukId: data.indukId || null,

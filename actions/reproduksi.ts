@@ -11,6 +11,7 @@ import { withMutationAuth } from '@/lib/auth'
 import { invalidateHewan, invalidateNotifikasi, invalidateReproduksi } from '@/lib/cache-invalidation'
 import { hasilLahirSchema } from '@/lib/validations/reproduksi.schema'
 import { lewatHariIniWIB, umurBulan } from '@/lib/tanggal'
+import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 export type TambahReproduksiState = {
   warning?: boolean
@@ -35,7 +36,7 @@ export const tambahReproduksi = withMutationAuth(async (session, formData: FormD
   if (pejantan.kelamin !== 'JANTAN') return { error: 'Bapak harus jantan' }
   if (induk.kelamin !== 'BETINA') return { error: 'Induk harus betina' }
   if (pejantan.farmId !== induk.farmId) return { error: 'Orang tua harus dari farm yang sama' }
-  if (pejantan.mati || ortu.get(indukId)?.mati) return { error: 'Induk/pejantan sudah mati' }
+  if (pejantan.tidakAktif || ortu.get(indukId)?.tidakAktif) return { error: 'Induk/pejantan sudah mati atau terjual' }
   const rawKawin = formData.get('tanggalKawin')
   if (typeof rawKawin !== 'string' || !rawKawin) return { error: 'Tanggal kawin tidak valid' }
   const tanggalKawin = new Date(rawKawin)
@@ -91,11 +92,12 @@ export type CatatHasilState = { success: true; jumlahAnak: number } | { error: s
 export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiId: string, formData: FormData): Promise<CatatHasilState> => {
   const repro = await prisma.reproduksi.findUnique({
     where: { id: reproduksiId },
-    include: { induk: { select: { farmId: true, kematian: { select: { id: true } } } } },
+    include: { induk: { select: { farmId: true, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } } },
   })
   if (!repro) return { error: 'Data kehamilan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && repro.induk.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
-  if (repro.induk.kematian) return { error: 'Hewan sudah tercatat mati' }
+  const alasan = alasanTidakAktif(statusHewan(repro.induk))
+  if (alasan) return { error: alasan }
   if (repro.status !== 'HAMIL') return { error: 'Hasil kehamilan ini sudah pernah dicatat' }
 
   const hasil = formData.get('hasil')

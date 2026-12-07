@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { TambahReproduksiForm } from '@/components/Reproduksi/TambahReproduksiForm'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function TambahReproduksiPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const session = await getFarmSession()
@@ -19,11 +20,11 @@ export default async function TambahReproduksiPage(props: { searchParams: Promis
 
   const [indukan, pejantan] = await Promise.all([
     prisma.hewan.findMany({
-      where: { kematian: { is: null }, kelamin: 'BETINA', tanggalLahir: { lte: batasLahir }, ...farmFilter },
+      where: { ...HEWAN_AKTIF, kelamin: 'BETINA', tanggalLahir: { lte: batasLahir }, ...farmFilter },
       select: { id: true, tag: true, nama: true },
     }),
     prisma.hewan.findMany({
-      where: { kematian: { is: null }, kelamin: 'JANTAN', tanggalLahir: { lte: batasLahir }, ...farmFilter },
+      where: { ...HEWAN_AKTIF, kelamin: 'JANTAN', tanggalLahir: { lte: batasLahir }, ...farmFilter },
       select: { id: true, tag: true, nama: true },
     }),
   ])

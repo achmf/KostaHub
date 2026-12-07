@@ -151,13 +151,13 @@ export async function buildSilsilahTree(
   return root || null
 }
 
-/** Data minimal calon orang tua (+ status mati) untuk validasi silsilah. Id kosong diabaikan. */
-export async function ambilOrangTua(ids: (string | undefined | null)[]): Promise<Map<string, OrangTua & { mati: boolean }>> {
+/** Data minimal calon orang tua (+ status mati/terjual) untuk validasi silsilah. Id kosong diabaikan. */
+export async function ambilOrangTua(ids: (string | undefined | null)[]): Promise<Map<string, OrangTua & { tidakAktif: boolean }>> {
   const unik = [...new Set(ids.filter((i): i is string => !!i))]
   if (unik.length === 0) return new Map()
   const rows = await prisma.hewan.findMany({
     where: { id: { in: unik } },
-    select: { id: true, kelamin: true, farmId: true, tanggalLahir: true, kematian: { select: { id: true } } },
+    select: { id: true, kelamin: true, farmId: true, tanggalLahir: true, kematian: { select: { id: true } }, penjualan: { select: { id: true } } },
   })
-  return new Map(rows.map(({ kematian, ...r }) => [r.id, { ...r, mati: !!kematian }]))
+  return new Map(rows.map(({ kematian, penjualan, ...r }) => [r.id, { ...r, tidakAktif: !!kematian || !!penjualan }]))
 }

@@ -99,7 +99,7 @@ model User {
   updatedAt       DateTime       @updatedAt
 
   farms               UserFarm[] // semua role bisa punya banyak farm
-  rekamMedisDitangani RekamMedis[] @relation("DokterPemeriksa")
+  rekamMedisDitangani RekamMedis[]       @relation("DokterPemeriksa")
   pushSubscriptions   PushSubscription[]
 
   @@index([approvalStatus])
@@ -184,6 +184,9 @@ model Hewan {
   beratHistory       BeratBadan[]
   tagsRfid           TagRfid[]
   kematian           KematianHewan?
+  penjualan          PenjualanHewan?
+  pembelian          PembelianHewan?
+  hargaTaksiran      Int?
 
   // Tag unik hanya dalam satu farm yang sama
   @@unique([tag, farmId])
@@ -317,4 +320,33 @@ model KematianHewan {
   updatedAt   DateTime         @updatedAt
 
   @@index([tanggalMati])
+}
+
+model PenjualanHewan {
+  id            String   @id @default(uuid())
+  hewanId       String   @unique
+  hewan         Hewan    @relation(fields: [hewanId], references: [id], onDelete: Cascade)
+  tanggalJual   DateTime
+  harga         Int
+  pembeli       String
+  kontakPembeli String?
+  catatan       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([tanggalJual])
+}
+
+model PembelianHewan {
+  id          String   @id @default(uuid())
+  hewanId     String   @unique
+  hewan       Hewan    @relation(fields: [hewanId], references: [id], onDelete: Cascade)
+  tanggalBeli DateTime
+  harga       Int
+  penjual     String
+  catatan     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tanggalBeli])
 }

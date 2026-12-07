@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Plus, X, Search, Filter } from 'lucide-react'
 import Link from 'next/link'
+import { statusHewan } from '@/lib/hewan-aktif'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 
@@ -36,6 +37,7 @@ type HewanWithRelations = {
   tanggalLahir: Date
   farm: { nama: string }
   kematian: { tanggalMati: Date } | null
+  penjualan: { tanggalJual: Date } | null
   beratHistory?: { id: string; tanggal: Date; berat: number }[]
   _count?: { rekamMedis: number }
   tagsRfid?: { rfidUid: string }[]
@@ -60,8 +62,10 @@ const KATEGORI_VARIANT: Record<string, 'emerald' | 'ink' | 'ochre' | 'moss' | 'a
   JANTAN_MUDA: 'amber',
 }
 
-function StatusBadge({ kematian }: { kematian: { tanggalMati: Date } | null }) {
-  if (kematian) return <Badge variant="rose">Mati</Badge>
+function StatusBadge({ hewan }: { hewan: { kematian: unknown; penjualan: unknown } }) {
+  const s = statusHewan(hewan)
+  if (s === 'MATI') return <Badge variant="rose">Mati</Badge>
+  if (s === 'TERJUAL') return <Badge variant="amber">Terjual</Badge>
   return <Badge variant="emerald">Hidup</Badge>
 }
 
@@ -86,8 +90,10 @@ export function HewanClient({
     const uidQuery = normalisasiUid(q)
     return hewanList.filter((h) => {
       if (kat !== 'ALL' && h.kategori !== kat) return false
-      if (statusFilter === 'MATI' && !h.kematian) return false
-      if (statusFilter === 'HIDUP' && !!h.kematian) return false
+      const st = statusHewan(h)
+      if (statusFilter === 'MATI' && st !== 'MATI') return false
+      if (statusFilter === 'TERJUAL' && st !== 'TERJUAL') return false
+      if (statusFilter === 'HIDUP' && st !== 'AKTIF') return false
       if (kelaminFilter !== 'ALL' && h.kelamin !== kelaminFilter) return false
       if (farmFilter !== 'ALL' && h.farmId !== farmFilter) return false
       if (q) {
@@ -105,7 +111,7 @@ export function HewanClient({
   const activeFilterCount = (kat !== 'ALL' ? 1 : 0) + (statusFilter !== 'HIDUP' ? 1 : 0) + (kelaminFilter !== 'ALL' ? 1 : 0) + (farmFilter !== 'ALL' ? 1 : 0)
 
   const cats = ['ALL', 'INDUKAN', 'PEJANTAN', 'ANAKAN', 'DARA', 'JANTAN_MUDA']
-  const statuses = ['ALL', 'HIDUP', 'MATI']
+  const statuses = ['ALL', 'HIDUP', 'MATI', 'TERJUAL']
   const kelamins = ['ALL', 'JANTAN', 'BETINA']
 
   // Derive unique farms for Super Admin filter
@@ -132,7 +138,8 @@ export function HewanClient({
       options: [
         { value: 'SEMUA', label: 'Semua' },
         { value: 'HIDUP', label: 'Hidup' },
-        { value: 'MATI', label: 'Mati' }
+        { value: 'MATI', label: 'Mati' },
+        { value: 'TERJUAL', label: 'Terjual' }
       ]
     },
     {
@@ -229,7 +236,7 @@ export function HewanClient({
                       </div>
                     </div>
                   </div>
-                  <StatusBadge kematian={h.kematian} />
+                  <StatusBadge hewan={h} />
                 </div>
 
                 {/* Row 2: Info chips */}
@@ -353,7 +360,7 @@ export function HewanClient({
                 </div>
               )}
               <div>
-                <StatusBadge kematian={h.kematian} />
+                <StatusBadge hewan={h} />
               </div>
             </motion.button>
           ))}
