@@ -91,7 +91,8 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
         </div>
 
         {/* Form body */}
-        <form action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        {/* React resets the form DOM after an action; sync asal so the radio and purchase fields don't diverge */}
+        <form action={formAction} onReset={() => setAsal('LAHIR')} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div
               className="px-4 py-3 rounded-xl"
