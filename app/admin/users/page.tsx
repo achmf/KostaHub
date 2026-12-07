@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth'
 import AdminUsersHeader from '@/components/Admin/AdminUsersHeader'
 import ResetPasswordButton from '@/components/Admin/ResetPasswordButton'
 import DeleteUserButton from '@/components/Admin/DeleteUserButton'
+import ChangeRoleButton from '@/components/Admin/ChangeRoleButton'
 import { SearchBar } from '@/components/Layout/SearchBar'
 
 const palette = {
@@ -144,7 +145,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                       Bergabung {new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
-                  {user.id !== session?.id && <div className="mt-2 -ml-2.5 flex flex-wrap"><ResetPasswordButton user={user} />{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
+                  {user.id !== session?.id && <div className="mt-2 -ml-2.5 flex flex-wrap"><ResetPasswordButton user={user} />{(user.role === 'OWNER' || user.role === 'PETUGAS') && <ChangeRoleButton user={{ ...user, role: user.role }} />}{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
                 </div>
               </div>
             )
@@ -234,7 +235,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
 
                     {/* Aksi */}
                     <td className="px-5 py-4">
-                      {user.id !== session?.id && <div className="flex flex-col items-start"><ResetPasswordButton user={user} />{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
+                      {user.id !== session?.id && <div className="flex flex-col items-start"><ResetPasswordButton user={user} />{(user.role === 'OWNER' || user.role === 'PETUGAS') && <ChangeRoleButton user={{ ...user, role: user.role }} />}{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
                     </td>
                   </tr>
                 )
