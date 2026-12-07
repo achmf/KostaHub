@@ -8,17 +8,19 @@ import { withMutationAuth } from '@/lib/auth'
 import { invalidateMedis, invalidateNotifikasi } from '@/lib/cache-invalidation'
 import { generateNotifikasiOtomatis } from '@/lib/notifikasi-generator'
 import { medisSchema } from '@/lib/validations/medis.schema'
+import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 export const tambahRekamMedis = withMutationAuth(async (session, formData: FormData) => {
   const hewanId = formData.get('hewanId') as string
   if (!hewanId) return { error: 'Hewan tidak dipilih' }
 
-  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true } })
+  const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true, penjualan: true } })
   if (!hewan) return { error: 'Hewan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && hewan.farmId !== session.activeFarmId) {
     return { error: 'Akses ditolak' }
   }
-  if (hewan.kematian) return { error: 'Hewan sudah tercatat mati' }
+  const alasan = alasanTidakAktif(statusHewan(hewan))
+  if (alasan) return { error: alasan }
 
   const butuhNotifikasiStr = formData.get('butuhNotifikasi')
   const butuhNotifikasi = butuhNotifikasiStr === 'on' || butuhNotifikasiStr === 'true'

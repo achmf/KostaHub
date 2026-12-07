@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import MapPageClient from '@/components/Map/MapPageClient'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function MapPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const searchParams = await props.searchParams
@@ -34,7 +35,7 @@ export default async function MapPage(props: { searchParams: Promise<{ [key: str
   // Hitung di database: hewan hidup per farm+kategori, dan hewan mati per farm
   const [hidupGrouped, matiGrouped] = rawFarms.length > 0
     ? await Promise.all([
-        prisma.hewan.groupBy({ by: ['farmId', 'kategori'], where: { kematian: { is: null }, ...hewanWhere }, _count: true }),
+        prisma.hewan.groupBy({ by: ['farmId', 'kategori'], where: { ...HEWAN_AKTIF, ...hewanWhere }, _count: true }),
         prisma.hewan.groupBy({ by: ['farmId'], where: { kematian: { isNot: null }, ...hewanWhere }, _count: true }),
       ])
     : [[], []]

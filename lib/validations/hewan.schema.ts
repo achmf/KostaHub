@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { Kelamin, KategoriHewan } from '@prisma/client'
+import { rupiahOpsional } from './transaksi.schema'
 
 export const hewanSchema = z.object({
   tag: z.string().min(1, { message: 'Tag wajib diisi' }),
@@ -10,6 +11,7 @@ export const hewanSchema = z.object({
   // Koma desimal ("32,5") diterima sama dengan titik
   berat: z.preprocess(v => (v === '' || v == null ? undefined : String(v).replace(',', '.')), z.coerce.number().positive({ message: 'Berat harus lebih dari 0' }).optional()),
   tanggalLahir: z.coerce.date({ error: 'Tanggal lahir tidak valid' }),
+  hargaTaksiran: rupiahOpsional,
   bapakId: z.string().optional(),
   indukId: z.string().optional(),
   farmId: z.string().optional(), // Dibutuhkan untuk Super Admin saat tambah

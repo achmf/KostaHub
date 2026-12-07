@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 import { FileText, Building2, Activity, Users, Heart, HeartCrack, Stethoscope, Printer } from 'lucide-react'
 import LaporanExportButton from '@/components/Admin/LaporanExportButton'
 import Link from 'next/link'
@@ -25,7 +26,7 @@ export default async function AdminLaporanPage() {
   const [
     hewanCounts, kematianCounts, hamilCounts, medisCounts, lahirCounts,
   ] = await Promise.all([
-    prisma.hewan.groupBy({ by: ['farmId'], _count: true }),
+    prisma.hewan.groupBy({ by: ['farmId'], _count: true, where: HEWAN_AKTIF }),
     prisma.$queryRawUnsafe<Array<{ farmId: string; count: bigint }>>(
       `SELECT h."farmId", COUNT(*)::bigint as count FROM "KematianHewan" k JOIN "Hewan" h ON k."hewanId" = h."id" GROUP BY h."farmId"`
     ),
@@ -47,12 +48,12 @@ export default async function AdminLaporanPage() {
   const lahirMap = new Map(lahirCounts.map(l => [l.farmId, Number(l.count)]))
 
   const farmDetailList = farms.map(farm => {
-    const totalHewan = hewanMap.get(farm.id) ?? 0
+    const aktif = hewanMap.get(farm.id) ?? 0
     const mati = kematianMap.get(farm.id) ?? 0
     const hamil = hamilMap.get(farm.id) ?? 0
     const totalMedis = medisMap.get(farm.id) ?? 0
     const lahir = lahirMap.get(farm.id) ?? 0
-    const aktif = totalHewan - mati
+    const totalHewan = aktif + mati // pernah tercatat: hidup + mati (terjual tidak dihitung)
     const mortalityRate = totalHewan > 0 ? Math.round((mati / totalHewan) * 100) : 0
     return {
       ...farm,

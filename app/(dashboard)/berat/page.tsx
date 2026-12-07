@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import BeratPageClient from '@/components/Berat/BeratPageClient'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function BeratPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const searchParams = await props.searchParams
@@ -15,7 +16,7 @@ export default async function BeratPage(props: { searchParams: Promise<{ [key: s
   const farmFilter = farmId ? { farmId } : {}
 
   const hewan = await prisma.hewan.findMany({
-    where: { kematian: { is: null }, ...farmFilter },
+    where: { ...HEWAN_AKTIF, ...farmFilter },
     include: {
       // Seluruh riwayat (urut naik) untuk grafik tren & statistik penimbangan
       beratHistory: {

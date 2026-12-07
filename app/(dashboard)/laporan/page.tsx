@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import LaporanClient from './LaporanClient'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function LaporanPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const session = await getFarmSession()
@@ -28,6 +29,7 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     hewanMasuk, hewanKeluar, mutasiData,
     medisData, breedingData, beratData,
     hewanHidup, totalMasuk, totalHidup, totalMati, totalMutasi, totalMedis, totalReproduksi, beratDipantau, reproduksiPerStatus, totalInbreeding,
+    jualRows, beliRows,
   ] = await Promise.all([
     // Farm name lookup
     farmId
@@ -116,14 +118,14 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     }),
     // Ternak Hidup: populasi sebenarnya (kematian is null), sama dengan dashboard
     prisma.hewan.findMany({
-      where: { kematian: { is: null }, ...hewanFarmFilter },
+      where: { ...HEWAN_AKTIF, ...hewanFarmFilter },
       include: { farm: { select: { nama: true } } },
       orderBy: { createdAt: 'desc' },
       take: 100,
     }),
     // Total memakai filter yang sama dengan tabelnya
     prisma.hewan.count({ where: hewanFarmFilter }),
-    prisma.hewan.count({ where: { kematian: { is: null }, ...hewanFarmFilter } }),
+    prisma.hewan.count({ where: { ...HEWAN_AKTIF, ...hewanFarmFilter } }),
     prisma.kematianHewan.count({ where: farmId ? { hewan: { farmId } } : {} }),
     prisma.transferHewan.count({ where: farmId ? { OR: [{ fromFarmId: farmId }, { toFarmId: farmId }] } : {} }),
     prisma.rekamMedis.count({ where: medisFarmFilter }),
@@ -132,6 +134,10 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     // Kartu statistik breeding: hitung dari seluruh data, bukan dari 100 baris tabel
     prisma.reproduksi.groupBy({ by: ['status'], where: reproduksiFarmFilter, _count: { _all: true } }),
     prisma.reproduksi.count({ where: { ...reproduksiFarmFilter, inbreedingWarning: true } }),
+    // Ringkasan jual beli (seluruh riwayat; laporan ini belum punya filter periode)
+    // Dijumlah di JS: SUM Int di database bisa overflow di atas ~2,1 miliar
+    prisma.penjualanHewan.findMany({ where: { hewan: hewanFarmFilter }, select: { harga: true } }),
+    prisma.pembelianHewan.findMany({ where: { hewan: hewanFarmFilter }, select: { harga: true } }),
   ])
 
   const totals = {
@@ -146,6 +152,10 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     reproduksiLahir: reproduksiPerStatus.find((r) => r.status === 'LAHIR')?._count._all ?? 0,
     reproduksiGagal: reproduksiPerStatus.find((r) => r.status === 'GAGAL')?._count._all ?? 0,
     reproduksiInbreeding: totalInbreeding,
+    terjualJumlah: jualRows.length,
+    terjualTotal: jualRows.reduce((s, r) => s + r.harga, 0),
+    belianJumlah: beliRows.length,
+    belianTotal: beliRows.reduce((s, r) => s + r.harga, 0),
   }
 
   const farmName = farmResult?.nama ?? ''

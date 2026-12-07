@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from './prisma'
 import { awalHariWIB } from './tanggal'
 import { rataRataBerat } from './statistik'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 // ─── Revalidation windows ────────────────────────────────────
 const REVALIDATE_SHORT = 30   // 30 detik — dashboard data
@@ -33,6 +34,8 @@ export const getCachedDashboardData = unstable_cache(
     const farmFilter = farmId ? { farmId } : {}
     const kematianFarmFilter = farmId ? { hewan: { farmId } } : {}
     const reproduksiFarmFilter = farmId ? { induk: { farmId } } : {}
+    // Hamil hanya dihitung untuk induk yang masih aktif (bukan mati/terjual)
+    const hamilFilter = { induk: { is: { ...HEWAN_AKTIF, ...farmFilter } } }
 
     // ── SINGLE BATCH: all stats in one Promise.all ──
     const [
@@ -46,21 +49,20 @@ export const getCachedDashboardData = unstable_cache(
       kategoriStats,
       totalLahir,
       totalGagal,
-      hewanMatiIds,
       allHewan,
       allWeights,
       totalHamil,
       lahir7Hari,
       dalamPerawatan,
     ] = await Promise.all([
-      prisma.hewan.count({ where: farmFilter }),
-      prisma.hewan.count({ where: { kategori: 'INDUKAN', kematian: { is: null }, ...farmFilter } }),
-      prisma.hewan.count({ where: { kategori: 'PEJANTAN', kematian: { is: null }, ...farmFilter } }),
+      prisma.hewan.count({ where: { ...HEWAN_AKTIF, ...farmFilter } }),
+      prisma.hewan.count({ where: { kategori: 'INDUKAN', ...HEWAN_AKTIF, ...farmFilter } }),
+      prisma.hewan.count({ where: { kategori: 'PEJANTAN', ...HEWAN_AKTIF, ...farmFilter } }),
       prisma.kematianHewan.count({ where: kematianFarmFilter }),
       prisma.reproduksi.findMany({
         where: {
           status: 'HAMIL',
-          ...(farmId ? { induk: { is: { farmId } } } : {}),
+          ...hamilFilter,
         },
         orderBy: { estimasiLahir: 'asc' },
         take: 5,
@@ -86,44 +88,39 @@ export const getCachedDashboardData = unstable_cache(
       prisma.hewan.groupBy({
         by: ['kategori'],
         _count: true,
-        where: { kematian: { is: null }, ...farmFilter },
+        where: { ...HEWAN_AKTIF, ...farmFilter },
       }),
       prisma.reproduksi.count({ where: { status: 'LAHIR', ...reproduksiFarmFilter } }),
       prisma.reproduksi.count({ where: { status: 'GAGAL', ...reproduksiFarmFilter } }),
-      prisma.kematianHewan.findMany({
-        where: kematianFarmFilter,
-        select: { hewanId: true },
-      }),
       prisma.hewan.findMany({
-        where: farmFilter,
+        where: { ...HEWAN_AKTIF, ...farmFilter },
         select: { id: true, tanggalLahir: true },
       }),
       prisma.hewan.findMany({
-        where: { berat: { not: null }, ...farmFilter },
+        where: { berat: { not: null }, ...HEWAN_AKTIF, ...farmFilter },
         select: { id: true, berat: true },
       }),
       // reproduksiHamil di atas dibatasi 5 baris, jadi jumlahnya dihitung terpisah
-      prisma.reproduksi.count({ where: { status: 'HAMIL', ...reproduksiFarmFilter } }),
+      prisma.reproduksi.count({ where: { status: 'HAMIL', ...hamilFilter } }),
       prisma.reproduksi.count({
-        where: { status: 'HAMIL', estimasiLahir: { gte: startOfToday(), lte: daysFromToday(7) }, ...reproduksiFarmFilter },
+        where: { status: 'HAMIL', estimasiLahir: { gte: startOfToday(), lte: daysFromToday(7) }, ...hamilFilter },
       }),
       // Dalam perawatan = hewan hidup yang masih punya jadwal kontrol lanjutan
       prisma.hewan.count({
-        where: { kematian: { is: null }, rekamMedis: { some: { tanggalLanjut: { gte: startOfToday() } } }, ...farmFilter },
+        where: { ...HEWAN_AKTIF, rekamMedis: { some: { tanggalLanjut: { gte: startOfToday() } } }, ...farmFilter },
       }),
     ])
 
     // ── Derived calculations ──
-    const totalHidup = totalHewan - mati
-    const mortalityRate = totalHewan > 0 ? Math.round((mati / totalHewan) * 100) : 0
+    // totalHewan = hewan aktif (hidup, belum terjual); kematian dibagi hidup + mati
+    const mortalityRate = totalHewan + mati > 0 ? Math.round((mati / (totalHewan + mati)) * 100) : 0
     const totalReproduksiSelesai = totalLahir + totalGagal
     const birthSuccessRate = totalReproduksiSelesai > 0
       ? Math.round((totalLahir / totalReproduksiSelesai) * 100)
       : 0
 
     // Distribusi umur
-    const matiIdSet = new Set(hewanMatiIds.map(k => k.hewanId))
-    const allHewanHidup = allHewan.filter(h => !matiIdSet.has(h.id))
+    const allHewanHidup = allHewan // sudah difilter HEWAN_AKTIF
     const now = new Date()
     const ageGroups = { '0-6 bln': 0, '6-12 bln': 0, '1-2 thn': 0, '2-3 thn': 0, '3+ thn': 0 }
     allHewanHidup.forEach(h => {
@@ -139,7 +136,7 @@ export const getCachedDashboardData = unstable_cache(
       .filter(d => d.value > 0)
 
     // Rata-rata berat (exclude dead animals)
-    const avgBerat = rataRataBerat(allWeights.map(h => ({ berat: h.berat, mati: matiIdSet.has(h.id) })))
+    const avgBerat = rataRataBerat(allWeights.map(h => ({ berat: h.berat, mati: false })))
 
     // Kategori data (hidup saja)
     const kategoriData = kategoriStats.map(k => ({
@@ -152,7 +149,7 @@ export const getCachedDashboardData = unstable_cache(
     })).filter(k => k.value > 0)
 
     return {
-      totalHewan: totalHidup,
+      totalHewan,
       indukan,
       pejantan,
       mati,
@@ -249,7 +246,7 @@ export const getCachedAdminDashboard = unstable_cache(
       prisma.farm.count(),
       prisma.farm.count({ where: { status: 'AKTIF' } }),
       prisma.user.count({ where: { deletedAt: null, approvalStatus: 'APPROVED' } }),
-      prisma.hewan.count({ where: { kematian: { is: null } } }),
+      prisma.hewan.count({ where: { ...HEWAN_AKTIF } }),
       prisma.kematianHewan.count(),
       prisma.farm.count({ where: { status: 'NONAKTIF', deletedAt: null, rejectionReason: null } }),
       prisma.user.count({ where: { role: 'OWNER', deletedAt: null } }),
@@ -265,9 +262,9 @@ export const getCachedAdminDashboard = unstable_cache(
       // Reproduksi
       prisma.reproduksi.count({ where: { status: 'LAHIR' } }),
       prisma.reproduksi.count({ where: { status: 'GAGAL' } }),
-      prisma.reproduksi.count({ where: { status: 'HAMIL' } }),
+      prisma.reproduksi.count({ where: { status: 'HAMIL', induk: { is: HEWAN_AKTIF } } }),
       // Kategori
-      prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { kematian: { is: null } } }),
+      prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { ...HEWAN_AKTIF } }),
     ])
 
     // ── Second batch: heavier queries ──
@@ -286,7 +283,7 @@ export const getCachedAdminDashboard = unstable_cache(
       prisma.farm.findMany({
         select: {
           id: true, nama: true, status: true, updatedAt: true,
-          _count: { select: { hewan: true, members: true } },
+          _count: { select: { hewan: { where: HEWAN_AKTIF }, members: true } },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -381,8 +378,8 @@ export const getCachedAdminDashboard = unstable_cache(
     // Farm comparison
     const farmsWithHealth = farms.map(f => {
       const mati = farmKematianMap.get(f.id) ?? 0
-      const total = f._count.hewan
-      const hidup = total - mati
+      const hidup = f._count.hewan // hanya hewan aktif (hidup, belum terjual)
+      const total = hidup + mati
       const healthScore = total > 0 ? Math.round((hidup / total) * 100) : 100
       const mortalityRateFarm = total > 0 ? Math.round((mati / total) * 100) : 0
       return { ...f, aktif: hidup, mati, total, healthScore, mortalityRateFarm }
@@ -480,14 +477,13 @@ export const getCachedAdminAnalytics = unstable_cache(
     })
 
     // ── ONE groupBy instead of N×6 individual queries ──
-    const [hewanGrouped, hewanMatiIds, allHewan, allMedis] = await Promise.all([
+    const [hewanGrouped, allHewan, allMedis] = await Promise.all([
       prisma.hewan.groupBy({
         by: ['farmId', 'kategori'],
         _count: true,
-        where: { kematian: { is: null } },
+        where: { ...HEWAN_AKTIF },
       }),
-      prisma.kematianHewan.findMany({ select: { hewanId: true } }),
-      prisma.hewan.findMany({ select: { id: true, tanggalLahir: true, farmId: true } }),
+      prisma.hewan.findMany({ where: { ...HEWAN_AKTIF }, select: { id: true, tanggalLahir: true, farmId: true } }),
       prisma.rekamMedis.findMany({
         select: { diagnosis: true, kategori: true },
         take: 1000,
@@ -552,8 +548,7 @@ export const getCachedAdminAnalytics = unstable_cache(
     })
 
     // Distribusi umur
-    const matiIdSet = new Set(hewanMatiIds.map(k => k.hewanId))
-    const allHewanHidup = allHewan.filter(h => !matiIdSet.has(h.id))
+    const allHewanHidup = allHewan // sudah difilter HEWAN_AKTIF
     const now = new Date()
     const ageGroups: Record<string, number> = { '0–6 bln': 0, '6–12 bln': 0, '1–2 thn': 0, '2–3 thn': 0, '3+ thn': 0 }
     allHewanHidup.forEach(h => {

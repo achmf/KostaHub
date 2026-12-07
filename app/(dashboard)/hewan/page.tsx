@@ -23,6 +23,7 @@ export default async function HewanPage(props: { searchParams: Promise<{ [key: s
         take: 3
       },
       _count: { select: { rekamMedis: true } }, // count only, no row fetch
+      penjualan: { select: { tanggalJual: true } },
       kematian: { select: { tanggalMati: true } }, // for status badge: ada = mati, null = hidup
       tagsRfid: { where: { status: 'AKTIF' }, select: { rfidUid: true } }, // pencarian via UID (reader USB)
     },

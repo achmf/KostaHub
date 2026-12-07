@@ -11,6 +11,7 @@ import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import ExcelJS from 'exceljs'
 import { formatTanggalWIB } from '@/lib/tanggal'
+import { statusHewan } from '@/lib/hewan-aktif'
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 
@@ -253,6 +254,8 @@ export async function GET(request: Request) {
       select: {
         tag: true, nama: true, kelamin: true, kategori: true,
         kematian: { select: { tanggalMati: true } },
+        penjualan: { select: { tanggalJual: true, harga: true } },
+        hargaTaksiran: true,
         berat: true, createdAt: true, updatedAt: true,
       },
     }),
@@ -296,8 +299,11 @@ export async function GET(request: Request) {
   ])
 
   // Aggregate
-  const hewanMati    = hewanAll.filter(h => !!h.kematian).length
-  const hewanAktif   = hewanAll.length - hewanMati
+  const hewanMati    = hewanAll.filter(h => statusHewan(h) === 'MATI').length
+  const hewanTerjual = hewanAll.filter(h => statusHewan(h) === 'TERJUAL').length
+  const hewanAktif   = hewanAll.length - hewanMati - hewanTerjual
+  const pendapatan   = hewanAll.reduce((s, h) => s + (h.penjualan?.harga ?? 0), 0)
+  const rupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID')
   const hewanHamil   = breedingAll.filter(b => b.status === 'HAMIL').length
   const totalMedis   = medisAll.length
   const totalBreeding= breedingAll.length
@@ -344,6 +350,8 @@ export async function GET(request: Request) {
     { w: 10, label: 'Kelamin'   },
     { w: 12, label: 'Status'    },
     { w: 10, label: 'Berat (kg)'},
+    { w: 16, label: 'Harga Taksiran'},
+    { w: 16, label: 'Harga Jual'},
     { w: 16, label: 'Tgl Daftar'},
     { w: 16, label: 'Tgl Update'},
   ]
@@ -352,6 +360,8 @@ export async function GET(request: Request) {
   const start1 = buildSheetHeader(ws1, 'Laporan Keluar-Masuk Ternak', `${hewanAll.length} ekor tercatat`, cols1.length, FN, [
     { label: 'Hewan Hidup',  value: hewanAktif,   argb: C.moss  },
     { label: 'Kematian',     value: hewanMati,    argb: C.red   },
+    { label: 'Terjual',      value: hewanTerjual, argb: C.blue  },
+    { label: 'Pendapatan Penjualan', value: rupiah(pendapatan), argb: C.blue },
     { label: 'Total Mutasi', value: mutasiAll.length, argb: C.amber },
   ])
 
@@ -373,9 +383,9 @@ export async function GET(request: Request) {
       fill: rf, align: CTR, border: thinBorder(),
     })
 
-    // Status badge based on kematian
-    const statusText = h.kematian ? 'Mati' : 'Hidup'
-    const ss = statusFont(h.kematian ? 'MATI' : 'AKTIF')
+    const st = statusHewan(h)
+    const statusText = { AKTIF: 'Hidup', MATI: 'Mati', TERJUAL: 'Terjual' }[st]
+    const ss = statusFont(st)
     const statusCell = ws1.getRow(rn).getCell(6)
     statusCell.value     = statusText
     statusCell.font      = { name: 'Calibri', size: 9, bold: true, color: { argb: ss.argb } }
@@ -386,10 +396,16 @@ export async function GET(request: Request) {
     sc(ws1.getRow(rn).getCell(7), h.berat ?? 0, {
       font: { name: 'Calibri', size: 11, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(), numFmt: '0.0',
     })
-    sc(ws1.getRow(rn).getCell(8), formatDate(h.createdAt), {
+    sc(ws1.getRow(rn).getCell(8), h.hargaTaksiran != null ? rupiah(h.hargaTaksiran) : '—', {
+      font: { name: 'Calibri', size: 10, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(),
+    })
+    sc(ws1.getRow(rn).getCell(9), h.penjualan ? rupiah(h.penjualan.harga) : '—', {
+      font: { name: 'Calibri', size: 10, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(),
+    })
+    sc(ws1.getRow(rn).getCell(10), formatDate(h.createdAt), {
       font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder(),
     })
-    sc(ws1.getRow(rn).getCell(9), formatDate(h.updatedAt), {
+    sc(ws1.getRow(rn).getCell(11), formatDate(h.updatedAt), {
       font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder(),
     })
   })

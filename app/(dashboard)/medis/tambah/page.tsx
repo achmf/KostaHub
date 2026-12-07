@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { TambahMedisForm } from '@/components/Medis/TambahMedisForm'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export default async function TambahMedisPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const session = await getFarmSession()
@@ -15,7 +16,7 @@ export default async function TambahMedisPage(props: { searchParams: Promise<{ [
   const farmFilter = farmId ? { farmId } : {}
 
   const hewan = await prisma.hewan.findMany({
-    where: { kematian: { is: null }, ...farmFilter },
+    where: { ...HEWAN_AKTIF, ...farmFilter },
     select: { id: true, tag: true, nama: true }
   })
 

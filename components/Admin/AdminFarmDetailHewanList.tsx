@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Badge, KATEGORI_BADGE_VARIANT } from '@/components/ui/Badge'
+import { statusHewan } from '@/lib/hewan-aktif'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -34,6 +35,7 @@ interface HewanItem {
   berat: number | null
   createdAt: Date | string
   kematian: { tanggalMati: Date | string; penyebab: string } | null
+  penjualan: { id: string } | null
 }
 
 interface Props {
@@ -61,7 +63,9 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
         || (h.nama?.toLowerCase().includes(search.toLowerCase()) ?? false)
       const matchKategori = filterKategori === 'SEMUA' || h.kategori === filterKategori
       const matchStatus = filterStatus === 'SEMUA'
-        || (filterStatus === 'HIDUP' ? !h.kematian : !!h.kematian)
+        || (filterStatus === 'HIDUP' && statusHewan(h) === 'AKTIF')
+        || (filterStatus === 'MATI' && statusHewan(h) === 'MATI')
+        || (filterStatus === 'TERJUAL' && statusHewan(h) === 'TERJUAL')
       return matchSearch && matchKategori && matchStatus
     })
   }, [hewan, search, filterKategori, filterStatus])
@@ -130,13 +134,14 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
         <Select value={filterStatus} onValueChange={v => { setFilterStatus(v ?? 'SEMUA'); setPage(1) }}>
           <SelectTrigger size="sm" className="w-[130px]">
             <SelectValue>
-              {filterStatus === 'SEMUA' ? 'Semua Status' : filterStatus === 'HIDUP' ? 'Hidup' : 'Mati'}
+              {filterStatus === 'SEMUA' ? 'Semua Status' : filterStatus === 'HIDUP' ? 'Hidup' : filterStatus === 'TERJUAL' ? 'Terjual' : 'Mati'}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="SEMUA">Semua Status</SelectItem>
             <SelectItem value="HIDUP">Hidup</SelectItem>
             <SelectItem value="MATI">Mati</SelectItem>
+            <SelectItem value="TERJUAL">Terjual</SelectItem>
           </SelectContent>
         </Select>
 
@@ -216,6 +221,9 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                     </span>
                     {mati && (
                       <Badge variant="error" shape="tag" size="sm">MATI</Badge>
+                    )}
+                    {!mati && h.penjualan && (
+                      <Badge variant="amber" shape="tag" size="sm">TERJUAL</Badge>
                     )}
                   </div>
                 </div>
