@@ -12,7 +12,7 @@ export async function panggilAksi<T>(aksi: () => Promise<T>): Promise<T | { erro
     return hasil
   } catch (e) {
     unstable_rethrow(e)
-    return { error: 'Data belum terkirim. Periksa koneksi internet Anda, lalu coba lagi.' }
+    return { error: 'Data belum terkirim karena koneksi atau server bermasalah. Coba lagi sebentar lagi.' }
   }
 }
 
