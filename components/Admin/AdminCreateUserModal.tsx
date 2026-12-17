@@ -1,5 +1,6 @@
 'use client'
 
+import { BATAS } from '@/lib/batas-kolom'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -30,6 +31,8 @@ interface Props {
   onClose: () => void
 }
 
+const MAKS: Record<string, number> = { name: BATAS.namaOrang, email: BATAS.email, phone: BATAS.telepon, password: BATAS.passwordMaks }
+
 function InputField({
   id, label, icon: Icon, type = 'text', placeholder, required, rightSlot, autoComplete,
 }: {
@@ -59,6 +62,7 @@ function InputField({
         <input
           id={id}
           name={id}
+          maxLength={MAKS[id]}
           type={type}
           placeholder={placeholder}
           required={required}

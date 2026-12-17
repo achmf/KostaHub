@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle, AlertCircle, Loader2, Lock, Eye, EyeOff } from 'lucide-react'
 import { changePassword } from '@/actions/profil'
 import type { ProfileActionState } from '@/actions/profil'
+import { BATAS } from '@/lib/batas-kolom'
 import { KostaButton, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
 
 const initialState: ProfileActionState = {}
@@ -32,6 +33,7 @@ function PasswordInput({
           type={visible ? 'text' : 'password'}
           required
           placeholder={placeholder}
+          maxLength={name === 'currentPassword' ? undefined : BATAS.passwordMaks}
           autoComplete={name === 'currentPassword' ? 'current-password' : 'new-password'}
           style={{
             fontFamily: "'Inter',sans-serif",

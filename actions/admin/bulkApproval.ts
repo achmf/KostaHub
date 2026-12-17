@@ -2,6 +2,7 @@
 
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { BATAS, pesanMaks } from '@/lib/batas-kolom'
 import { revalidatePath } from 'next/cache'
 
 async function requireSuperAdmin() {
@@ -30,6 +31,7 @@ export async function bulkApproveFarms(farmIds: string[]) {
 // ── Bulk Reject Farms ───────────────────────────────────────────────────────
 export async function bulkRejectFarms(farmIds: string[], reason: string) {
   await requireSuperAdmin()
+  if (reason.length > BATAS.alasanTolak) return { error: pesanMaks('Alasan', BATAS.alasanTolak) }
   if (!farmIds.length) return { error: 'Tidak ada farm yang dipilih' }
 
   await prisma.farm.updateMany({

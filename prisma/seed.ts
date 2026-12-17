@@ -1,5 +1,6 @@
 import { PrismaClient, Kelamin, KategoriHewan, KategoriMedis, StatusReproduksi, TipeNotifikasi, PenyebabKematian } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { bentukTag, duaDigitTahunWIB, kodeFarmTeks, type KelaminHewan } from '../lib/tag-hewan'
 
 const prisma = new PrismaClient()
 
@@ -76,7 +77,13 @@ async function main() {
     const kecamatan = kecamatanSerang[i]
     const farmIdx = i + 1
     const farmName = `Farm Kosta ${kecamatan}`
-    const farmKode = `KST-${farmIdx.toString().padStart(2, '0')}`
+    const kodeFarm = kodeFarmTeks(farmIdx)
+    const urutPerTahun: Record<string, number> = {}
+    const tagBaru = (tanggalLahir: Date, kelamin: KelaminHewan) => {
+      const tahun = duaDigitTahunWIB(tanggalLahir)
+      urutPerTahun[tahun] = (urutPerTahun[tahun] ?? 0) + 1
+      return bentukTag({ tahun, kodeFarm, kelamin, urut: urutPerTahun[tahun] })
+    }
     
     // JUMLAH STAFF ACAK (1 - 4)
     const jmlStaff = randomInt(1, 4)
@@ -92,6 +99,7 @@ async function main() {
     const farm = await prisma.farm.create({
       data: {
         nama: farmName,
+        kode: farmIdx,
         alamat: `Jl. Raya Peternakan No. ${randomInt(1, 150)}, Kec. ${kecamatan}, Kab. Serang, Banten`,
         lat: randomNum(-6.110, -6.220, 5),
         lng: randomNum(106.130, 106.210, 5),
@@ -137,14 +145,15 @@ async function main() {
     // --- PEJANTAN ---
     const pejantanIds: string[] = []
     for(let j=1; j<=jmlPejantan; j++) {
+      const tanggalLahir = subtractDays(new Date(), randomInt(1000, 1800))
       const h = await prisma.hewan.create({
         data: {
-          tag: `${farmKode}-PJ-${j.toString().padStart(3, '0')}`,
+          tag: tagBaru(tanggalLahir, 'JANTAN'),
           nama: `${randomItem(namaJantan)}`,
           kelamin: 'JANTAN',
           kategori: 'PEJANTAN',
           berat: randomNum(35, 48), // Berat Kosta asli dewasa
-          tanggalLahir: subtractDays(new Date(), randomInt(1000, 1800)), // 3-5 tahun
+          tanggalLahir, // 3-5 tahun
           farmId: farm.id
         }
       })
@@ -155,14 +164,15 @@ async function main() {
     // --- INDUKAN ---
     const indukanIds: string[] = []
     for(let j=1; j<=jmlIndukan; j++) {
+      const tanggalLahir = subtractDays(new Date(), randomInt(700, 1500))
       const h = await prisma.hewan.create({
         data: {
-          tag: `${farmKode}-ID-${j.toString().padStart(3, '0')}`,
+          tag: tagBaru(tanggalLahir, 'BETINA'),
           nama: `${randomItem(namaBetina)}`,
           kelamin: 'BETINA',
           kategori: 'INDUKAN',
           berat: randomNum(25, 38),
-          tanggalLahir: subtractDays(new Date(), randomInt(700, 1500)), // 2-4 tahun
+          tanggalLahir, // 2-4 tahun
           farmId: farm.id
         }
       })
@@ -174,16 +184,16 @@ async function main() {
     for(let j=1; j<=jmlMuda; j++) {
       const isJantan = Math.random() > 0.5
       const kategori = isJantan ? 'JANTAN_MUDA' : 'DARA'
-      const prefix = isJantan ? 'JM' : 'DR'
       
+      const tanggalLahir = subtractDays(new Date(), randomInt(200, 450))
       const h = await prisma.hewan.create({
         data: {
-          tag: `${farmKode}-${prefix}-${j.toString().padStart(3, '0')}`,
+          tag: tagBaru(tanggalLahir, isJantan ? 'JANTAN' : 'BETINA'),
           nama: `${isJantan ? randomItem(namaJantan) : randomItem(namaBetina)}`,
           kelamin: isJantan ? 'JANTAN' : 'BETINA',
           kategori: kategori,
           berat: randomNum(15, 25),
-          tanggalLahir: subtractDays(new Date(), randomInt(200, 450)), // 6-15 bulan
+          tanggalLahir, // 6-15 bulan
           bapakId: pejantanIds.length > 0 && Math.random() > 0.2 ? randomItem(pejantanIds) : undefined, // 80% punya bapak tercatat
           indukId: indukanIds.length > 0 && Math.random() > 0.1 ? randomItem(indukanIds) : undefined,   // 90% punya induk tercatat
           farmId: farm.id
@@ -196,14 +206,15 @@ async function main() {
     for(let j=1; j<=jmlAnak; j++) {
       const isJantan = Math.random() > 0.5
       
+      const tanggalLahir = subtractDays(new Date(), randomInt(10, 120))
       const h = await prisma.hewan.create({
         data: {
-          tag: `${farmKode}-AN-${j.toString().padStart(3, '0')}`,
+          tag: tagBaru(tanggalLahir, isJantan ? 'JANTAN' : 'BETINA'),
           nama: `Cempe ${isJantan ? randomItem(namaJantan) : randomItem(namaBetina)}`,
           kelamin: isJantan ? 'JANTAN' : 'BETINA',
           kategori: 'ANAKAN',
           berat: randomNum(3, 10),
-          tanggalLahir: subtractDays(new Date(), randomInt(10, 120)), // 10 hari - 4 bulan
+          tanggalLahir, // 10 hari - 4 bulan
           bapakId: pejantanIds.length > 0 ? randomItem(pejantanIds) : undefined,
           indukId: indukanIds.length > 0 ? randomItem(indukanIds) : undefined,
           farmId: farm.id
@@ -275,6 +286,9 @@ async function main() {
   }
 
   console.log('\n✅ SEEDING SELESAI DENGAN DATA NATURAL & ACAK!')
+
+  // Kode farm diisi manual di atas, jadi penghitung otomatisnya dimajukan supaya farm berikutnya mendapat 21
+  await prisma.$executeRaw`SELECT setval(pg_get_serial_sequence('"Farm"', 'kode'), 20)`
 }
 
 // Helper: Membangun riwayat kesehatan dan berat badan yang natural

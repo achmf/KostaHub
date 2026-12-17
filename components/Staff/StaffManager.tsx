@@ -12,6 +12,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
 import { useConfirm } from '@/components/ConfirmProvider'
+import { BATAS } from '@/lib/batas-kolom'
 import { useToast } from '@/components/ToastProvider'
 
 
@@ -146,7 +147,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     <User size={12} style={{ opacity: 0.6 }} />NAMA <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <input
-                    name="name"
+                    name="name" maxLength={BATAS.namaOrang}
                     required
                     autoComplete="off"
                     placeholder="Nama staff"
@@ -159,7 +160,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     <Mail size={12} style={{ opacity: 0.6 }} />EMAIL <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <input
-                    name="email"
+                    name="email" maxLength={BATAS.email}
                     type="email"
                     required
                     autoComplete="off"
@@ -173,7 +174,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     <Lock size={12} style={{ opacity: 0.6 }} />PASSWORD <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <input
-                    name="password"
+                    name="password" maxLength={BATAS.passwordMaks}
                     type="password"
                     required
                     autoComplete="new-password"
@@ -209,7 +210,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                   <Phone size={12} style={{ opacity: 0.6 }} />NO. TELEPON
                 </label>
                 <input
-                  name="phone"
+                  name="phone" maxLength={BATAS.telepon}
                   type="tel"
                   autoComplete="off"
                   placeholder="08xxxxxxxxxx"

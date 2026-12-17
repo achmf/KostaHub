@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { GoatMark } from '@/components/GoatMark'
 import { KostaSpinner } from '@/components/KostaUI'
+import { BATAS } from '@/lib/batas-kolom'
 import Link from 'next/link'
 
 const palette = {
@@ -21,7 +22,7 @@ const palette = {
 }
 
 function InputField({
-  id, label, icon: Icon, type = 'text', name, required = false, placeholder, autoComplete,
+  id, label, icon: Icon, type = 'text', name, required = false, placeholder, autoComplete, maxLength,
 }: {
   id: string
   label: string
@@ -31,6 +32,7 @@ function InputField({
   required?: boolean
   placeholder?: string
   autoComplete?: string
+  maxLength?: number
 }) {
   return (
     <div>
@@ -55,6 +57,7 @@ function InputField({
         required={required}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        maxLength={maxLength}
         className="w-full px-4 py-3 rounded-xl transition-all"
         style={{
           background: 'rgba(13,20,15,0.03)',
@@ -189,7 +192,7 @@ export default function RegisterPage() {
               id="reg-name"
               label="NAMA LENGKAP"
               icon={User}
-              name="name"
+              name="name" maxLength={BATAS.namaOrang}
               autoComplete="name"
               required
               placeholder="John Doe"
@@ -199,7 +202,7 @@ export default function RegisterPage() {
               label="EMAIL"
               icon={Mail}
               type="email"
-              name="email"
+              name="email" maxLength={BATAS.email}
               autoComplete="email"
               required
               placeholder="you@example.com"
@@ -209,7 +212,7 @@ export default function RegisterPage() {
               label="PASSWORD"
               icon={Lock}
               type="password"
-              name="password"
+              name="password" maxLength={BATAS.passwordMaks}
               autoComplete="new-password"
               required
               placeholder="Minimal 6 karakter"
@@ -219,7 +222,7 @@ export default function RegisterPage() {
               label="KONFIRMASI PASSWORD"
               icon={ShieldCheck}
               type="password"
-              name="confirmPassword"
+              name="confirmPassword" maxLength={BATAS.passwordMaks}
               autoComplete="new-password"
               required
               placeholder="Ulangi password Anda"
@@ -229,7 +232,7 @@ export default function RegisterPage() {
               label="NO. TELEPON"
               icon={Phone}
               type="tel"
-              name="phone"
+              name="phone" maxLength={BATAS.telepon}
               autoComplete="tel"
               placeholder="08xxxxxxxxxx"
             />

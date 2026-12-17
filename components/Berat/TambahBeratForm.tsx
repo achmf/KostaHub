@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useActionState } from 'react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { BATAS } from '@/lib/batas-kolom'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 
 
@@ -83,7 +84,7 @@ export function TambahBeratForm({ hewanList, defaultHewanId }: { hewanList: Hewa
 
           <div>
             <label style={labelStyle}>CATATAN (OPSIONAL)</label>
-            <textarea name="catatan" rows={3} style={{...inputStyle, resize: 'none'}} placeholder="Catatan tambahan (kondisi fisik, dll)" />
+            <textarea name="catatan" maxLength={BATAS.catatan} rows={3} style={{...inputStyle, resize: 'none'}} placeholder="Catatan tambahan (kondisi fisik, dll)" />
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">

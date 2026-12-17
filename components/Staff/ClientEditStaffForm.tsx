@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { updateStaff } from '@/actions/staff'
 import { KostaButton, palette } from '@/components/KostaUI'
+import { BATAS } from '@/lib/batas-kolom'
 import { User, Phone, Lock } from 'lucide-react'
 
 export default function ClientEditStaffForm({ staff }: { staff: any }) {
@@ -41,7 +42,7 @@ export default function ClientEditStaffForm({ staff }: { staff: any }) {
           <User size={12} />NAMA <span className="text-red-500">*</span>
         </label>
         <input
-          name="name"
+          name="name" maxLength={BATAS.namaOrang}
           required
           autoComplete="off"
           defaultValue={staff.name}
@@ -55,7 +56,7 @@ export default function ClientEditStaffForm({ staff }: { staff: any }) {
           <Phone size={12} />NO. TELEPON
         </label>
         <input
-          name="phone"
+          name="phone" maxLength={BATAS.telepon}
           type="tel"
           autoComplete="off"
           defaultValue={staff.phone || ''}
@@ -69,7 +70,7 @@ export default function ClientEditStaffForm({ staff }: { staff: any }) {
           <Lock size={12} />PASSWORD BARU
         </label>
         <input
-          name="password"
+          name="password" maxLength={BATAS.passwordMaks}
           type="password"
           autoComplete="new-password"
           placeholder="Isi jika ingin mengubah password (min. 6 karakter)"

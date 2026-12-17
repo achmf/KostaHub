@@ -11,6 +11,7 @@ import { GoatMark } from '@/components/GoatMark'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import AddressAutocomplete from '@/components/AddressAutocomplete'
+import { BATAS } from '@/lib/batas-kolom'
 import { reverseGeocode } from '@/lib/geocode'
 
 const LocationPicker = dynamic(() => import('@/components/LocationPicker'), { ssr: false })
@@ -308,7 +309,7 @@ export default function NewFarmPage() {
               <input
                 id="farm-nama"
                 type="text"
-                name="farmNama"
+                name="farmNama" maxLength={BATAS.namaFarm}
                 required
                 placeholder="Farm Kambing Sejahtera"
                 className="w-full px-4 py-3 rounded-xl transition-all"
@@ -349,7 +350,7 @@ export default function NewFarmPage() {
               <FieldLabel icon={FileText} label="DESKRIPSI FARM" />
               <textarea
                 id="farm-deskripsi"
-                name="farmDeskripsi"
+                name="farmDeskripsi" maxLength={BATAS.deskripsi}
                 rows={3}
                 placeholder="Deskripsi singkat tentang farm Anda…"
                 className="w-full px-4 py-3 rounded-xl transition-all resize-none"

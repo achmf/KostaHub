@@ -53,7 +53,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
         return
       }
       toast.success(res.jumlahAnak > 0
-        ? `Kelahiran dicatat — ${res.jumlahAnak} anak terdaftar di Populasi`
+        ? `Kelahiran dicatat — ${res.jumlahAnak} anak terdaftar dengan tag ${res.tags.join(', ')}`
         : 'Kehamilan dicatat gagal')
       onClose()
     })
@@ -172,10 +172,6 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
                 {Array.from({ length: jumlah }, (_, i) => (
                   <fieldset key={i} className="rounded-2xl p-4 space-y-3" style={{ border: `1px solid ${palette.border}` }}>
                     <legend className="px-1" style={{ ...labelStyle, marginBottom: 0 }}>ANAK {i + 1}</legend>
-                    <div>
-                      <label htmlFor={`tag_${i}`} style={labelStyle}>TAG *</label>
-                      <input id={`tag_${i}`} name={`tag_${i}`} required autoComplete="off" placeholder="mis. KST-20-AN-050" style={inputStyle} />
-                    </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label htmlFor={`kelamin_${i}`} style={labelStyle}>KELAMIN *</label>
@@ -194,7 +190,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
                 ))}
 
                 <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, color: 'rgba(13,20,15,0.65)', lineHeight: 1.5 }}>
-                  Anak otomatis masuk Populasi sebagai <b>Anakan</b> dengan induk & pejantan ini, sehingga silsilah dan
+                  Tag anak dibuat otomatis. Anak masuk Populasi sebagai <b>Anakan</b> dengan induk & pejantan ini, sehingga silsilah dan
                   cek kawin sedarah ikut terisi.
                 </p>
               </>

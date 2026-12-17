@@ -24,22 +24,22 @@ export const tambahRekamMedis = withMutationAuth(async (session, formData: FormD
 
   const butuhNotifikasiStr = formData.get('butuhNotifikasi')
   const butuhNotifikasi = butuhNotifikasiStr === 'on' || butuhNotifikasiStr === 'true'
-  const parsed = medisSchema.safeParse({
-    tanggal: formData.get('tanggal') || undefined,
-    kategori: formData.get('kategori') || undefined,
-    diagnosis: formData.get('diagnosis') ?? '',
-    tanggalLanjut: butuhNotifikasi ? formData.get('tanggalLanjut') || undefined : undefined,
-  })
-  if (!parsed.success) return { error: parsed.error.issues[0].message }
-  const { tanggal, kategori, diagnosis, tanggalLanjut = null } = parsed.data
-
   const obatKategori = formData.get('obat_kategori') as string
   const obatCustom = formData.get('obat_custom') as string
   let obat: string | null = obatKategori === 'LAINNYA' ? obatCustom : (obatKategori || null)
   if (obat === 'NONE' || obat === 'TIDAK_ADA') obat = null
 
-  const notes = formData.get('notes') as string
-  const dokter = formData.get('dokter') as string
+  const parsed = medisSchema.safeParse({
+    tanggal: formData.get('tanggal') || undefined,
+    kategori: formData.get('kategori') || undefined,
+    diagnosis: formData.get('diagnosis') ?? '',
+    obat,
+    notes: formData.get('notes') ?? '',
+    dokter: formData.get('dokter') ?? '',
+    tanggalLanjut: butuhNotifikasi ? formData.get('tanggalLanjut') || undefined : undefined,
+  })
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { tanggal, kategori, diagnosis, notes, dokter, tanggalLanjut = null } = parsed.data
 
   await prisma.rekamMedis.create({
     data: {
@@ -47,7 +47,7 @@ export const tambahRekamMedis = withMutationAuth(async (session, formData: FormD
       tanggal,
       kategori,
       diagnosis,
-      obat,
+      obat: parsed.data.obat || null,
       notes: notes || null,
       namaDokter: dokter || null,
       butuhNotifikasi,

@@ -9,6 +9,8 @@ import { checkInbreeding } from '@/lib/inbreeding'
 import { generateNotifikasiOtomatis } from '@/lib/notifikasi-generator'
 import { withMutationAuth } from '@/lib/auth'
 import { invalidateHewan, invalidateNotifikasi, invalidateReproduksi } from '@/lib/cache-invalidation'
+import { buatTag } from '@/services/tag.service'
+import { kodeFarmTeks } from '@/lib/tag-hewan'
 import { hasilLahirSchema } from '@/lib/validations/reproduksi.schema'
 import { lewatHariIniWIB, umurBulan } from '@/lib/tanggal'
 import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
@@ -83,7 +85,7 @@ export const tambahReproduksi = withMutationAuth(async (session, formData: FormD
   redirect('/reproduksi')
 })
 
-export type CatatHasilState = { success: true; jumlahAnak: number } | { error: string }
+export type CatatHasilState = { success: true; jumlahAnak: number; tags: string[] } | { error: string }
 
 /**
  * Menutup kehamilan: LAHIR (anak otomatis terdaftar dengan induk & pejantan → silsilah ikut terbentuk)
@@ -92,7 +94,7 @@ export type CatatHasilState = { success: true; jumlahAnak: number } | { error: s
 export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiId: string, formData: FormData): Promise<CatatHasilState> => {
   const repro = await prisma.reproduksi.findUnique({
     where: { id: reproduksiId },
-    include: { induk: { select: { farmId: true, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } } },
+    include: { induk: { select: { farmId: true, farm: { select: { kode: true } }, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } } },
   })
   if (!repro) return { error: 'Data kehamilan tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && repro.induk.farmId !== session.activeFarmId) return { error: 'Akses ditolak' }
@@ -105,7 +107,7 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
     await prisma.reproduksi.update({ where: { id: reproduksiId }, data: { status: 'GAGAL' } })
     invalidateReproduksi()
     revalidatePath('/reproduksi')
-    return { success: true, jumlahAnak: 0 }
+    return { success: true, jumlahAnak: 0, tags: [] }
   }
   if (hasil !== 'LAHIR') return { error: 'Pilih hasil kehamilan: lahir atau gagal' }
 
@@ -113,7 +115,6 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
   const parsed = hasilLahirSchema.safeParse({
     tanggalLahir: formData.get('tanggalLahir'),
     anak: Array.from({ length: Number.isInteger(jumlah) ? jumlah : 0 }, (_, i) => ({
-      tag: String(formData.get(`tag_${i}`) ?? ''),
       kelamin: formData.get(`kelamin_${i}`),
       berat: String(formData.get(`berat_${i}`) ?? ''),
     })),
@@ -125,16 +126,14 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
   if (tanggalLahir < repro.tanggalKawin) return { error: 'Tanggal lahir tidak boleh sebelum tanggal kawin' }
 
   const farmId = repro.induk.farmId
-  const tags = anak.map((a) => a.tag)
-  const bentrok = await prisma.hewan.findMany({ where: { farmId, tag: { in: tags } }, select: { tag: true } })
-  if (bentrok.length > 0) return { error: `Tag ${bentrok.map((b) => b.tag).join(', ')} sudah dipakai di farm ini` }
 
-  await prisma.$transaction(async (tx) => {
+  const tags = await prisma.$transaction(async (tx) => {
+    const tags = await buatTag(tx, kodeFarmTeks(repro.induk.farm.kode), tanggalLahir, anak.map((a) => a.kelamin))
     const ids: string[] = []
-    for (const a of anak) {
+    for (const [i, a] of anak.entries()) {
       const kid = await tx.hewan.create({
         data: {
-          tag: a.tag,
+          tag: tags[i],
           kelamin: a.kelamin,
           kategori: 'ANAKAN',
           tanggalLahir,
@@ -153,12 +152,13 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
       where: { id: reproduksiId },
       data: { status: 'LAHIR', anakId: ids[0], anakTag: tags.join(', ') },
     })
+    return tags
   })
 
   invalidateReproduksi()
   invalidateHewan()
   revalidatePath('/reproduksi')
-  return { success: true, jumlahAnak: anak.length }
+  return { success: true, jumlahAnak: anak.length, tags }
 })
 
 export const hapusReproduksi = withMutationAuth(async (session, id: string) => {

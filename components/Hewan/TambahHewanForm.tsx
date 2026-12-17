@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { HewanSelector } from '@/components/ui/HewanSelector'
+import { BATAS } from '@/lib/batas-kolom'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 
 
@@ -124,12 +125,14 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>TAG / ID UNIK *</label>
-              <input required name="tag" placeholder="KBG-001" autoComplete="off" style={inputStyle} />
+              <span style={labelStyle}>TAG</span>
+              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, lineHeight: 1.5, color: 'rgba(13,20,15,0.65)' }}>
+                Dibuat otomatis: tahun lahir, kode farm, kelamin (1 jantan, 2 betina), nomor urut. Contoh 26032004.
+              </p>
             </div>
             <div>
               <label style={labelStyle}>NAMA (OPSIONAL)</label>
-              <input name="nama" placeholder="Nama panggilan" autoComplete="off" style={inputStyle} />
+              <input name="nama" maxLength={BATAS.namaHewan} placeholder="Nama panggilan" autoComplete="off" style={inputStyle} />
             </div>
           </div>
 
@@ -210,11 +213,11 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                 </div>
                 <div>
                   <label style={labelStyle}>PENJUAL *</label>
-                  <input required name="penjual" autoComplete="off" style={inputStyle} />
+                  <input required name="penjual" maxLength={BATAS.pihak} autoComplete="off" style={inputStyle} />
                 </div>
                 <div>
                   <label style={labelStyle}>CATATAN</label>
-                  <input name="catatanBeli" autoComplete="off" style={inputStyle} />
+                  <input name="catatanBeli" maxLength={BATAS.catatan} autoComplete="off" style={inputStyle} />
                 </div>
               </div>
             )}
