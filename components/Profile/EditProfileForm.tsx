@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle, AlertCircle, Loader2, Save } from 'lucide-react'
 import { updateProfile } from '@/actions/profil'
 import type { ProfileActionState } from '@/actions/profil'
+import { BATAS } from '@/lib/batas-kolom'
 import { KostaButton, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
 
 const initialState: ProfileActionState = {}
@@ -63,13 +64,12 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
             <KostaSectionLabel>NAMA LENGKAP</KostaSectionLabel>
             <input
               id="profile-name"
-              name="name"
+              name="name" maxLength={BATAS.namaOrang}
               type="text"
               autoComplete="name"
               defaultValue={name}
               required
               minLength={2}
-              maxLength={100}
               placeholder="Nama lengkap Anda"
               style={inputStyle}
               onFocus={(e) => {
@@ -88,7 +88,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
             <KostaSectionLabel>NOMOR TELEPON</KostaSectionLabel>
             <input
               id="profile-phone"
-              name="phone"
+              name="phone" maxLength={BATAS.telepon}
               type="tel"
               autoComplete="tel"
               defaultValue={phone ?? ''}

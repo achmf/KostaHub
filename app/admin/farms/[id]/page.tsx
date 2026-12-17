@@ -193,7 +193,7 @@ export default async function AdminFarmDetailPage({
           <ArrowLeft size={13} /> Kembali ke Semua Farm
         </Link>
         <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>
-          DETAIL FARM
+          DETAIL FARM · KODE {String(farm.kode).padStart(2, '0')}
         </KostaSectionLabel>
         {/* Title row: nama + status badge inline */}
         <div className="flex items-center gap-2.5 flex-wrap mb-2">

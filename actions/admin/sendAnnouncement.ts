@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { pushToFarms } from '@/lib/push'
 import { revalidatePath } from 'next/cache'
+import { BATAS, pesanMaks } from '@/lib/batas-kolom'
 import { after } from 'next/server'
 
 async function requireSuperAdmin() {
@@ -30,6 +31,8 @@ export async function sendAnnouncement(data: { title: string; message: string })
   if (!title?.trim() || !message?.trim()) {
     return { error: 'Judul dan pesan tidak boleh kosong' }
   }
+  if (title.length > BATAS.judulNotifikasi) return { error: pesanMaks('Judul', BATAS.judulNotifikasi) }
+  if (message.length > BATAS.pesanNotifikasi) return { error: pesanMaks('Pesan', BATAS.pesanNotifikasi) }
 
   const activeFarms = await prisma.farm.findMany({
     where: { status: 'AKTIF' },

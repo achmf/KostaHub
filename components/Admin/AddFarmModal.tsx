@@ -10,6 +10,7 @@ import { createFarm } from '@/actions/farm'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { X } from 'lucide-react'
+import { BATAS } from '@/lib/batas-kolom'
 import { SearchableCombobox } from '@/components/ui/SearchableCombobox'
 
 interface AddFarmModalProps {
@@ -53,7 +54,7 @@ export default function AddFarmModal({ open, onClose, owners = [] }: AddFarmModa
       <form onSubmit={handleSubmit}>
         <ModalBody>
           <FormField label="Nama Farm" required>
-            <Input name="nama" placeholder="Contoh: Farm Berkah" required className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <Input name="nama" maxLength={BATAS.namaFarm} placeholder="Contoh: Farm Berkah" required className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
           </FormField>
 
           {owners.length > 0 && (
@@ -70,7 +71,7 @@ export default function AddFarmModal({ open, onClose, owners = [] }: AddFarmModa
           )}
 
           <FormField label="Alamat">
-            <Textarea name="alamat" placeholder="Alamat lengkap farm..." className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <Textarea name="alamat" maxLength={BATAS.alamat} placeholder="Alamat lengkap farm..." className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
           </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
             <FormField label="Latitude (opsional)">
@@ -81,7 +82,7 @@ export default function AddFarmModal({ open, onClose, owners = [] }: AddFarmModa
             </FormField>
           </div>
           <FormField label="Deskripsi">
-            <Textarea name="deskripsi" placeholder="Deskripsi singkat mengenai farm..." className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <Textarea name="deskripsi" maxLength={BATAS.deskripsi} placeholder="Deskripsi singkat mengenai farm..." className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
           </FormField>
         </ModalBody>
         <ModalFooter className="flex-col-reverse sm:flex-row">

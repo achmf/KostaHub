@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { BATAS } from '@/lib/batas-kolom'
 import { cn } from '@/lib/utils'
 
 
@@ -89,7 +90,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
             <div>
               <label style={labelStyle}>PETUGAS PEMERIKSA</label>
               <Input 
-                name="dokter" 
+                name="dokter" maxLength={BATAS.namaDokter} 
                 placeholder="Nama pemeriksa" 
                 className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
               />
@@ -135,7 +136,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
               <label style={labelStyle}>DETAIL TINDAKAN / DIAGNOSIS *</label>
               <Input 
                 required 
-                name="diagnosis" 
+                name="diagnosis" maxLength={BATAS.diagnosis} 
                 placeholder="cth: Vaksin PMK, Mastitis…" 
                 className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
               />
@@ -172,7 +173,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                 <label style={labelStyle}>NAMA OBAT (LAINNYA) *</label>
                 <Input 
                   required 
-                  name="obat_custom" 
+                  name="obat_custom" maxLength={BATAS.obat} 
                   placeholder="Ketik nama obat…" 
                   className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
                 />
@@ -217,7 +218,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
           <div>
             <label style={labelStyle}>CATATAN TAMBAHAN</label>
             <Textarea 
-              name="notes" 
+              name="notes" maxLength={BATAS.catatanMedis} 
               rows={3} 
               placeholder="Catatan kondisi…" 
               className="min-h-[100px] w-full resize-vertical rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 

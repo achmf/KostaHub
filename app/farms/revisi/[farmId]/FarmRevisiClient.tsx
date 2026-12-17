@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic'
 import AddressAutocomplete from '@/components/AddressAutocomplete'
 import { reverseGeocode } from '@/lib/geocode'
 import { reapplyFarmById } from '@/actions/reapply'
+import { BATAS } from '@/lib/batas-kolom'
 import { GoatMark } from '@/components/GoatMark'
 
 const LocationPicker = dynamic(() => import('@/components/LocationPicker'), { ssr: false })
@@ -245,7 +246,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                 <input
                   id="revisi-farm-nama"
                   type="text"
-                  name="farmNama"
+                  name="farmNama" maxLength={BATAS.namaFarm}
                   required
                   defaultValue={initialData.nama}
                   placeholder="Farm Kambing Sejahtera"
@@ -308,7 +309,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                 </label>
                 <textarea
                   id="revisi-farm-deskripsi"
-                  name="farmDeskripsi"
+                  name="farmDeskripsi" maxLength={BATAS.deskripsi}
                   rows={3}
                   defaultValue={initialData.deskripsi}
                   placeholder="Deskripsi singkat tentang farm Anda…"

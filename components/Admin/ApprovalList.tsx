@@ -1,5 +1,6 @@
 "use client";
 
+import { BATAS } from '@/lib/batas-kolom'
 import { useState, useTransition, useRef, useEffect } from "react";
 import { approveRegistration, rejectRegistration } from "@/actions/admin";
 import {
@@ -177,6 +178,7 @@ function RejectModal({
               ref={textareaRef}
               rows={3}
               value={reason}
+              maxLength={BATAS.alasanTolak}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Contoh: Sertifikat farm belum dilampirkan, data alamat tidak lengkap..."
               className="w-full px-4 py-3 rounded-xl transition-all resize-none"

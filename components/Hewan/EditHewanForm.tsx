@@ -15,6 +15,7 @@ import {
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import type { Hewan } from '@prisma/client'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { BATAS } from '@/lib/batas-kolom'
 import { CatatKematianModal } from '@/components/Hewan/CatatKematianModal'
 
 
@@ -105,12 +106,15 @@ export default function EditHewanForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>TAG / ID UNIK *</label>
-              <input required name="tag" defaultValue={hewan.tag} autoComplete="off" style={inputStyle} />
+              <span style={labelStyle}>TAG</span>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 16, color: palette.ink }}>{hewan.tag}</div>
+              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, lineHeight: 1.5, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
+                Menyesuaikan otomatis bila tahun lahir atau kelamin diubah.
+              </p>
             </div>
             <div>
               <label style={labelStyle}>NAMA (OPSIONAL)</label>
-              <input name="nama" defaultValue={hewan.nama || ''} autoComplete="off" style={inputStyle} />
+              <input name="nama" maxLength={BATAS.namaHewan} defaultValue={hewan.nama || ''} autoComplete="off" style={inputStyle} />
             </div>
           </div>
 

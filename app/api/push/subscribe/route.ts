@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
+import { BATAS } from '@/lib/batas-kolom'
 import { prisma } from '@/lib/prisma'
 
 type Body = {
@@ -17,7 +18,8 @@ export async function POST(req: NextRequest) {
   const endpoint = subscription?.endpoint
   const p256dh = subscription?.keys?.p256dh
   const auth = subscription?.keys?.auth
-  if (!endpoint?.startsWith('https://') || !p256dh || !auth) {
+  if (!endpoint?.startsWith('https://') || !p256dh || !auth ||
+    endpoint.length > BATAS.endpointPush || p256dh.length > BATAS.kunciP256dh || auth.length > BATAS.kunciAuth) {
     return NextResponse.json({ error: 'Langganan push tidak valid' }, { status: 400 })
   }
 

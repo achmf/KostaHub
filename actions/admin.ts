@@ -4,7 +4,8 @@ import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { invalidateAdmin, invalidateFarm } from '@/lib/cache-invalidation'
-import { resetPasswordSchema } from '@/lib/validations/auth.schema'
+import { BATAS, pesanMaks } from '@/lib/batas-kolom'
+import { createStaffSchema, resetPasswordSchema } from '@/lib/validations/auth.schema'
 
 async function requireSuperAdmin() {
   const session = await getSession()
@@ -39,6 +40,7 @@ export async function approveRegistration(farmId: string) {
 // ── Reject Farm ───────────────────────────────────────────────────────────────
 export async function rejectRegistration(farmId: string, reason?: string) {
   await requireSuperAdmin()
+  if (reason && reason.length > BATAS.alasanTolak) return { error: pesanMaks('Alasan', BATAS.alasanTolak) }
 
   // Alasan penolakan tampil ke owner di halaman /status
   const farm = await prisma.farm.findUnique({ where: { id: farmId }, select: { status: true } })
@@ -123,6 +125,8 @@ export async function createUserByAdmin(formData: FormData): Promise<{ success?:
   if (!name || !email || !password || !role) {
     return { error: 'Semua field wajib diisi' }
   }
+  const parsed = createStaffSchema.safeParse({ name, email, password, phone: phone ?? undefined })
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
 
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) return { error: 'Email sudah terdaftar' }

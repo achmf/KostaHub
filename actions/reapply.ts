@@ -4,6 +4,7 @@ import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { simpanFile } from '@/lib/storage'
 import { redirect } from 'next/navigation'
+import { farmRegistrationSchema } from '@/lib/validations/farm.schema'
 import { revalidatePath } from 'next/cache'
 
 // ── Helper: upload sertifikat farm (tanpa file baru → tetap pakai yang lama) ─
@@ -48,6 +49,9 @@ export async function reapplyFarmById(formData: FormData) {
   const farmSertifikat = formData.get('farmSertifikat') as File | null
 
   if (!farmNama) return { error: 'Nama farm wajib diisi' }
+
+  const teks = farmRegistrationSchema.pick({ farmNama: true, farmAlamat: true, farmDeskripsi: true }).safeParse({ farmNama, farmAlamat, farmDeskripsi })
+  if (!teks.success) return { error: teks.error.issues[0].message }
 
   let parsedLat: number | null = farm.lat
   let parsedLng: number | null = farm.lng
@@ -128,6 +132,9 @@ export async function reapplyRegistration(formData: FormData) {
   if (!farmNama) {
     return { error: 'Nama farm wajib diisi' }
   }
+
+  const teks = farmRegistrationSchema.pick({ farmNama: true, farmAlamat: true, farmDeskripsi: true }).safeParse({ farmNama, farmAlamat, farmDeskripsi })
+  if (!teks.success) return { error: teks.error.issues[0].message }
 
   let parsedLat: number | null = farm.lat
   let parsedLng: number | null = farm.lng
