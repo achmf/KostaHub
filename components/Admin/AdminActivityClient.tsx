@@ -206,11 +206,10 @@ export default function AdminActivityClient({ activities }: { activities: Activi
                         )}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.05em' }}>
-                      <Clock size={9} />
-                      <span suppressHydrationWarning>{timeAgo(item.timestamp)}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.05em' }}>
+                      <span className="flex items-center gap-1.5" suppressHydrationWarning><Clock size={9} />{timeAgo(item.timestamp)}</span>
                       {item.farmNama && (
-                        <span className="min-w-0 break-words" style={{ color: 'rgba(13,20,15,0.65)' }}> · {item.farmNama}</span>
+                        <span className="min-w-0 break-words" style={{ color: 'rgba(13,20,15,0.65)' }}>{item.farmNama}</span>
                       )}
                     </div>
                   </div>

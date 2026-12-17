@@ -22,6 +22,7 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
   const hasInduk = !!node.induk
   const hasParents = hasBapak || hasInduk
 
+  const teksAksen = side === 'induk' ? palette.ochreText : undefined
   const accentColor = side === 'bapak' ? palette.moss : side === 'induk' ? palette.ochre : palette.forest
   const accentBg = side === 'bapak' ? 'rgba(63,91,58,0.08)' : side === 'induk' ? 'rgba(199,135,62,0.08)' : 'rgba(27,42,31,0.08)'
 
@@ -56,7 +57,7 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
             fontFamily: "'JetBrains Mono',monospace",
             fontSize: 11,
             letterSpacing: '0.08em',
-            color: depth === 0 ? 'rgba(242,237,224,0.65)' : accentColor,
+            color: depth === 0 ? 'rgba(242,237,224,0.65)' : teksAksen ?? accentColor,
             textTransform: 'uppercase',
           }}>
             {node.kelamin === 'JANTAN' ? '♂ Jantan' : side === 'root' ? '♀ Betina' : '♀ Induk'}
@@ -70,7 +71,7 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
                 setIsIndukOpen((v) => !v)
               }}
               style={{
-                color: depth === 0 ? 'rgba(242,237,224,0.65)' : accentColor,
+                color: depth === 0 ? 'rgba(242,237,224,0.65)' : teksAksen ?? accentColor,
                 lineHeight: 1,
                 background: 'transparent',
                 border: 'none',

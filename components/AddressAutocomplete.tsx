@@ -117,6 +117,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
           value={value}
           onChange={handleChange}
           placeholder={placeholder ?? 'Ketik nama jalan, desa, atau kota…'}
+          aria-label="Alamat farm"
           autoComplete="off"
           enterKeyHint="search"
           // Enter/"Go" di keyboard HP tidak boleh men-submit seluruh form saat mencari alamat

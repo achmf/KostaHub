@@ -360,7 +360,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
                   fontFamily: "'Inter',sans-serif",
                   fontSize: 12,
                   background: btn.active ? btn.color : '#fff',
-                  color: btn.active ? '#F2EDE0' : btn.disabled ? palette.muted : palette.ink,
+                  color: btn.active ? (btn.key === 'heatmap' ? palette.ink : '#F2EDE0') : btn.disabled ? palette.muted : palette.ink,
                   border: `1px solid ${btn.active ? btn.color : palette.border}`,
                   opacity: btn.disabled ? 0.5 : 1,
                   cursor: btn.disabled ? 'not-allowed' : 'pointer',

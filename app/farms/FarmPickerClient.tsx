@@ -34,7 +34,7 @@ const palette = {
   ochre: '#C7873E', ochreText: '#85561C',
   ochreSoft: '#E2B883',
   ink: '#0D140F',
-  inkMuted: 'rgba(13,20,15,0.5)',
+  inkMuted: 'rgba(13,20,15,0.65)',
   border: 'rgba(13,20,15,0.09)',
   card: '#FFFFFF',
 }
@@ -352,7 +352,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                   </span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <AlertCircle size={11} style={{ color: '#B5443B' }} />
-                    <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#B5443B' }}>
+                    <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#9A372F' }}>
                       Pendaftaran ditolak
                     </span>
                   </div>

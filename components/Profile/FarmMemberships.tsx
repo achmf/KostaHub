@@ -28,7 +28,7 @@ interface FarmMembershipsProps {
 const STATUS_CONFIG: Record<FarmStatus | 'DITOLAK', { label: string; color: string; bg: string; Icon: React.FC<{ size?: number; style?: React.CSSProperties }> }> = {
   AKTIF: {
     label: 'Aktif',
-    color: '#3F7A4E',
+    color: '#2F6340',
     bg: 'rgba(63,122,78,0.10)',
     Icon: CheckCircle2,
   },
@@ -112,7 +112,7 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
                     </div>
                     <div className="flex-1 min-w-24">
                       <div
-                        className="truncate"
+                        className="break-words"
                         style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}
                       >
                         {farm.nama}

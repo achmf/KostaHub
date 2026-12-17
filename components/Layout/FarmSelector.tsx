@@ -37,7 +37,7 @@ export default function FarmSelector({ farms }: FarmSelectorProps) {
       <SelectTrigger
         size="sm"
         aria-label="Ganti farm"
-        className="h-9 pl-6 rounded-full border-border/40 bg-white hover:bg-white shadow-none min-w-[130px]"
+        className="relative h-9 pl-6 rounded-full border-border/40 bg-white hover:bg-white shadow-none min-w-[130px]"
         style={{
           fontFamily: "'Inter',sans-serif",
           fontSize: 13,

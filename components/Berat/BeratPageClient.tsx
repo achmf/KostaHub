@@ -482,9 +482,9 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500 }}>
                       {h.nama || 'Tanpa Nama'}
                     </div>
-                    <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
-                      {h.tag}{' '}
-                      <span className="opacity-70">· {KATEGORI_LABEL[h.kategori] ?? h.kategori}</span>
+                    <div className="opacity-65 flex flex-wrap gap-x-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
+                      <span>{h.tag}</span>
+                      <span className="whitespace-nowrap">{KATEGORI_LABEL[h.kategori] ?? h.kategori}</span>
                     </div>
                   </div>
                 </div>

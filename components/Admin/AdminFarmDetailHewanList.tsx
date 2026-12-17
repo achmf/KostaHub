@@ -117,6 +117,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1) }}
             placeholder="Cari tag atau nama..."
+            aria-label="Cari tag atau nama hewan"
             className="w-full h-9 rounded-lg border border-input bg-transparent text-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             style={{ paddingLeft: 34, paddingRight: search ? 36 : 10 }}
           />
@@ -149,7 +150,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
 
         {/* Kategori filter */}
         <Select value={filterKategori} onValueChange={v => { setFilterKategori(v ?? 'SEMUA'); setPage(1) }}>
-          <SelectTrigger size="sm" className="w-[150px]">
+          <SelectTrigger size="sm" className="w-[168px]">
             <SelectValue>
               {filterKategori === 'SEMUA' ? 'Semua Kategori' : (kategoriLabel[filterKategori] || filterKategori)}
             </SelectValue>

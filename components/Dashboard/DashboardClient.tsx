@@ -615,7 +615,7 @@ export default function DashboardClient({
         description={
           isSuperAdmin
             ? `Data agregat dari ${farmCount} farm aktif.`
-            : 'Kondisi farm Anda hari ini.'
+            : 'Kondisi farm hari ini.'
         }
       />
 
@@ -1086,7 +1086,7 @@ export default function DashboardClient({
                     type="category"
                     axisLine={false}
                     tickLine={false}
-                    width={72}
+                    width={84}
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
                       fontSize: 11,

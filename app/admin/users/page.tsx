@@ -23,7 +23,7 @@ const roleBadge: Record<string, { label: string; color: string; bg: string }> = 
   OWNER: { label: 'Owner', color: '#85561C', bg: 'rgba(160,105,43,0.12)' },
   PETUGAS: { label: 'Petugas', color: '#2C5F8A', bg: 'rgba(44,95,138,0.12)' },
   SUPER_ADMIN: { label: 'Super Admin', color: '#B5443B', bg: 'rgba(181,68,59,0.08)' },
-  DINAS: { label: 'Dinas', color: '#1E78A0', bg: 'rgba(30,120,160,0.12)' },
+  DINAS: { label: 'Dinas', color: '#175F80', bg: 'rgba(30,120,160,0.12)' },
 }
 
 // APPROVED sengaja tidak ada: hanya status yang perlu perhatian yang ditandai

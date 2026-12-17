@@ -95,7 +95,7 @@ export default function AdminFarmActions({ farmId, status }: AdminFarmActionsPro
         className="flex items-center justify-center gap-2 min-h-10 sm:min-h-0 px-4 py-2 rounded-xl transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
         style={{
           background: 'rgba(181,68,59,0.08)',
-          color: palette.rose,
+          color: '#9A372F',
           fontFamily: "'Inter',sans-serif",
           fontSize: 13,
           fontWeight: 500,

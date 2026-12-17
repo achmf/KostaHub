@@ -59,9 +59,8 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
               <div className="flex-1 min-w-0 pt-0.5">
                 {/* after: memperluas area klik ke seluruh baris */}
                 <button type="button" onClick={() => setSelectedRecord(m)} className="block text-left wrap-anywhere cursor-pointer after:absolute after:inset-0 after:rounded-xl" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{m.diagnosis}</button>
-                <div className="opacity-60 mt-1 flex items-center gap-2 flex-wrap" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
+                <div className="opacity-65 mt-1 flex items-center gap-x-3 flex-wrap" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
                   <span>{formatTanggalWIB(new Date(m.tanggal))}</span>
-                  <span>·</span>
                   <span>{m.namaDokter ?? 'Petugas tidak dicatat'}</span>
                 </div>
               </div>

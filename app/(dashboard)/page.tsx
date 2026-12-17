@@ -18,7 +18,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ [ke
   const [data, trends, farmCount] = await Promise.all([
     getCachedDashboardData(farmId),
     getCachedDashboardTrends(farmId),
-    session.role === 'SUPER_ADMIN' ? prisma.farm.count() : Promise.resolve(1),
+    session.role === 'SUPER_ADMIN' && !farmId ? prisma.farm.count({ where: { status: 'AKTIF' } }) : Promise.resolve(1),
   ])
 
   return (
@@ -45,7 +45,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ [ke
       }))}
       jumlahJadwalMedis={data.jumlahJadwalMedis}
       kategoriStats={data.kategoriStats}
-      isSuperAdmin={session.role === 'SUPER_ADMIN'}
+      isSuperAdmin={session.role === 'SUPER_ADMIN' && !farmId}
       farmCount={farmCount as number}
       overviewData={{
         mortalityRate: data.mortalityRate,
