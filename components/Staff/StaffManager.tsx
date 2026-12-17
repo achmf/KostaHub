@@ -14,6 +14,9 @@ import { FilterSheet } from '@/components/Layout/FilterSheet'
 import { useConfirm } from '@/components/ConfirmProvider'
 import { BATAS } from '@/lib/batas-kolom'
 import { useToast } from '@/components/ToastProvider'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { InputPassword } from '@/components/ui/InputPassword'
+import { createStaffSchema } from '@/lib/validations/auth.schema'
 
 
 
@@ -49,6 +52,9 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
 
   const PER_PAGE = 10
   const { paged, page, totalPages, onPrev, onNext } = usePagination(filteredStaff, PER_PAGE)
+
+  const [lengkap, setLengkap] = useState(false)
+  const validasi = useValidasi((d) => salahPerKolom(createStaffSchema.safeParse(d)))
 
   async function handleCreate(formData: FormData) {
     setError('')
@@ -111,6 +117,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
               exit={{ opacity: 0 }}
             >
             <form
+              {...validasi.form}
               action={handleCreate}
               className="p-6 rounded-2xl space-y-4"
               style={{ background: '#fff', border: `1px solid ${palette.border}` }}
@@ -154,6 +161,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     className="w-full px-4 py-3 rounded-xl"
                     style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.ink, outline: 'none' }}
                   />
+                  <PesanKolom salah={validasi.salah} nama="name" />
                 </div>
                 <div>
                   <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
@@ -168,20 +176,17 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     className="w-full px-4 py-3 rounded-xl"
                     style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.ink, outline: 'none' }}
                   />
+                  <PesanKolom salah={validasi.salah} nama="email" />
                 </div>
                 <div>
                   <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
                     <Lock size={12} style={{ opacity: 0.6 }} />PASSWORD <span style={{ color: '#B5443B' }}>*</span>
                   </label>
-                  <input
-                    name="password" maxLength={BATAS.passwordMaks}
-                    type="password"
-                    required
-                    autoComplete="new-password"
-                    placeholder="Min 6 karakter"
-                    className="w-full px-4 py-3 rounded-xl"
-                    style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.ink, outline: 'none' }}
-                  />
+                  <InputPassword id="staff-password" name="password" placeholder="Password sementara" syarat onLengkap={setLengkap} />
+                  <PesanKolom salah={validasi.salah} nama="password" />
+                  <p className="mt-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, color: 'rgba(13,20,15,0.62)' }}>
+                    Petugas diminta membuat password sendiri saat pertama kali masuk.
+                  </p>
                 </div>
                 <div>
                   <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
@@ -217,11 +222,12 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                   className="w-full px-4 py-3 rounded-xl"
                   style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.ink, outline: 'none' }}
                 />
+                <PesanKolom salah={validasi.salah} nama="phone" />
               </div>
 
               <KostaButton
                 type="submit"
-                disabled={isPending}
+                disabled={isPending || !lengkap}
                 className="w-full sm:w-auto justify-center"
               >
                 {isPending ? 'Menyimpan…' : 'Simpan Staff'}

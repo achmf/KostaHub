@@ -2,15 +2,15 @@ import { z } from 'zod'
 import { Kelamin, KategoriHewan } from '@prisma/client'
 import { BATAS, pesanMaks } from '../batas-kolom'
 import { rupiahOpsional } from './transaksi.schema'
+import { beratOpsional, tanggalKejadian } from './umum'
 
 export const hewanSchema = z.object({
   rfidUid: z.string().optional().nullable(),
   nama: z.string().max(BATAS.namaHewan, pesanMaks('Nama', BATAS.namaHewan)).optional(),
-  kelamin: z.nativeEnum(Kelamin, { error: 'Kelamin tidak valid' }),
-  kategori: z.nativeEnum(KategoriHewan, { error: 'Kategori tidak valid' }),
-  // Koma desimal ("32,5") diterima sama dengan titik
-  berat: z.preprocess(v => (v === '' || v == null ? undefined : String(v).replace(',', '.')), z.coerce.number().positive({ message: 'Berat harus lebih dari 0' }).optional()),
-  tanggalLahir: z.coerce.date({ error: 'Tanggal lahir tidak valid' }),
+  kelamin: z.nativeEnum(Kelamin, { error: 'Pilih jenis kelamin' }),
+  kategori: z.nativeEnum(KategoriHewan, { error: 'Pilih kategori hewan' }),
+  berat: beratOpsional,
+  tanggalLahir: tanggalKejadian('Tanggal lahir'),
   hargaTaksiran: rupiahOpsional,
   bapakId: z.string().optional(),
   indukId: z.string().optional(),

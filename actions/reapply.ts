@@ -41,29 +41,10 @@ export async function reapplyFarmById(formData: FormData) {
 
   const farm = userFarm.farm
 
-  const farmNama      = (formData.get('farmNama') as string)?.trim()
-  const farmAlamat    = (formData.get('farmAlamat') as string)?.trim()
-  const farmDeskripsi = (formData.get('farmDeskripsi') as string)?.trim()
-  const farmLat       = formData.get('farmLat') as string
-  const farmLng       = formData.get('farmLng') as string
+  const parsed = farmRegistrationSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { farmNama, farmAlamat, farmDeskripsi, farmLat, farmLng } = parsed.data
   const farmSertifikat = formData.get('farmSertifikat') as File | null
-
-  if (!farmNama) return { error: 'Nama farm wajib diisi' }
-
-  const teks = farmRegistrationSchema.pick({ farmNama: true, farmAlamat: true, farmDeskripsi: true }).safeParse({ farmNama, farmAlamat, farmDeskripsi })
-  if (!teks.success) return { error: teks.error.issues[0].message }
-
-  let parsedLat: number | null = farm.lat
-  let parsedLng: number | null = farm.lng
-
-  if (farmLat) {
-    parsedLat = parseFloat(farmLat)
-    if (isNaN(parsedLat)) return { error: 'Latitude harus berupa angka' }
-  }
-  if (farmLng) {
-    parsedLng = parseFloat(farmLng)
-    if (isNaN(parsedLng)) return { error: 'Longitude harus berupa angka' }
-  }
 
   const upload = await uploadSertifikat(farmSertifikat, farm.sertifikatUrl)
   if ('error' in upload) return { error: upload.error }
@@ -76,8 +57,8 @@ export async function reapplyFarmById(formData: FormData) {
       nama: farmNama,
       alamat: farmAlamat || null,
       deskripsi: farmDeskripsi || null,
-      lat: parsedLat,
-      lng: parsedLng,
+      lat: farmLat ?? farm.lat,
+      lng: farmLng ?? farm.lng,
       sertifikatUrl,
       status: 'NONAKTIF',
       rejectionReason: null, // reset → kembali ke pending review
@@ -122,31 +103,10 @@ export async function reapplyRegistration(formData: FormData) {
 
   const farm = targetUserFarm.farm
 
-  const farmNama       = (formData.get('farmNama') as string)?.trim()
-  const farmAlamat     = (formData.get('farmAlamat') as string)?.trim()
-  const farmDeskripsi  = (formData.get('farmDeskripsi') as string)?.trim()
-  const farmLat        = formData.get('farmLat') as string
-  const farmLng        = formData.get('farmLng') as string
+  const parsed = farmRegistrationSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { farmNama, farmAlamat, farmDeskripsi, farmLat, farmLng } = parsed.data
   const farmSertifikat = formData.get('farmSertifikat') as File | null
-
-  if (!farmNama) {
-    return { error: 'Nama farm wajib diisi' }
-  }
-
-  const teks = farmRegistrationSchema.pick({ farmNama: true, farmAlamat: true, farmDeskripsi: true }).safeParse({ farmNama, farmAlamat, farmDeskripsi })
-  if (!teks.success) return { error: teks.error.issues[0].message }
-
-  let parsedLat: number | null = farm.lat
-  let parsedLng: number | null = farm.lng
-
-  if (farmLat) {
-    parsedLat = parseFloat(farmLat)
-    if (isNaN(parsedLat)) return { error: 'Latitude harus berupa angka' }
-  }
-  if (farmLng) {
-    parsedLng = parseFloat(farmLng)
-    if (isNaN(parsedLng)) return { error: 'Longitude harus berupa angka' }
-  }
 
   const upload = await uploadSertifikat(farmSertifikat, farm.sertifikatUrl)
   if ('error' in upload) return { error: upload.error }
@@ -158,8 +118,8 @@ export async function reapplyRegistration(formData: FormData) {
       nama: farmNama,
       alamat: farmAlamat || null,
       deskripsi: farmDeskripsi || null,
-      lat: parsedLat,
-      lng: parsedLng,
+      lat: farmLat ?? farm.lat,
+      lng: farmLng ?? farm.lng,
       sertifikatUrl,
       status: 'NONAKTIF',
       rejectionReason: null,

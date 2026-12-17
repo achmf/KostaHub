@@ -7,7 +7,7 @@ import { after } from 'next/server'
 import { withMutationAuth } from '@/lib/auth'
 import { invalidateMedis, invalidateNotifikasi } from '@/lib/cache-invalidation'
 import { generateNotifikasiOtomatis } from '@/lib/notifikasi-generator'
-import { medisSchema } from '@/lib/validations/medis.schema'
+import { bacaFormMedis, medisSchema } from '@/lib/validations/medis.schema'
 import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 export const tambahRekamMedis = withMutationAuth(async (session, formData: FormData) => {
@@ -24,20 +24,8 @@ export const tambahRekamMedis = withMutationAuth(async (session, formData: FormD
 
   const butuhNotifikasiStr = formData.get('butuhNotifikasi')
   const butuhNotifikasi = butuhNotifikasiStr === 'on' || butuhNotifikasiStr === 'true'
-  const obatKategori = formData.get('obat_kategori') as string
-  const obatCustom = formData.get('obat_custom') as string
-  let obat: string | null = obatKategori === 'LAINNYA' ? obatCustom : (obatKategori || null)
-  if (obat === 'NONE' || obat === 'TIDAK_ADA') obat = null
 
-  const parsed = medisSchema.safeParse({
-    tanggal: formData.get('tanggal') || undefined,
-    kategori: formData.get('kategori') || undefined,
-    diagnosis: formData.get('diagnosis') ?? '',
-    obat,
-    notes: formData.get('notes') ?? '',
-    dokter: formData.get('dokter') ?? '',
-    tanggalLanjut: butuhNotifikasi ? formData.get('tanggalLanjut') || undefined : undefined,
-  })
+  const parsed = medisSchema.safeParse(bacaFormMedis(Object.fromEntries(formData)))
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   const { tanggal, kategori, diagnosis, notes, dokter, tanggalLanjut = null } = parsed.data
 
@@ -47,7 +35,7 @@ export const tambahRekamMedis = withMutationAuth(async (session, formData: FormD
       tanggal,
       kategori,
       diagnosis,
-      obat: parsed.data.obat || null,
+      obat: parsed.data.obat,
       notes: notes || null,
       namaDokter: dokter || null,
       butuhNotifikasi,

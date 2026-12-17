@@ -11,8 +11,8 @@ import { withMutationAuth } from '@/lib/auth'
 import { invalidateHewan, invalidateNotifikasi, invalidateReproduksi } from '@/lib/cache-invalidation'
 import { buatTag } from '@/services/tag.service'
 import { kodeFarmTeks } from '@/lib/tag-hewan'
-import { hasilLahirSchema } from '@/lib/validations/reproduksi.schema'
-import { lewatHariIniWIB, umurBulan } from '@/lib/tanggal'
+import { bacaFormHasil, hasilLahirSchema, perkawinanSchema } from '@/lib/validations/reproduksi.schema'
+import { umurBulan } from '@/lib/tanggal'
 import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 export type TambahReproduksiState = {
@@ -22,16 +22,15 @@ export type TambahReproduksiState = {
 } | null
 
 export const tambahReproduksi = withMutationAuth(async (session, formData: FormData): Promise<TambahReproduksiState> => {
-  const indukId = formData.get('indukId') as string
-  if (!indukId) return { error: 'Induk tidak dipilih' }
+  const parsed = perkawinanSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { indukId, pejantanId, tanggalKawin } = parsed.data
 
   const induk = await prisma.hewan.findUnique({ where: { id: indukId } })
   if (!induk) return { error: 'Induk tidak ditemukan' }
   if (session.role !== 'SUPER_ADMIN' && induk.farmId !== session.activeFarmId) {
     return { error: 'Akses ditolak' }
   }
-  const pejantanId = formData.get('pejantanId') as string
-  if (!pejantanId) return { error: 'Pejantan tidak dipilih' }
   const ortu = await ambilOrangTua([indukId, pejantanId])
   const pejantan = ortu.get(pejantanId)
   if (!pejantan) return { error: 'Pejantan tidak ditemukan' }
@@ -39,10 +38,6 @@ export const tambahReproduksi = withMutationAuth(async (session, formData: FormD
   if (induk.kelamin !== 'BETINA') return { error: 'Induk harus betina' }
   if (pejantan.farmId !== induk.farmId) return { error: 'Orang tua harus dari farm yang sama' }
   if (pejantan.tidakAktif || ortu.get(indukId)?.tidakAktif) return { error: 'Induk/pejantan sudah mati atau terjual' }
-  const rawKawin = formData.get('tanggalKawin')
-  if (typeof rawKawin !== 'string' || !rawKawin) return { error: 'Tanggal kawin tidak valid' }
-  const tanggalKawin = new Date(rawKawin)
-  if (isNaN(tanggalKawin.getTime()) || lewatHariIniWIB(tanggalKawin)) return { error: 'Tanggal kawin tidak valid' }
   // Umur dihitung pada tanggal kawin, bukan hari ini: perkawinan lampau tetap harus memenuhi batas umur saat itu.
   if (umurBulan(induk.tanggalLahir, tanggalKawin) < 8 || umurBulan(pejantan.tanggalLahir, tanggalKawin) < 8) {
     return { error: 'Induk dan pejantan minimal berumur 8 bulan saat kawin' }
@@ -111,18 +106,10 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
   }
   if (hasil !== 'LAHIR') return { error: 'Pilih hasil kehamilan: lahir atau gagal' }
 
-  const jumlah = Number(formData.get('jumlahAnak'))
-  const parsed = hasilLahirSchema.safeParse({
-    tanggalLahir: formData.get('tanggalLahir'),
-    anak: Array.from({ length: Number.isInteger(jumlah) ? jumlah : 0 }, (_, i) => ({
-      kelamin: formData.get(`kelamin_${i}`),
-      berat: String(formData.get(`berat_${i}`) ?? ''),
-    })),
-  })
+  const parsed = hasilLahirSchema.safeParse(bacaFormHasil(Object.fromEntries(formData)))
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   const { tanggalLahir, anak } = parsed.data
 
-  if (lewatHariIniWIB(tanggalLahir)) return { error: 'Tanggal lahir tidak boleh di masa depan' }
   if (tanggalLahir < repro.tanggalKawin) return { error: 'Tanggal lahir tidak boleh sebelum tanggal kawin' }
 
   const farmId = repro.induk.farmId

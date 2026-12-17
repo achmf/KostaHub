@@ -16,6 +16,7 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
 
   const staff = await prisma.user.findUnique({
     where: { id },
+    omit: { password: true }, // objek ini diteruskan ke komponen klien
     include: { farms: true },
   })
 

@@ -37,6 +37,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
   if (session?.role !== 'SUPER_ADMIN') redirect('/admin')
   const users = await prisma.user.findMany({
     where: { deletedAt: null },
+    omit: { password: true }, // objek ini diteruskan ke komponen klien
     include: {
       farms: {
         include: { farm: { select: { id: true, nama: true } } },

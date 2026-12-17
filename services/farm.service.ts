@@ -72,7 +72,6 @@ export async function updateFarmLogic(id: string, data: any, session: SessionDat
         lng: typeof data.lng === 'number' ? data.lng : null,
         deskripsi: data.deskripsi || null,
         status: (data.status || 'AKTIF') as FarmStatus,
-        geojson: data.geojson || null,
       }
     })
 

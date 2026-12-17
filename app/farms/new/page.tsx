@@ -13,6 +13,8 @@ import dynamic from 'next/dynamic'
 import AddressAutocomplete from '@/components/AddressAutocomplete'
 import { BATAS } from '@/lib/batas-kolom'
 import { reverseGeocode } from '@/lib/geocode'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { farmRegistrationSchema } from '@/lib/validations/farm.schema'
 
 const LocationPicker = dynamic(() => import('@/components/LocationPicker'), { ssr: false })
 
@@ -113,6 +115,7 @@ export default function NewFarmPage() {
     if (address) setFarmAlamat(address)
   }
 
+  const validasi = useValidasi((d) => salahPerKolom(farmRegistrationSchema.safeParse({ ...d, farmAlamat })))
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setIsPending(true)
@@ -282,7 +285,7 @@ export default function NewFarmPage() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+          <form {...validasi.form} onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
             <AnimatePresence>
               {error && (
                 <motion.div
@@ -317,6 +320,7 @@ export default function NewFarmPage() {
                 onFocus={handleFocus}
                 onBlur={handleBlur}
               />
+              <PesanKolom salah={validasi.salah} nama="farmNama" />
             </div>
 
             {/* Alamat — Autocomplete */}
@@ -328,6 +332,7 @@ export default function NewFarmPage() {
                 onSelect={handleAddressSelect}
                 placeholder="Cari nama jalan, desa, atau kota…"
               />
+              <PesanKolom salah={validasi.salah} nama="farmAlamat" />
               <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.4)' }}>
                 Pilih dari saran atau klik peta untuk mengisi otomatis.
               </p>
@@ -358,6 +363,7 @@ export default function NewFarmPage() {
                 onFocus={handleFocus}
                 onBlur={handleBlur}
               />
+              <PesanKolom salah={validasi.salah} nama="farmDeskripsi" />
             </div>
 
             {/* Sertifikat */}

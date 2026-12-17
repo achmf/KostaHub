@@ -12,8 +12,6 @@ export const BATAS = {
   email: 254,
   /** Hash bcrypt selalu 60 karakter. */
   hashPassword: 60,
-  /** bcrypt hanya memakai 72 byte pertama password, sisanya diabaikan diam-diam. */
-  passwordMaks: 72,
   /** Nomor telepon: maksimal 15 digit (E.164) ditambah "+", spasi, atau tanda hubung. */
   telepon: 20,
   /** Kontak pembeli: nomor telepon atau keterangan singkat kontak. */
