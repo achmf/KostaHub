@@ -2,9 +2,8 @@
 
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import bcrypt from 'bcryptjs'
+import { dataPassword } from '@/lib/akun'
 import { revalidatePath } from 'next/cache'
-import { type Role } from '@prisma/client'
 import { createStaffSchema, updateStaffSchema } from '@/lib/validations/auth.schema'
 
 async function requireOwnerWithFarm() {
@@ -21,24 +20,13 @@ async function requireOwnerWithFarm() {
 export async function createStaff(formData: FormData) {
   const session = await requireOwnerWithFarm()
 
-  const name = formData.get('name') as string
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
-  const role = formData.get('role') as string
-  const phone = formData.get('phone') as string
+  if (formData.get('role') !== 'PETUGAS') return { error: 'Role harus PETUGAS' }
 
-  if (!name || !email || !password || !role) {
-    return { error: 'Nama, email, password, dan role wajib diisi' }
-  }
-
-  if (!['PETUGAS'].includes(role)) {
-    return { error: 'Role harus PETUGAS' }
-  }
-
-  const parsed = createStaffSchema.safeParse({ name, email, password, phone: phone ?? undefined })
+  const parsed = createStaffSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }
   }
+  const { name, email, password, phone } = parsed.data
 
   const farmId = session.activeFarmId!
   const existingUser = await prisma.user.findUnique({
@@ -57,7 +45,7 @@ export async function createStaff(formData: FormData) {
       return { error: 'Email sudah terdaftar' }
     }
 
-    const hashed = await bcrypt.hash(password, 10)
+    const passwordBaru = await dataPassword(password, { wajibGanti: true })
     try {
       const direaktivasi = await prisma.$transaction(async (tx) => {
         // Update bersyarat: Postgres mengecek ulang deletedAt setelah baris dikunci, jadi dari dua owner
@@ -69,7 +57,7 @@ export async function createStaff(formData: FormData) {
             deletedAt: { not: null },
             farms: { every: { farmId } },
           },
-          data: { deletedAt: null, password: hashed, name, phone: phone || null, failedLogins: 0, lockedUntil: null },
+          data: { deletedAt: null, ...passwordBaru, name, phone: phone || null },
         })
         if (count === 0) return false
         await tx.userFarm.upsert({
@@ -88,7 +76,7 @@ export async function createStaff(formData: FormData) {
     return { success: true }
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10)
+  const passwordBaru = await dataPassword(password, { wajibGanti: true })
 
   await prisma.$transaction(async (tx) => {
     // Buat user staff
@@ -96,8 +84,8 @@ export async function createStaff(formData: FormData) {
       data: {
         name,
         email,
-        password: hashedPassword,
-        role: role as Role,
+        ...passwordBaru,
+        role: 'PETUGAS',
         phone: phone || null,
         approvalStatus: 'APPROVED',
       },
@@ -151,13 +139,6 @@ export async function deleteStaff(staffId: string) {
 export async function updateStaff(staffId: string, formData: FormData) {
   const session = await requireOwnerWithFarm()
   
-  const name = formData.get('name') as string
-  const phone = formData.get('phone') as string
-  const password = formData.get('password') as string
-
-  const parsed = updateStaffSchema.safeParse({ name, phone: phone ?? undefined, password: password ?? '' })
-  if (!parsed.success) return { error: parsed.error.issues[0].message }
-
   const staff = await prisma.user.findUnique({
     where: { id: staffId },
     include: { farms: true },
@@ -174,15 +155,17 @@ export async function updateStaff(staffId: string, formData: FormData) {
     return { error: 'Staff juga terdaftar di farm lain; data akun tidak bisa diubah dari sini' }
   }
 
-  const updateData: any = { name, phone: phone || null }
-
-  if (password) {
-    updateData.password = await bcrypt.hash(password, 10)
-  }
+  const parsed = updateStaffSchema(staff.email).safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { name, phone, password } = parsed.data
 
   await prisma.user.update({
     where: { id: staffId },
-    data: updateData,
+    data: {
+      name,
+      phone: phone || null,
+      ...(password ? await dataPassword(password, { wajibGanti: true }) : {}),
+    },
   })
 
   revalidatePath('/staff')

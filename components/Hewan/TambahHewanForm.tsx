@@ -15,6 +15,9 @@ import {
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { BATAS } from '@/lib/batas-kolom'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { hewanSchema } from '@/lib/validations/hewan.schema'
+import { pembelianSchema } from '@/lib/validations/transaksi.schema'
 
 
 
@@ -52,6 +55,17 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
   const [state, formAction, isPending] = useActionState(async (_: unknown, formData: FormData) => {
     return await tambahHewan(formData)
   }, null)
+
+  const validasi = useValidasi((d) => ({
+    ...(isSuperAdmin && !d.farmId ? { farmId: 'Farm harus dipilih' } : {}),
+    ...salahPerKolom(hewanSchema.safeParse(d)),
+    ...(d.asal === 'BELI'
+      ? salahPerKolom(
+          pembelianSchema.safeParse({ tanggalBeli: d.tanggalBeli, harga: d.hargaBeli, penjual: d.penjual, catatan: d.catatanBeli }),
+          ([k]) => ({ harga: 'hargaBeli', catatan: 'catatanBeli' })[String(k)] ?? String(k),
+        )
+      : {}),
+  }))
 
   const [farmId, setFarmId] = useState(defaultFarmId || '')
   const [kelamin, setKelamin] = useState('')
@@ -93,7 +107,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
 
         {/* Form body */}
         {/* React resets the form DOM after an action; sync asal so the radio and purchase fields don't diverge */}
-        <form action={formAction} onReset={() => setAsal('LAHIR')} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} action={formAction} onReset={() => { setAsal('LAHIR'); validasi.form.onReset() }} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div
               className="px-4 py-3 rounded-xl"
@@ -117,6 +131,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                   ))}
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="farmId" />
             </div>
           )}
           {!isSuperAdmin && defaultFarmId && (
@@ -133,6 +148,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
             <div>
               <label style={labelStyle}>NAMA (OPSIONAL)</label>
               <input name="nama" maxLength={BATAS.namaHewan} placeholder="Nama panggilan" autoComplete="off" style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="nama" />
             </div>
           </div>
 
@@ -151,6 +167,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                   <SelectItem value="BETINA">♀ Betina</SelectItem>
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="kelamin" />
             </div>
             <div>
               <label style={labelStyle}>KATEGORI *</label>
@@ -167,6 +184,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                   <SelectItem value="PEJANTAN">Pejantan</SelectItem>
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="kategori" />
             </div>
           </div>
 
@@ -179,16 +197,19 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                 disableFuture
                 placeholder="Pilih tanggal lahir"
               />
+              <PesanKolom salah={validasi.salah} nama="tanggalLahir" />
             </div>
             <div>
               <label style={labelStyle}>BERAT BADAN (KG)</label>
               <input name="berat" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Angka, contoh 32,5" placeholder="0,0" style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="berat" />
             </div>
           </div>
 
           <div>
             <label style={labelStyle}>HARGA TAKSIRAN (RP, OPSIONAL)</label>
             <input name="hargaTaksiran" type="text" inputMode="numeric" placeholder="3.500.000" style={inputStyle} />
+            <PesanKolom salah={validasi.salah} nama="hargaTaksiran" />
           </div>
 
           <div className="space-y-4">
@@ -206,18 +227,22 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                 <div>
                   <label style={labelStyle}>TANGGAL BELI *</label>
                   <DatePickerField name="tanggalBeli" required disableFuture placeholder="Pilih tanggal beli" />
+                  <PesanKolom salah={validasi.salah} nama="tanggalBeli" />
                 </div>
                 <div>
                   <label style={labelStyle}>HARGA BELI (RP) *</label>
                   <input required name="hargaBeli" type="text" inputMode="numeric" placeholder="3.500.000" style={inputStyle} />
+                  <PesanKolom salah={validasi.salah} nama="hargaBeli" />
                 </div>
                 <div>
                   <label style={labelStyle}>PENJUAL *</label>
                   <input required name="penjual" maxLength={BATAS.pihak} autoComplete="off" style={inputStyle} />
+                  <PesanKolom salah={validasi.salah} nama="penjual" />
                 </div>
                 <div>
                   <label style={labelStyle}>CATATAN</label>
                   <input name="catatanBeli" maxLength={BATAS.catatan} autoComplete="off" style={inputStyle} />
+                  <PesanKolom salah={validasi.salah} nama="catatanBeli" />
                 </div>
               </div>
             )}

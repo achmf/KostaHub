@@ -2,79 +2,21 @@
 
 import { useActionState, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { CheckCircle, AlertCircle, Loader2, Lock, Eye, EyeOff } from 'lucide-react'
+import { CheckCircle, AlertCircle, Loader2, Lock } from 'lucide-react'
 import { changePassword } from '@/actions/profil'
 import type { ProfileActionState } from '@/actions/profil'
-import { BATAS } from '@/lib/batas-kolom'
 import { KostaButton, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { InputPassword } from '@/components/ui/InputPassword'
+import { changePasswordSchema } from '@/lib/validations/auth.schema'
 
 const initialState: ProfileActionState = {}
 
-function PasswordInput({
-  id,
-  name,
-  placeholder,
-  label,
-}: {
-  id: string
-  name: string
-  placeholder: string
-  label: string
-}) {
-  const [visible, setVisible] = useState(false)
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <KostaSectionLabel>{label}</KostaSectionLabel>
-      <div className="relative">
-        <input
-          id={id}
-          name={name}
-          type={visible ? 'text' : 'password'}
-          required
-          placeholder={placeholder}
-          maxLength={name === 'currentPassword' ? undefined : BATAS.passwordMaks}
-          autoComplete={name === 'currentPassword' ? 'current-password' : 'new-password'}
-          style={{
-            fontFamily: "'Inter',sans-serif",
-            fontSize: 14,
-            color: palette.ink,
-            background: 'rgba(13,20,15,0.025)',
-            border: `1px solid ${palette.border}`,
-            borderRadius: 10,
-            padding: '10px 40px 10px 14px',
-            width: '100%',
-            outline: 'none',
-            transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = palette.ochre
-            e.currentTarget.style.boxShadow = '0 0 0 3px rgba(199,135,62,0.12)'
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = palette.border
-            e.currentTarget.style.boxShadow = 'none'
-          }}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((v) => !v)}
-          aria-label={visible ? 'Sembunyikan password' : 'Tampilkan password'}
-          className="cursor-pointer absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center"
-          style={{ color: 'rgba(13,20,15,0.4)', transition: 'color 0.15s ease' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = palette.ink)}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(13,20,15,0.4)')}
-        >
-          {visible ? <EyeOff size={15} /> : <Eye size={15} />}
-        </button>
-      </div>
-    </div>
-  )
-}
-
-export function ChangePasswordForm() {
+export function ChangePasswordForm({ identitas }: { identitas: { name: string; email: string } }) {
   const [state, formAction, isPending] = useActionState(changePassword, initialState)
   const formRef = useRef<HTMLFormElement>(null)
+  const [lengkap, setLengkap] = useState(false)
+  const validasi = useValidasi((d) => salahPerKolom(changePasswordSchema(identitas).safeParse(d)))
 
   return (
     <motion.div
@@ -95,31 +37,23 @@ export function ChangePasswordForm() {
           </div>
         </div>
 
-        <form ref={formRef} action={formAction} className="px-6 py-5 flex flex-col gap-5">
-          <PasswordInput
-            id="current-password"
-            name="currentPassword"
-            label="PASSWORD SAAT INI"
-            placeholder="Masukkan password lama Anda"
-          />
-
-          <PasswordInput
-            id="new-password"
-            name="newPassword"
-            label="PASSWORD BARU"
-            placeholder="Minimal 6 karakter"
-          />
+        <form {...validasi.form} ref={formRef} action={formAction} className="px-6 py-5 flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="current-password"><KostaSectionLabel>PASSWORD SAAT INI</KostaSectionLabel></label>
+            <InputPassword id="current-password" name="currentPassword" placeholder="Masukkan password lama Anda" autoComplete="current-password" />
+            <PesanKolom salah={validasi.salah} nama="currentPassword" />
+          </div>
 
           <div className="flex flex-col gap-1.5">
-            <PasswordInput
-              id="confirm-password"
-              name="confirmPassword"
-              label="KONFIRMASI PASSWORD BARU"
-              placeholder="Ulangi password baru"
-            />
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.45)' }}>
-              Password baru minimal 6 karakter dan tidak boleh sama dengan password lama.
-            </div>
+            <label htmlFor="new-password"><KostaSectionLabel>PASSWORD BARU</KostaSectionLabel></label>
+            <InputPassword id="new-password" name="newPassword" syarat identitas={identitas} onLengkap={setLengkap} />
+            <PesanKolom salah={validasi.salah} nama="newPassword" />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="confirm-password"><KostaSectionLabel>KONFIRMASI PASSWORD BARU</KostaSectionLabel></label>
+            <InputPassword id="confirm-password" name="confirmPassword" placeholder="Ulangi password baru" />
+            <PesanKolom salah={validasi.salah} nama="confirmPassword" />
           </div>
 
           {/* Feedback */}
@@ -160,7 +94,7 @@ export function ChangePasswordForm() {
             )}
           </AnimatePresence>
 
-          <KostaButton type="submit" variant="primary" disabled={isPending} className="self-stretch sm:self-start justify-center">
+          <KostaButton type="submit" variant="primary" disabled={isPending || !lengkap} className="self-stretch sm:self-start justify-center">
             {isPending ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />}
             {isPending ? 'Memproses...' : 'Ubah Password'}
           </KostaButton>

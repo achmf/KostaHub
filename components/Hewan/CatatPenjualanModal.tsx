@@ -9,6 +9,8 @@ import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { catatPenjualan } from '@/actions/penjualan'
 import { BATAS } from '@/lib/batas-kolom'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { penjualanSchema } from '@/lib/validations/transaksi.schema'
 
 const labelStyle = { fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8 } as const
 const inputStyle = {
@@ -44,6 +46,7 @@ export function CatatPenjualanModal({ hewanId, hewanNama, hewanTag, onClose }: P
     }
   }, [onClose])
 
+  const validasi = useValidasi((d) => salahPerKolom(penjualanSchema.safeParse(d)))
   const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
       setError(null)
@@ -94,7 +97,7 @@ export function CatatPenjualanModal({ hewanId, hewanNama, hewanTag, onClose }: P
             </div>
           </div>
 
-          <form action={handleSubmit} className="px-6 py-5 space-y-4">
+          <form {...validasi.form} action={handleSubmit} className="px-6 py-5 space-y-4">
             {error && (
               <div className="px-4 py-3 rounded-xl"
                 style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
@@ -105,26 +108,31 @@ export function CatatPenjualanModal({ hewanId, hewanNama, hewanTag, onClose }: P
             <div>
               <label style={labelStyle}>TANGGAL PENJUALAN *</label>
               <DatePickerField name="tanggalJual" required defaultValue={hariIniWIB()} disableFuture placeholder="Pilih tanggal penjualan" />
+              <PesanKolom salah={validasi.salah} nama="tanggalJual" />
             </div>
 
             <div>
               <label style={labelStyle}>HARGA JUAL (RP) *</label>
               <input name="harga" required inputMode="numeric" placeholder="1.500.000" style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="harga" />
             </div>
 
             <div>
               <label style={labelStyle}>NAMA PEMBELI *</label>
               <input name="pembeli" maxLength={BATAS.pihak} required style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="pembeli" />
             </div>
 
             <div>
               <label style={labelStyle}>KONTAK PEMBELI (OPSIONAL)</label>
               <input name="kontakPembeli" maxLength={BATAS.kontak} placeholder="No. HP / alamat" style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="kontakPembeli" />
             </div>
 
             <div>
               <label style={labelStyle}>CATATAN (OPSIONAL)</label>
               <textarea name="catatan" maxLength={BATAS.catatan} rows={3} placeholder="Keterangan tambahan..." style={{ ...inputStyle, resize: 'vertical' }} />
+              <PesanKolom salah={validasi.salah} nama="catatan" />
             </div>
 
             <div className="flex gap-3 pt-2">

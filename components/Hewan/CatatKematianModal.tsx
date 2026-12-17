@@ -16,6 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { kematianSchema } from '@/lib/validations/kematian.schema'
 
 const PENYEBAB_OPTIONS = [
   { value: 'PENYAKIT', label: 'Penyakit' },
@@ -50,6 +52,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
     }
   }, [onClose])
 
+  const validasi = useValidasi((d) => salahPerKolom(kematianSchema.safeParse(d)))
   const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
       setError(null)
@@ -114,7 +117,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
           </div>
 
           {/* Form */}
-          <form action={handleSubmit} className="px-6 py-5 space-y-4">
+          <form {...validasi.form} action={handleSubmit} className="px-6 py-5 space-y-4">
             {error && (
               <div className="px-4 py-3 rounded-xl"
                 style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
@@ -134,6 +137,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
                 disableFuture
                 placeholder="Pilih tanggal kematian"
               />
+              <PesanKolom salah={validasi.salah} nama="tanggalMati" />
             </div>
 
             {/* Penyebab */}
@@ -154,6 +158,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
                   ))}
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="penyebab" />
             </div>
 
             {/* Catatan */}
@@ -178,6 +183,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
                   resize: 'vertical',
                 }}
               />
+              <PesanKolom salah={validasi.salah} nama="catatan" />
             </div>
 
             {/* Actions */}

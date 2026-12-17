@@ -11,6 +11,8 @@ import { BATAS } from '@/lib/batas-kolom'
 import { toast } from 'sonner'
 
 import { SearchableCombobox } from '@/components/ui/SearchableCombobox'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { farmSchema } from '@/lib/validations/farm.schema'
 
 interface EditFarmModalProps {
   open: boolean
@@ -32,6 +34,7 @@ export default function EditFarmModal({ open, onClose, farm, owners = [], curren
   const [loading, setLoading] = useState(false)
   const [selectedOwner, setSelectedOwner] = useState(currentOwnerId || '')
 
+  const validasi = useValidasi((d) => salahPerKolom(farmSchema.safeParse(d)))
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setLoading(true)
@@ -62,10 +65,11 @@ export default function EditFarmModal({ open, onClose, farm, owners = [], curren
       title="Edit Farm"
       description="Perbarui informasi dan status farm."
     >
-      <form onSubmit={handleSubmit}>
+      <form {...validasi.form} onSubmit={handleSubmit}>
         <ModalBody>
           <FormField label="Nama Farm" required>
             <Input name="nama" maxLength={BATAS.namaFarm} defaultValue={farm.nama} required className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <PesanKolom salah={validasi.salah} nama="nama" />
           </FormField>
 
           {owners.length > 0 && (
@@ -82,17 +86,21 @@ export default function EditFarmModal({ open, onClose, farm, owners = [], curren
           )}
           <FormField label="Alamat">
             <Textarea name="alamat" maxLength={BATAS.alamat} defaultValue={farm.alamat || ''} className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <PesanKolom salah={validasi.salah} nama="alamat" />
           </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
             <FormField label="Latitude">
               <Input name="lat" type="number" step="any" defaultValue={farm.lat || ''} className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+              <PesanKolom salah={validasi.salah} nama="lat" />
             </FormField>
             <FormField label="Longitude">
               <Input name="lng" type="number" step="any" defaultValue={farm.lng || ''} className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+              <PesanKolom salah={validasi.salah} nama="lng" />
             </FormField>
           </div>
           <FormField label="Deskripsi">
             <Textarea name="deskripsi" maxLength={BATAS.deskripsi} defaultValue={farm.deskripsi || ''} className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <PesanKolom salah={validasi.salah} nama="deskripsi" />
           </FormField>
           <FormField label="Status" required>
             <select

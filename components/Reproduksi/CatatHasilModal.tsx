@@ -9,6 +9,8 @@ import { toast } from 'sonner'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { catatHasilReproduksi } from '@/actions/reproduksi'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { bacaFormHasil, hasilLahirSchema } from '@/lib/validations/reproduksi.schema'
 
 type Props = {
   reproduksiId: string
@@ -43,6 +45,12 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
       document.body.style.overflow = ''
     }
   }, [onClose, isPending])
+
+  const validasi = useValidasi((d) =>
+    d.hasil === 'LAHIR'
+      ? salahPerKolom(hasilLahirSchema.safeParse(bacaFormHasil(d)), (p) => (p[0] === 'anak' ? `${String(p[2])}_${String(p[1])}` : String(p[0])))
+      : {},
+  )
 
   const submit = (formData: FormData) => {
     startTransition(async () => {
@@ -103,6 +111,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
 
           {/* onSubmit (bukan action=) supaya React tidak mengosongkan isian saat server mengembalikan error */}
           <form
+            {...validasi.form}
             onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)) }}
             className="px-6 py-5 space-y-5"
           >
@@ -145,6 +154,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
                 <div>
                   <label style={labelStyle}>TANGGAL LAHIR *</label>
                   <DatePickerField name="tanggalLahir" required defaultValue={hariIniWIB()} disableFuture placeholder="Pilih tanggal lahir" />
+                  <PesanKolom salah={validasi.salah} nama="tanggalLahir" />
                 </div>
 
                 <div>
@@ -180,10 +190,12 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
                           <option value="BETINA">Betina</option>
                           <option value="JANTAN">Jantan</option>
                         </select>
+                        <PesanKolom salah={validasi.salah} nama={`kelamin_${i}`} />
                       </div>
                       <div>
                         <label htmlFor={`berat_${i}`} style={labelStyle}>BERAT LAHIR (KG)</label>
                         <input id={`berat_${i}`} name={`berat_${i}`} inputMode="decimal" autoComplete="off" placeholder="mis. 2,5" style={inputStyle} />
+                        <PesanKolom salah={validasi.salah} nama={`berat_${i}`} />
                       </div>
                     </div>
                   </fieldset>

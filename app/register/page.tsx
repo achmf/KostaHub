@@ -10,6 +10,9 @@ import { GoatMark } from '@/components/GoatMark'
 import { KostaSpinner } from '@/components/KostaUI'
 import { BATAS } from '@/lib/batas-kolom'
 import Link from 'next/link'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { InputPassword } from '@/components/ui/InputPassword'
+import { registerOwnerSchema } from '@/lib/validations/auth.schema'
 
 const palette = {
   cream: '#F2EDE0',
@@ -21,12 +24,33 @@ const palette = {
   danger: '#B5443B',
 }
 
+type IkonProps = React.FC<{ size?: number; style?: React.CSSProperties }>
+
+function LabelKolom({ id, label, icon: Icon, required }: { id: string; label: string; icon: IkonProps; required?: boolean }) {
+  return (
+    <label
+      htmlFor={id}
+      className="flex items-center gap-1.5 mb-2"
+      style={{
+        fontFamily: "'JetBrains Mono',monospace",
+        fontSize: 10,
+        letterSpacing: '0.15em',
+        color: 'rgba(13,20,15,0.55)',
+      }}
+    >
+      <Icon size={12} style={{ opacity: 0.6 }} />
+      {label}
+      {required && <span style={{ color: palette.danger }}>*</span>}
+    </label>
+  )
+}
+
 function InputField({
-  id, label, icon: Icon, type = 'text', name, required = false, placeholder, autoComplete, maxLength,
+  id, label, icon, type = 'text', name, required = false, placeholder, autoComplete, maxLength,
 }: {
   id: string
   label: string
-  icon: React.FC<{ size?: number; style?: React.CSSProperties }>
+  icon: IkonProps
   type?: string
   name: string
   required?: boolean
@@ -36,20 +60,7 @@ function InputField({
 }) {
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="flex items-center gap-1.5 mb-2"
-        style={{
-          fontFamily: "'JetBrains Mono',monospace",
-          fontSize: 10,
-          letterSpacing: '0.15em',
-          color: 'rgba(13,20,15,0.55)',
-        }}
-      >
-        <Icon size={12} style={{ opacity: 0.6 }} />
-        {label}
-        {required && <span style={{ color: palette.danger }}>*</span>}
-      </label>
+      <LabelKolom id={id} icon={icon} label={label} required={required} />
       <input
         id={id}
         type={type}
@@ -84,17 +95,12 @@ export default function RegisterPage() {
   const [error, setError]       = useState('')
   const [isPending, setIsPending] = useState(false)
 
+  const [lengkap, setLengkap] = useState(false)
+  const validasi = useValidasi((d) => salahPerKolom(registerOwnerSchema.safeParse(d)))
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-
-    const password        = formData.get('password') as string
-    const confirmPassword = formData.get('confirmPassword') as string
-
-    if (password !== confirmPassword) {
-      setError('Password dan konfirmasi password tidak cocok')
-      return
-    }
 
     setIsPending(true)
     setError('')
@@ -169,7 +175,7 @@ export default function RegisterPage() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-4">
+          <form {...validasi.form} onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-4">
             {/* Error banner */}
             {error && (
               <motion.div
@@ -197,6 +203,7 @@ export default function RegisterPage() {
               required
               placeholder="John Doe"
             />
+            <PesanKolom salah={validasi.salah} nama="name" />
             <InputField
               id="reg-email"
               label="EMAIL"
@@ -207,26 +214,17 @@ export default function RegisterPage() {
               required
               placeholder="you@example.com"
             />
-            <InputField
-              id="reg-password"
-              label="PASSWORD"
-              icon={Lock}
-              type="password"
-              name="password" maxLength={BATAS.passwordMaks}
-              autoComplete="new-password"
-              required
-              placeholder="Minimal 6 karakter"
-            />
-            <InputField
-              id="reg-confirm-password"
-              label="KONFIRMASI PASSWORD"
-              icon={ShieldCheck}
-              type="password"
-              name="confirmPassword" maxLength={BATAS.passwordMaks}
-              autoComplete="new-password"
-              required
-              placeholder="Ulangi password Anda"
-            />
+            <PesanKolom salah={validasi.salah} nama="email" />
+            <div>
+              <LabelKolom id="reg-password" icon={Lock} label="PASSWORD" required />
+              <InputPassword id="reg-password" name="password" placeholder="Contoh susunan: dua kata, simbol, dan angka" syarat onLengkap={setLengkap} />
+              <PesanKolom salah={validasi.salah} nama="password" />
+            </div>
+            <div>
+              <LabelKolom id="reg-confirm-password" icon={ShieldCheck} label="KONFIRMASI PASSWORD" required />
+              <InputPassword id="reg-confirm-password" name="confirmPassword" placeholder="Ulangi password Anda" />
+              <PesanKolom salah={validasi.salah} nama="confirmPassword" />
+            </div>
             <InputField
               id="reg-phone"
               label="NO. TELEPON"
@@ -236,6 +234,7 @@ export default function RegisterPage() {
               autoComplete="tel"
               placeholder="08xxxxxxxxxx"
             />
+            <PesanKolom salah={validasi.salah} nama="phone" />
 
             {/* Info box */}
             <div
@@ -256,14 +255,14 @@ export default function RegisterPage() {
             <button
               id="register-submit"
               type="submit"
-              disabled={isPending}
+              disabled={isPending || !lengkap}
               className="group w-full flex items-center justify-center gap-3 px-6 py-3.5 rounded-full transition-all"
               style={{
-                background: isPending ? 'rgba(13,20,15,0.6)' : palette.ink,
+                background: isPending || !lengkap ? 'rgba(13,20,15,0.6)' : palette.ink,
                 color: palette.cream,
                 fontFamily: "'Inter',sans-serif",
                 fontSize: 14,
-                cursor: isPending ? 'not-allowed' : 'pointer',
+                cursor: isPending || !lengkap ? 'not-allowed' : 'pointer',
               }}
             >
               {isPending ? <KostaSpinner size="sm" color="cream" /> : 'Buat Akun'}

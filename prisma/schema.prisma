@@ -84,19 +84,21 @@ enum StatusTagRfid {
 }
 
 model User {
-  id              String         @id @default(uuid()) @db.VarChar(36)
-  name            String         @db.VarChar(100)
-  email           String         @unique @db.VarChar(254)
-  password        String         @db.VarChar(60)
-  role            Role
-  phone           String?        @db.VarChar(20)
-  approvalStatus  ApprovalStatus @default(APPROVED)
-  rejectionReason String?        @db.VarChar(255) // alasan penolakan dari admin
-  deletedAt       DateTime?
-  failedLogins    Int            @default(0)
-  lockedUntil     DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id                 String         @id @default(uuid()) @db.VarChar(36)
+  name               String         @db.VarChar(100)
+  email              String         @unique @db.VarChar(254)
+  password           String         @db.VarChar(60)
+  role               Role
+  phone              String?        @db.VarChar(20)
+  approvalStatus     ApprovalStatus @default(APPROVED)
+  rejectionReason    String?        @db.VarChar(255) // alasan penolakan dari admin
+  deletedAt          DateTime?
+  failedLogins       Int            @default(0)
+  lockedUntil        DateTime?
+  passwordChangedAt  DateTime? // sesi yang dibuat sebelum waktu ini tidak berlaku lagi
+  mustChangePassword Boolean        @default(false) // true = hanya boleh membuka halaman ganti password
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
   farms               UserFarm[] // semua role bisa punya banyak farm
   rekamMedisDitangani RekamMedis[]       @relation("DokterPemeriksa")
