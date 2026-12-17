@@ -52,7 +52,7 @@ export default async function AdminProfilPage() {
         {/* Kolom kanan: Form edit */}
         <div className="flex flex-col gap-6">
           <EditProfileForm name={user.name} phone={user.phone ?? null} />
-          <ChangePasswordForm />
+          <ChangePasswordForm identitas={{ name: user.name, email: user.email }} />
         </div>
       </div>
     </>

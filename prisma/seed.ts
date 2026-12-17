@@ -66,7 +66,7 @@ async function main() {
     data: {
       name: 'Super Admin KostaHub',
       email: 'admin@kostahub.com',
-      password: defaultPassword,
+      password: defaultPassword, mustChangePassword: true,
       role: 'SUPER_ADMIN',
       phone: '08111222333',
     }
@@ -113,7 +113,7 @@ async function main() {
       data: {
         name: `${randomItem(namaStaffDepan)} ${randomItem(namaStaffBelakang)}`,
         email: `owner${farmIdx}@kostahub.com`,
-        password: defaultPassword,
+        password: defaultPassword, mustChangePassword: true,
         role: 'OWNER',
         phone: `0812${farmIdx.toString().padStart(4, '0')}${randomInt(1000, 9999)}`,
         approvalStatus: 'APPROVED',
@@ -128,7 +128,7 @@ async function main() {
         data: {
           name: `${randomItem(namaStaffDepan)} ${randomItem(namaStaffBelakang)}`,
           email: `petugas${farmIdx}${suffix[s]}@kostahub.com`,
-          password: defaultPassword,
+          password: defaultPassword, mustChangePassword: true,
           role: 'PETUGAS',
           approvalStatus: 'APPROVED',
         }

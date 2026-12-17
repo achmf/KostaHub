@@ -13,6 +13,8 @@ import { reverseGeocode } from '@/lib/geocode'
 import { reapplyFarmById } from '@/actions/reapply'
 import { BATAS } from '@/lib/batas-kolom'
 import { GoatMark } from '@/components/GoatMark'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { farmRegistrationSchema } from '@/lib/validations/farm.schema'
 
 const LocationPicker = dynamic(() => import('@/components/LocationPicker'), { ssr: false })
 
@@ -83,6 +85,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
     if (address) setFarmAlamat(address)
   }
 
+  const validasi = useValidasi((d) => salahPerKolom(farmRegistrationSchema.safeParse({ ...d, farmAlamat })))
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError('')
@@ -232,7 +235,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
             </AnimatePresence>
 
             {/* Form */}
-            <form id="farm-revisi-form" onSubmit={handleSubmit} className="space-y-5">
+            <form id="farm-revisi-form" {...validasi.form} onSubmit={handleSubmit} className="space-y-5">
               {/* Nama Farm */}
               <div>
                 <label
@@ -255,6 +258,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                   onFocus={handleFocusInput}
                   onBlur={handleBlurInput}
                 />
+                <PesanKolom salah={validasi.salah} nama="farmNama" />
               </div>
 
               {/* Alamat — Autocomplete */}
@@ -272,6 +276,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                   onSelect={handleAddressSelect}
                   placeholder="Cari nama jalan, desa, atau kota…"
                 />
+                <PesanKolom salah={validasi.salah} nama="farmAlamat" />
                 <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.4)' }}>
                   Pilih dari saran atau klik peta untuk mengisi otomatis.
                 </p>
@@ -318,6 +323,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                   onFocus={handleFocusInput}
                   onBlur={handleBlurInput}
                 />
+                <PesanKolom salah={validasi.salah} nama="farmDeskripsi" />
               </div>
 
               {/* Sertifikat */}

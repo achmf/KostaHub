@@ -12,6 +12,8 @@ import { HewanSelector } from '@/components/ui/HewanSelector'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { BATAS } from '@/lib/batas-kolom'
 import { cn } from '@/lib/utils'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { bacaFormMedis, medisSchema } from '@/lib/validations/medis.schema'
 
 
 
@@ -32,6 +34,11 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
   const [state, formAction, isPending] = useActionState(async (_: unknown, formData: FormData) => {
     return await tambahRekamMedis(formData)
   }, null)
+
+  const validasi = useValidasi((d) => ({
+    ...(d.hewanId ? {} : { hewanId: 'Hewan tidak dipilih' }),
+    ...salahPerKolom(medisSchema.safeParse(bacaFormMedis(d)), ([k]) => (k === 'obat' ? 'obat_custom' : String(k))),
+  }))
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -59,7 +66,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
           </p>
         </div>
 
-        <form action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5 sm:space-y-6">
+        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5 sm:space-y-6">
           {(state as any)?.error && (
             <div className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
               {(state as any).error}
@@ -75,6 +82,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
               onChange={setHewanId} 
               required 
             />
+            <PesanKolom salah={validasi.salah} nama="hewanId" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -86,6 +94,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                 required
                 className="h-11 bg-white/60 hover:bg-white focus-visible:ring-[#3F5B3A]/40 shadow-sm"
               />
+              <PesanKolom salah={validasi.salah} nama="tanggal" />
             </div>
             <div>
               <label style={labelStyle}>PETUGAS PEMERIKSA</label>
@@ -94,6 +103,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                 placeholder="Nama pemeriksa" 
                 className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
               />
+              <PesanKolom salah={validasi.salah} nama="dokter" />
             </div>
           </div>
 
@@ -131,6 +141,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                   <SelectItem value="LAINNYA" label="Lainnya">Lainnya</SelectItem>
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="kategori" />
             </div>
             <div>
               <label style={labelStyle}>DETAIL TINDAKAN / DIAGNOSIS *</label>
@@ -140,6 +151,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                 placeholder="cth: Vaksin PMK, Mastitis…" 
                 className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
               />
+              <PesanKolom salah={validasi.salah} nama="diagnosis" />
             </div>
           </div>
 
@@ -177,6 +189,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                   placeholder="Ketik nama obat…" 
                   className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
                 />
+                <PesanKolom salah={validasi.salah} nama="obat_custom" />
               </div>
             )}
           </div>
@@ -211,6 +224,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
                   required={butuhNotifikasi}
                   className="h-11 bg-white hover:bg-gray-50 focus-visible:ring-[#3F5B3A]/40 shadow-sm"
                 />
+                <PesanKolom salah={validasi.salah} nama="tanggalLanjut" />
               </div>
             )}
           </div>
@@ -223,6 +237,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
               placeholder="Catatan kondisi…" 
               className="min-h-[100px] w-full resize-vertical rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
             />
+            <PesanKolom salah={validasi.salah} nama="notes" />
           </div>
 
           <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-border/50">

@@ -8,6 +8,8 @@ import { useActionState, useState, useCallback, useRef } from 'react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { perkawinanSchema } from '@/lib/validations/reproduksi.schema'
 
 
 const labelStyle: React.CSSProperties = {
@@ -38,6 +40,7 @@ export function TambahReproduksiForm({
     null
   )
 
+  const validasi = useValidasi((d) => salahPerKolom(perkawinanSchema.safeParse(d)))
   const [inbreedingWarning, setInbreedingWarning] = useState<InbreedingWarning | null>(null)
   const [isCheckingInbreeding, setIsCheckingInbreeding] = useState(false)
   const [overrideConfirmed, setOverrideConfirmed] = useState(false)
@@ -104,7 +107,7 @@ export function TambahReproduksiForm({
           </p>
         </div>
 
-        <form action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div role="alert" className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
               {state.error}
@@ -121,6 +124,7 @@ export function TambahReproduksiForm({
                 placeholder="— Pilih Indukan —"
                 required
               />
+              <PesanKolom salah={validasi.salah} nama="indukId" />
             </div>
             <div>
               <label style={labelStyle}>PEJANTAN ♂ *</label>
@@ -131,6 +135,7 @@ export function TambahReproduksiForm({
                 placeholder="— Pilih Pejantan —"
                 required
               />
+              <PesanKolom salah={validasi.salah} nama="pejantanId" />
             </div>
           </div>
 
@@ -144,6 +149,7 @@ export function TambahReproduksiForm({
               disableFuture
               placeholder="Pilih tanggal kawin"
             />
+            <PesanKolom salah={validasi.salah} nama="tanggalKawin" />
             <p className="mt-1 opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
               Estimasi lahir = tanggal kawin + 150 hari.
             </p>

@@ -1,25 +1,18 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { lewatHariIniWIB } from '@/lib/tanggal'
 import { withAuth, withMutationAuth } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { invalidateBerat } from '@/lib/cache-invalidation'
-import { BATAS, pesanMaks } from '@/lib/batas-kolom'
+import { beratSchema } from '@/lib/validations/umum'
 import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 import { redirect } from 'next/navigation'
-import { z } from 'zod'
-
-const beratSchema = z.object({
-  berat: z.coerce.number({ error: 'Berat tidak valid' }).positive({ message: 'Berat tidak valid' }),
-  tanggal: z.coerce.date({ error: 'Tanggal tidak valid' }),
-  catatan: z.string().max(BATAS.catatan, pesanMaks('Catatan', BATAS.catatan)).optional(),
-})
 
 export const addBeratBadan = withMutationAuth(async (session, formData: FormData) => {
-  const hewanId = formData.get('hewanId') as string
-  if (!hewanId) return { error: 'Hewan tidak dipilih' }
+  const parsed = beratSchema.safeParse(Object.fromEntries(formData))
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { hewanId, berat, tanggal, catatan } = parsed.data
 
   const hewan = await prisma.hewan.findUnique({ where: { id: hewanId }, include: { kematian: true, penjualan: true } })
   if (!hewan) return { error: 'Hewan tidak ditemukan' }
@@ -28,15 +21,6 @@ export const addBeratBadan = withMutationAuth(async (session, formData: FormData
   }
   const alasan = alasanTidakAktif(statusHewan(hewan))
   if (alasan) return { error: alasan }
-
-  const parsed = beratSchema.safeParse({
-    berat: (formData.get('berat') as string | null)?.replace(',', '.') || undefined,
-    tanggal: formData.get('tanggal') || undefined,
-    catatan: (formData.get('catatan') as string) || undefined,
-  })
-  if (!parsed.success) return { error: parsed.error.issues[0].message }
-  const { berat, tanggal, catatan } = parsed.data
-  if (lewatHariIniWIB(tanggal)) return { error: 'Tanggal penimbangan tidak boleh di masa depan' }
 
   // Hewan.berat = penimbangan bertanggal terbaru, bukan input terakhir (backdate aman)
   await prisma.$transaction(async (tx) => {

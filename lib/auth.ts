@@ -21,6 +21,8 @@ export type SessionPayload = {
   email: string
   role: string
   activeFarmId: string | null // farm yang sedang aktif dipilih user
+  iat?: number // diisi jose saat token dibaca
+  mustChangePassword?: boolean // selalu dari DB (lib/session-guard.ts)
 }
 
 export async function encrypt(payload: SessionPayload) {
@@ -29,6 +31,18 @@ export async function encrypt(payload: SessionPayload) {
     .setIssuedAt()
     .setExpirationTime('24h')
     .sign(getKey())
+}
+
+export async function setSessionCookie(payload: SessionPayload) {
+  const session = await encrypt(payload)
+  const cookieStore = await cookies()
+  cookieStore.set('session', session, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 60 * 60 * 24,
+  })
 }
 
 export async function decrypt(input: string): Promise<SessionPayload | null> {
@@ -41,8 +55,10 @@ export async function decrypt(input: string): Promise<SessionPayload | null> {
 /**
  * Deduplicated per-request via React cache().
  * Layout + page both call getSession() but JWT is decoded only once.
+ *
+ * Tidak menahan akun yang wajib ganti password: hanya untuk halaman dan action /ganti-password.
  */
-export const getSession = cache(async () => {
+export const getSessionTanpaPenjaga = cache(async () => {
   const cookieStore = await cookies()
   const session = cookieStore.get('session')?.value
   if (!session) return null
@@ -61,6 +77,8 @@ export const getSession = cache(async () => {
     select: {
       deletedAt: true,
       role: true,
+      passwordChangedAt: true,
+      mustChangePassword: true,
       farms: {
         where: { farmId: activeFarmId ?? '' },
         select: { farm: { select: { status: true } } },
@@ -73,7 +91,14 @@ export const getSession = cache(async () => {
     const farm = await prisma.farm.findUnique({ where: { id: activeFarmId }, select: { status: true } })
     membership = { farmStatus: farm?.status ?? 'DELETED' }
   }
-  return resolveSession(payload, user && { deletedAt: user.deletedAt, role: user.role, membership })
+  return resolveSession(payload, user && { ...user, membership })
+})
+
+/** Sesi untuk semua halaman, action, dan API. Akun yang wajib ganti password selalu dialihkan. */
+export const getSession = cache(async () => {
+  const session = await getSessionTanpaPenjaga()
+  if (session?.mustChangePassword) redirect('/ganti-password')
+  return session
 })
 
 /**

@@ -14,6 +14,8 @@ import { useToast } from '@/components/ToastProvider'
 import { useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { farmSchema } from '@/lib/validations/farm.schema'
 
 interface Farm {
   id: string
@@ -64,6 +66,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
     }
   }, [showModal])
 
+  const validasi = useValidasi((d) => salahPerKolom(farmSchema.safeParse(d)))
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setPending(true)
@@ -274,7 +277,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                 Tambah Farm Baru
               </div>
             </div>
-            <form onSubmit={handleCreate} className="px-5 py-5 sm:px-7 sm:py-6 space-y-4">
+            <form {...validasi.form} onSubmit={handleCreate} className="px-5 py-5 sm:px-7 sm:py-6 space-y-4">
               {error && (
                 <div className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                   {error}
@@ -295,6 +298,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                     className="w-full px-4 py-3 rounded-xl"
                     style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, outline: 'none' }}
                   />
+                    <PesanKolom salah={validasi.salah} nama={f.name} />
                 </div>
               ))}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -314,6 +318,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                       className="w-full px-4 py-3 rounded-xl"
                       style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, outline: 'none' }}
                     />
+                    <PesanKolom salah={validasi.salah} nama={f.name} />
                   </div>
                 ))}
               </div>

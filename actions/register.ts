@@ -1,9 +1,8 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { encrypt } from '@/lib/auth'
-import { cookies } from 'next/headers'
-import bcrypt from 'bcryptjs'
+import { setSessionCookie } from '@/lib/auth'
+import { dataPassword } from '@/lib/akun'
 import { redirect } from 'next/navigation'
 
 import { registerOwnerSchema } from '@/lib/validations/auth.schema'
@@ -24,13 +23,11 @@ export async function registerOwner(formData: FormData): Promise<RegisterResult>
     return { error: 'Email sudah terdaftar' }
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10)
-
   const user = await prisma.user.create({
     data: {
       name,
       email,
-      password: hashedPassword,
+      ...(await dataPassword(password, { wajibGanti: false })),
       role: 'OWNER',
       phone: phone || null,
       // Akun langsung aktif — yang butuh approval adalah FARM, bukan akun
@@ -39,21 +36,12 @@ export async function registerOwner(formData: FormData): Promise<RegisterResult>
   })
 
   // Auto-login setelah registrasi
-  const session = await encrypt({
+  await setSessionCookie({
     id: user.id,
     name: user.name,
     email: user.email,
     role: user.role,
     activeFarmId: null,
-  })
-
-  const cookieStore = await cookies()
-  cookieStore.set('session', session, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24,
   })
 
   // Arahkan ke halaman pendaftaran farm pertama

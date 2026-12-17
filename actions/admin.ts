@@ -5,7 +5,9 @@ import { prisma } from '@/lib/prisma'
 import { revalidatePath } from 'next/cache'
 import { invalidateAdmin, invalidateFarm } from '@/lib/cache-invalidation'
 import { BATAS, pesanMaks } from '@/lib/batas-kolom'
-import { createStaffSchema, resetPasswordSchema } from '@/lib/validations/auth.schema'
+import { createUserSchema } from '@/lib/validations/auth.schema'
+import { salahPassword } from '@/lib/validations/password'
+import { dataPassword } from '@/lib/akun'
 
 async function requireSuperAdmin() {
   const session = await getSession()
@@ -97,17 +99,15 @@ export async function resetPasswordUser(userId: string, passwordBaru: string): P
   const session = await requireSuperAdmin()
 
   if (userId === session.id) return { error: 'Gunakan halaman Profil untuk mengganti password Anda' }
-  const parsed = resetPasswordSchema.safeParse({ password: passwordBaru })
-  if (!parsed.success) return { error: parsed.error.issues[0].message }
-
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { deletedAt: true } })
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { deletedAt: true, name: true, email: true } })
   if (!user || user.deletedAt) return { error: 'User tidak ditemukan' }
+  const salah = salahPassword(String(passwordBaru ?? ''), user)
+  if (salah) return { error: salah }
 
-  const bcrypt = await import('bcryptjs')
   await prisma.user.update({
     where: { id: userId },
-    // Sekalian buka kunci login (Task 1.6) supaya user bisa langsung masuk
-    data: { password: await bcrypt.hash(parsed.data.password, 10), failedLogins: 0, lockedUntil: null },
+    // dataPassword sekalian membuka kunci login (Task 1.6) supaya user bisa langsung masuk
+    data: await dataPassword(passwordBaru, { wajibGanti: true }),
   })
   return { success: true }
 }
@@ -116,26 +116,15 @@ export async function resetPasswordUser(userId: string, passwordBaru: string): P
 export async function createUserByAdmin(formData: FormData): Promise<{ success?: boolean; error?: string }> {
   await requireSuperAdmin()
 
-  const name  = formData.get('name')  as string
-  const email = formData.get('email') as string
-  const phone = formData.get('phone') as string | null
-  const role  = formData.get('role')  as string
-  const password = formData.get('password') as string
-
-  if (!name || !email || !password || !role) {
-    return { error: 'Semua field wajib diisi' }
-  }
-  const parsed = createStaffSchema.safeParse({ name, email, password, phone: phone ?? undefined })
+  const parsed = createUserSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) return { error: parsed.error.issues[0].message }
+  const { name, email, phone, role, password } = parsed.data
 
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) return { error: 'Email sudah terdaftar' }
 
-  const bcrypt = await import('bcryptjs')
-  const hashed = await bcrypt.hash(password, 12)
-
   await prisma.user.create({
-    data: { name, email, phone: phone || null, role: role as any, password: hashed, approvalStatus: 'APPROVED' },
+    data: { name, email, phone: phone || null, role, ...(await dataPassword(password, { wajibGanti: true })), approvalStatus: 'APPROVED' },
   })
 
   invalidateAdmin()

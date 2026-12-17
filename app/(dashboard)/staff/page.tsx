@@ -13,7 +13,7 @@ export default async function StaffPage() {
   const [userFarmMembers, farm] = await Promise.all([
     prisma.userFarm.findMany({
       where: { farmId },
-      include: { user: true },
+      include: { user: { omit: { password: true } } }, // diteruskan ke komponen klien
     }),
     prisma.farm.findUnique({
       where: { id: farmId },

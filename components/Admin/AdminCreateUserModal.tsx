@@ -4,10 +4,13 @@ import { BATAS } from '@/lib/batas-kolom'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  X, UserPlus, Eye, EyeOff, Loader2, CheckCircle2, AlertCircle,
-  User, Mail, Lock, Phone, Shield,
+  X, UserPlus, Loader2, CheckCircle2, AlertCircle,
+  User, Mail, Phone, Shield,
 } from 'lucide-react'
 import { createUserByAdmin } from '@/actions/admin'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { InputPassword } from '@/components/ui/InputPassword'
+import { createUserSchema } from '@/lib/validations/auth.schema'
 
 const palette = {
   ink: '#0D140F',
@@ -31,10 +34,10 @@ interface Props {
   onClose: () => void
 }
 
-const MAKS: Record<string, number> = { name: BATAS.namaOrang, email: BATAS.email, phone: BATAS.telepon, password: BATAS.passwordMaks }
+const MAKS: Record<string, number> = { name: BATAS.namaOrang, email: BATAS.email, phone: BATAS.telepon }
 
 function InputField({
-  id, label, icon: Icon, type = 'text', placeholder, required, rightSlot, autoComplete,
+  id, label, icon: Icon, type = 'text', placeholder, required, autoComplete, salah,
 }: {
   id: string
   label: string
@@ -42,7 +45,7 @@ function InputField({
   type?: string
   placeholder: string
   required?: boolean
-  rightSlot?: React.ReactNode
+  salah: Record<string, string>
   autoComplete?: string
 }) {
   return (
@@ -70,8 +73,8 @@ function InputField({
           className="flex-1 min-w-0 bg-transparent outline-none"
           style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }}
         />
-        {rightSlot}
       </div>
+      <PesanKolom salah={salah} nama={id} />
     </div>
   )
 }
@@ -79,7 +82,8 @@ function InputField({
 export default function AdminCreateUserModal({ open, onClose }: Props) {
   const formRef = useRef<HTMLFormElement>(null)
   const [isPending, startTransition] = useTransition()
-  const [showPassword, setShowPassword] = useState(false)
+  const [lengkap, setLengkap] = useState(false)
+  const validasi = useValidasi((d) => salahPerKolom(createUserSchema.safeParse(d)))
   const [selectedRole, setSelectedRole] = useState('OWNER')
   const [result, setResult] = useState<{ error?: string; success?: boolean } | null>(null)
 
@@ -87,7 +91,6 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
     if (isPending) return
     setResult(null)
     setSelectedRole('OWNER')
-    setShowPassword(false)
     formRef.current?.reset()
     onClose()
   }
@@ -181,37 +184,28 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
               </div>
 
               {/* Form */}
-              <form ref={formRef} onSubmit={handleSubmit} className="p-5 space-y-4">
+              <form {...validasi.form} ref={formRef} onSubmit={handleSubmit} className="p-5 space-y-4">
                 {/* Name + Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3">
-                  <InputField id="name" label="Nama Lengkap" icon={User} placeholder="John Doe" required autoComplete="off" />
-                  <InputField id="email" label="Email" icon={Mail} type="email" placeholder="user@email.com" required autoComplete="off" />
+                  <InputField id="name" salah={validasi.salah} label="Nama Lengkap" icon={User} placeholder="John Doe" required autoComplete="off" />
+                  <InputField id="email" salah={validasi.salah} label="Email" icon={Mail} type="email" placeholder="user@email.com" required autoComplete="off" />
                 </div>
 
                 {/* Password */}
-                <InputField
-                  id="password"
-                  label="Password"
-                  icon={Lock}
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Min. 6 karakter"
-                  required
-                  autoComplete="new-password"
-                  rightSlot={
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((p) => !p)}
-                      aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                      className="cursor-pointer shrink-0 w-10 h-10 -my-2.5 -mr-3 flex items-center justify-center sm:w-auto sm:h-auto sm:m-0"
-                      style={{ color: palette.muted }}
-                    >
-                      {showPassword ? <EyeOff size={12} /> : <Eye size={12} />}
-                    </button>
-                  }
-                />
+                <div>
+                  <label
+                    htmlFor="password"
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: palette.muted }}
+                    className="block mb-1.5"
+                  >
+                    PASSWORD SEMENTARA<span style={{ color: palette.ochre }}> *</span>
+                  </label>
+                  <InputPassword id="password" name="password" placeholder="Pengguna menggantinya saat pertama masuk" syarat onLengkap={setLengkap} />
+                  <PesanKolom salah={validasi.salah} nama="password" />
+                </div>
 
                 {/* Phone */}
-                <InputField id="phone" label="No. Telepon" icon={Phone} type="tel" placeholder="08xxxxxxxxxx (opsional)" autoComplete="off" />
+                <InputField id="phone" salah={validasi.salah} label="No. Telepon" icon={Phone} type="tel" placeholder="08xxxxxxxxxx (opsional)" autoComplete="off" />
 
                 {/* Role */}
                 <div>
@@ -287,7 +281,7 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                   </button>
                   <button
                     type="submit"
-                    disabled={isPending}
+                    disabled={isPending || !lengkap}
                     className="cursor-pointer flex items-center justify-center gap-1.5 min-h-10 sm:min-h-0 px-5 py-2 rounded-xl transition-all"
                     style={{
                       fontFamily: "'Inter',sans-serif",
@@ -295,7 +289,7 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                       fontWeight: 500,
                       background: isPending ? 'rgba(27,42,31,0.6)' : palette.forest,
                       color: '#F2EDE0',
-                      opacity: isPending ? 0.8 : 1,
+                      opacity: isPending || !lengkap ? 0.6 : 1,
                     }}
                   >
                     {isPending ? (

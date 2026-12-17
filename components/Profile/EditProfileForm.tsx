@@ -7,6 +7,8 @@ import { updateProfile } from '@/actions/profil'
 import type { ProfileActionState } from '@/actions/profil'
 import { BATAS } from '@/lib/batas-kolom'
 import { KostaButton, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { updateProfileSchema } from '@/lib/validations/auth.schema'
 
 const initialState: ProfileActionState = {}
 
@@ -17,6 +19,7 @@ interface EditProfileFormProps {
 
 export function EditProfileForm({ name, phone }: EditProfileFormProps) {
   const [state, formAction, isPending] = useActionState(updateProfile, initialState)
+  const validasi = useValidasi((d) => salahPerKolom(updateProfileSchema.safeParse(d)))
   const formRef = useRef<HTMLFormElement>(null)
 
   // Auto-clear success message setelah 4 detik
@@ -58,7 +61,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
           </div>
         </div>
 
-        <form ref={formRef} action={formAction} className="px-6 py-5 flex flex-col gap-5">
+        <form {...validasi.form} ref={formRef} action={formAction} className="px-6 py-5 flex flex-col gap-5">
           {/* Nama */}
           <div className="flex flex-col gap-1.5">
             <KostaSectionLabel>NAMA LENGKAP</KostaSectionLabel>
@@ -69,7 +72,6 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
               autoComplete="name"
               defaultValue={name}
               required
-              minLength={2}
               placeholder="Nama lengkap Anda"
               style={inputStyle}
               onFocus={(e) => {
@@ -81,6 +83,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
                 e.currentTarget.style.boxShadow = 'none'
               }}
             />
+            <PesanKolom salah={validasi.salah} nama="name" />
           </div>
 
           {/* Telepon */}
@@ -103,6 +106,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
                 e.currentTarget.style.boxShadow = 'none'
               }}
             />
+            <PesanKolom salah={validasi.salah} nama="phone" />
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.45)' }}>
               Format: 08xx, +62xx, atau 62xx
             </div>

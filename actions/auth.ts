@@ -2,24 +2,13 @@
 
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { encrypt } from '@/lib/auth'
+import { setSessionCookie } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
-import { sedangTerkunci, kunciSetelahGagal } from '@/lib/login-lock'
+import { sedangTerkunci } from '@/lib/login-lock'
+import { BCRYPT_COST, catatGagalPassword } from '@/lib/akun'
 
-const DUMMY_HASH = bcrypt.hashSync('x', 10)
-
-async function setSessionCookie(payload: Parameters<typeof encrypt>[0]) {
-  const session = await encrypt(payload)
-  const cookieStore = await cookies()
-  cookieStore.set('session', session, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24,
-  })
-}
+const DUMMY_HASH = bcrypt.hashSync('x', BCRYPT_COST)
 
 import { loginSchema } from '@/lib/validations/auth.schema'
 
@@ -45,21 +34,7 @@ export async function login(_prevState: unknown, formData: FormData) {
   // Selalu jalankan bcrypt (dummy bila user tidak ada/dihapus) agar waktu respons seragam
   const isValid = await bcrypt.compare(password, user && !user.deletedAt ? user.password : DUMMY_HASH)
   if (!user || user.deletedAt || !isValid) {
-    if (user && !user.deletedAt) {
-      // Increment atomik di DB agar tebakan paralel tetap terhitung
-      const { failedLogins } = await prisma.user.update({
-        where: { id: user.id },
-        data: { failedLogins: { increment: 1 } },
-        select: { failedLogins: true },
-      })
-      const lockedUntil = kunciSetelahGagal(failedLogins, now)
-      if (lockedUntil) {
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { failedLogins: 0, lockedUntil },
-        })
-      }
-    }
+    if (user && !user.deletedAt) await catatGagalPassword(user.id, now)
     return { error: 'Email atau password salah' }
   }
 

@@ -17,6 +17,8 @@ import type { Hewan } from '@prisma/client'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { BATAS } from '@/lib/batas-kolom'
 import { CatatKematianModal } from '@/components/Hewan/CatatKematianModal'
+import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { hewanSchema } from '@/lib/validations/hewan.schema'
 
 
 
@@ -56,6 +58,7 @@ export default function EditHewanForm({
     return await editHewan(hewan.id, formData)
   }, null)
 
+  const validasi = useValidasi((d) => salahPerKolom(hewanSchema.safeParse(d)))
   const [kelamin, setKelamin] = useState(hewan.kelamin)
   const [kategori, setKategori] = useState(hewan.kategori)
   const [bapakId, setBapakId] = useState(hewan.bapakId || '')
@@ -94,7 +97,7 @@ export default function EditHewanForm({
         </div>
 
         {/* Form body */}
-        <form action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div
               className="px-4 py-3 rounded-xl"
@@ -115,6 +118,7 @@ export default function EditHewanForm({
             <div>
               <label style={labelStyle}>NAMA (OPSIONAL)</label>
               <input name="nama" maxLength={BATAS.namaHewan} defaultValue={hewan.nama || ''} autoComplete="off" style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="nama" />
             </div>
           </div>
 
@@ -131,6 +135,7 @@ export default function EditHewanForm({
                   <SelectItem value="BETINA">♀ Betina</SelectItem>
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="kelamin" />
             </div>
             <div>
               <label style={labelStyle}>KATEGORI *</label>
@@ -147,6 +152,7 @@ export default function EditHewanForm({
                   <SelectItem value="PEJANTAN">Pejantan</SelectItem>
                 </SelectContent>
               </Select>
+              <PesanKolom salah={validasi.salah} nama="kategori" />
             </div>
           </div>
 
@@ -160,10 +166,12 @@ export default function EditHewanForm({
                 disableFuture
                 placeholder="Pilih tanggal lahir"
               />
+              <PesanKolom salah={validasi.salah} nama="tanggalLahir" />
             </div>
             <div>
               <label style={labelStyle}>HARGA TAKSIRAN (RP)</label>
               <input name="hargaTaksiran" type="text" inputMode="numeric" defaultValue={hewan.hargaTaksiran ?? ''} placeholder="3.500.000" style={inputStyle} />
+              <PesanKolom salah={validasi.salah} nama="hargaTaksiran" />
             </div>
           </div>
 

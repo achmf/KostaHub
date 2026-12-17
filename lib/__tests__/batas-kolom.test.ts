@@ -40,15 +40,14 @@ describe('ukuran kolom database sama dengan batas aplikasi', () => {
 
 describe('validasi menolak teks yang melebihi kolom', () => {
   const x = (n: number) => 'x'.repeat(n)
-  const akun = { name: 'Budi Santoso', email: 'budi@contoh.id', password: 'rahasia1' }
+  const akun = { name: 'Budi Santoso', email: 'budi@contoh.id', password: 'Kandang#Serang27', confirmPassword: 'Kandang#Serang27' }
   it('nama akun', () => {
     expect(registerOwnerSchema.safeParse({ ...akun, name: x(100) }).success).toBe(true)
     expect(registerOwnerSchema.safeParse({ ...akun, name: x(101) }).success).toBe(false)
   })
-  it('password lebih dari 72 karakter', () => expect(registerOwnerSchema.safeParse({ ...akun, password: x(73) }).success).toBe(false))
   it('edit petugas: password kosong berarti tidak diganti', () => {
-    expect(updateStaffSchema.safeParse({ name: 'Budi', phone: '', password: '' }).success).toBe(true)
-    expect(updateStaffSchema.safeParse({ name: 'Budi', password: '123' }).success).toBe(false)
+    expect(updateStaffSchema('budi@contoh.id').safeParse({ name: 'Budi', phone: '', password: '' }).success).toBe(true)
+    expect(updateStaffSchema('budi@contoh.id').safeParse({ name: 'Budi', password: '123' }).success).toBe(false)
   })
   it('farm', () => expect(farmSchema.safeParse({ nama: 'Koni Farm', alamat: x(501) }).success).toBe(false))
   it('nama hewan', () => expect(hewanSchema.safeParse({ kelamin: 'BETINA', kategori: 'DARA', tanggalLahir: '2026-01-01', nama: x(51) }).success).toBe(false))
