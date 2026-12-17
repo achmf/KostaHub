@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { updateFarm } from '@/actions/farm'
+import { BATAS } from '@/lib/batas-kolom'
 import { toast } from 'sonner'
 
 import { SearchableCombobox } from '@/components/ui/SearchableCombobox'
@@ -64,7 +65,7 @@ export default function EditFarmModal({ open, onClose, farm, owners = [], curren
       <form onSubmit={handleSubmit}>
         <ModalBody>
           <FormField label="Nama Farm" required>
-            <Input name="nama" defaultValue={farm.nama} required className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <Input name="nama" maxLength={BATAS.namaFarm} defaultValue={farm.nama} required className="h-[42px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white px-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
           </FormField>
 
           {owners.length > 0 && (
@@ -80,7 +81,7 @@ export default function EditFarmModal({ open, onClose, farm, owners = [], curren
             </FormField>
           )}
           <FormField label="Alamat">
-            <Textarea name="alamat" defaultValue={farm.alamat || ''} className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <Textarea name="alamat" maxLength={BATAS.alamat} defaultValue={farm.alamat || ''} className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
           </FormField>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-4">
             <FormField label="Latitude">
@@ -91,7 +92,7 @@ export default function EditFarmModal({ open, onClose, farm, owners = [], curren
             </FormField>
           </div>
           <FormField label="Deskripsi">
-            <Textarea name="deskripsi" defaultValue={farm.deskripsi || ''} className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
+            <Textarea name="deskripsi" maxLength={BATAS.deskripsi} defaultValue={farm.deskripsi || ''} className="min-h-[80px] w-full rounded-[10px] border border-[rgba(13,20,15,0.12)] bg-white p-3 text-[14px] outline-none transition-all focus-visible:border-[#C7873E] focus-visible:ring-4 focus-visible:ring-[rgba(199,135,62,0.12)] shadow-sm" />
           </FormField>
           <FormField label="Status" required>
             <select

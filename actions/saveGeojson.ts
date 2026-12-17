@@ -2,6 +2,7 @@
 
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { BATAS } from '@/lib/batas-kolom'
 import { revalidatePath } from 'next/cache'
 
 /**
@@ -21,6 +22,7 @@ export async function saveGeojson(farmId: string, geojson: string | null) {
 
   // Validate GeoJSON if provided
   if (geojson !== null) {
+    if (geojson.length > BATAS.geojson) return { error: 'Area kandang terlalu rinci, kurangi jumlah titik' }
     try {
       const parsed = JSON.parse(geojson)
       if (!parsed.type) throw new Error('Invalid GeoJSON')

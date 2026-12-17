@@ -8,6 +8,7 @@ import { X, AlertTriangle } from 'lucide-react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { catatKematian } from '@/actions/kematian'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { BATAS } from '@/lib/batas-kolom'
 import {
   Select,
   SelectContent,
@@ -161,7 +162,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
                 CATATAN (OPSIONAL)
               </label>
               <textarea
-                name="catatan"
+                name="catatan" maxLength={BATAS.catatan}
                 rows={3}
                 placeholder="Keterangan tambahan..."
                 style={{

@@ -5,6 +5,7 @@ import { lewatHariIniWIB } from '@/lib/tanggal'
 import { withAuth, withMutationAuth } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { invalidateBerat } from '@/lib/cache-invalidation'
+import { BATAS, pesanMaks } from '@/lib/batas-kolom'
 import { statusHewan, alasanTidakAktif } from '@/lib/hewan-aktif'
 
 import { redirect } from 'next/navigation'
@@ -13,7 +14,7 @@ import { z } from 'zod'
 const beratSchema = z.object({
   berat: z.coerce.number({ error: 'Berat tidak valid' }).positive({ message: 'Berat tidak valid' }),
   tanggal: z.coerce.date({ error: 'Tanggal tidak valid' }),
-  catatan: z.string().optional(),
+  catatan: z.string().max(BATAS.catatan, pesanMaks('Catatan', BATAS.catatan)).optional(),
 })
 
 export const addBeratBadan = withMutationAuth(async (session, formData: FormData) => {

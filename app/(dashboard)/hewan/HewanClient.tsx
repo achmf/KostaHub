@@ -185,7 +185,7 @@ export function HewanClient({
       {/* Search & Filter Bar */}
       <div className="mb-5 flex flex-row items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-1 min-w-0 items-center gap-2">
-          <SearchBar placeholder="Cari tag (KST-…), nama, atau UID RFID..." />
+          <SearchBar placeholder="Cari tag (26032…), nama, atau UID RFID..." />
           {FITUR_RFID && <NfcScanButton />}
         </div>
         <FilterSheet filters={filterGroups} />

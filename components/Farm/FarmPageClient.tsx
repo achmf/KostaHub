@@ -17,6 +17,7 @@ import { FilterSheet } from '@/components/Layout/FilterSheet'
 
 interface Farm {
   id: string
+  kode: number
   nama: string
   alamat: string | null
   lat: number | null
@@ -150,7 +151,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                   <div className="min-w-0">
                     <KostaSectionLabel>
                       <span style={{ color: accent ? 'rgba(242,237,224,0.55)' : undefined }}>
-                        {farm.id.toUpperCase().slice(0, 8)}
+                        KODE {String(farm.kode).padStart(2, '0')}
                       </span>
                     </KostaSectionLabel>
                     <div

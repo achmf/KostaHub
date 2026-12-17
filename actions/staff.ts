@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { revalidatePath } from 'next/cache'
 import { type Role } from '@prisma/client'
-import { createStaffSchema } from '@/lib/validations/auth.schema'
+import { createStaffSchema, updateStaffSchema } from '@/lib/validations/auth.schema'
 
 async function requireOwnerWithFarm() {
   const session = await getSession()
@@ -35,7 +35,7 @@ export async function createStaff(formData: FormData) {
     return { error: 'Role harus PETUGAS' }
   }
 
-  const parsed = createStaffSchema.safeParse({ name, email, password })
+  const parsed = createStaffSchema.safeParse({ name, email, password, phone: phone ?? undefined })
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message }
   }
@@ -155,9 +155,8 @@ export async function updateStaff(staffId: string, formData: FormData) {
   const phone = formData.get('phone') as string
   const password = formData.get('password') as string
 
-  if (!name) {
-    return { error: 'Nama wajib diisi' }
-  }
+  const parsed = updateStaffSchema.safeParse({ name, phone: phone ?? undefined, password: password ?? '' })
+  if (!parsed.success) return { error: parsed.error.issues[0].message }
 
   const staff = await prisma.user.findUnique({
     where: { id: staffId },
@@ -178,7 +177,6 @@ export async function updateStaff(staffId: string, formData: FormData) {
   const updateData: any = { name, phone: phone || null }
 
   if (password) {
-    if (password.length < 6) return { error: 'Password minimal 6 karakter' }
     updateData.password = await bcrypt.hash(password, 10)
   }
 

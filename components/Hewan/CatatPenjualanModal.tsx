@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, HandCoins } from 'lucide-react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { catatPenjualan } from '@/actions/penjualan'
+import { BATAS } from '@/lib/batas-kolom'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 
 const labelStyle = { fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8 } as const
@@ -113,17 +114,17 @@ export function CatatPenjualanModal({ hewanId, hewanNama, hewanTag, onClose }: P
 
             <div>
               <label style={labelStyle}>NAMA PEMBELI *</label>
-              <input name="pembeli" required style={inputStyle} />
+              <input name="pembeli" maxLength={BATAS.pihak} required style={inputStyle} />
             </div>
 
             <div>
               <label style={labelStyle}>KONTAK PEMBELI (OPSIONAL)</label>
-              <input name="kontakPembeli" placeholder="No. HP / alamat" style={inputStyle} />
+              <input name="kontakPembeli" maxLength={BATAS.kontak} placeholder="No. HP / alamat" style={inputStyle} />
             </div>
 
             <div>
               <label style={labelStyle}>CATATAN (OPSIONAL)</label>
-              <textarea name="catatan" rows={3} placeholder="Keterangan tambahan..." style={{ ...inputStyle, resize: 'vertical' }} />
+              <textarea name="catatan" maxLength={BATAS.catatan} rows={3} placeholder="Keterangan tambahan..." style={{ ...inputStyle, resize: 'vertical' }} />
             </div>
 
             <div className="flex gap-3 pt-2">

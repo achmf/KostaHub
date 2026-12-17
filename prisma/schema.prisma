@@ -84,14 +84,14 @@ enum StatusTagRfid {
 }
 
 model User {
-  id              String         @id @default(uuid())
-  name            String
-  email           String         @unique
-  password        String
+  id              String         @id @default(uuid()) @db.VarChar(36)
+  name            String         @db.VarChar(100)
+  email           String         @unique @db.VarChar(254)
+  password        String         @db.VarChar(60)
   role            Role
-  phone           String?
+  phone           String?        @db.VarChar(20)
   approvalStatus  ApprovalStatus @default(APPROVED)
-  rejectionReason String? // alasan penolakan dari admin
+  rejectionReason String?        @db.VarChar(255) // alasan penolakan dari admin
   deletedAt       DateTime?
   failedLogins    Int            @default(0)
   lockedUntil     DateTime?
@@ -107,28 +107,29 @@ model User {
 
 // Satu baris per browser/perangkat yang mengaktifkan push notification.
 model PushSubscription {
-  id        String   @id @default(uuid())
-  userId    String
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  userId    String   @db.VarChar(36)
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  endpoint  String   @unique
-  p256dh    String
-  auth      String
+  endpoint  String   @unique @db.VarChar(1000)
+  p256dh    String   @db.VarChar(88)
+  auth      String   @db.VarChar(24)
   createdAt DateTime @default(now())
 
   @@index([userId])
 }
 
 model Farm {
-  id              String     @id @default(uuid())
-  nama            String
-  alamat          String?
+  id              String     @id @default(uuid()) @db.VarChar(36)
+  nama            String     @db.VarChar(100)
+  kode            Int        @unique @default(autoincrement()) // bagian FF pada tag hewan (01–99)
+  alamat          String?    @db.VarChar(500)
   lat             Float?
   lng             Float?
-  geojson         String? // JSON polygon kandang (GeoJSON string)
-  deskripsi       String?
-  sertifikatUrl   String? // foto sertifikat farm (opsional)
+  geojson         String?    @db.VarChar(20000) // JSON polygon kandang (GeoJSON string)
+  deskripsi       String?    @db.VarChar(1000)
+  sertifikatUrl   String?    @db.VarChar(100) // foto sertifikat farm (opsional)
   status          FarmStatus @default(NONAKTIF) // NONAKTIF sampai diapprove admin
-  rejectionReason String? // alasan penolakan dari Super Admin
+  rejectionReason String?    @db.VarChar(255) // alasan penolakan dari Super Admin
   deletedAt       DateTime?
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -144,8 +145,8 @@ model Farm {
 
 // Junction table: relasi many-to-many User ↔ Farm (untuk semua role)
 model UserFarm {
-  userId     String
-  farmId     String
+  userId     String   @db.VarChar(36)
+  farmId     String   @db.VarChar(36)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   farm       Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
   assignedAt DateTime @default(now())
@@ -155,23 +156,23 @@ model UserFarm {
 }
 
 model Hewan {
-  id           String        @id @default(uuid())
-  tag          String
-  nama         String?
+  id           String        @id @default(uuid()) @db.VarChar(36)
+  tag          String        @db.VarChar(30)
+  nama         String?       @db.VarChar(50)
   kelamin      Kelamin
   tanggalLahir DateTime
   berat        Float?
   kategori     KategoriHewan
-  fotoUrl      String?
-  farmId       String
+  fotoUrl      String?       @db.VarChar(100)
+  farmId       String        @db.VarChar(36)
   farm         Farm          @relation(fields: [farmId], references: [id])
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
   // Silsilah (self-referencing)
-  bapakId          String?
+  bapakId          String? @db.VarChar(36)
   bapak            Hewan?  @relation("HewanBapak", fields: [bapakId], references: [id])
-  indukId          String?
+  indukId          String? @db.VarChar(36)
   induk            Hewan?  @relation("HewanInduk", fields: [indukId], references: [id])
   anakSebagaiBapak Hewan[] @relation("HewanBapak")
   anakSebagaiInduk Hewan[] @relation("HewanInduk")
@@ -199,14 +200,14 @@ model Hewan {
 }
 
 model TagRfid {
-  id            String        @id @default(uuid())
-  hewanId       String
+  id            String        @id @default(uuid()) @db.VarChar(36)
+  hewanId       String        @db.VarChar(36)
   hewan         Hewan         @relation(fields: [hewanId], references: [id], onDelete: Cascade)
-  rfidUid       String        @unique
+  rfidUid       String        @unique @db.VarChar(64)
   status        StatusTagRfid @default(AKTIF)
   tanggalPasang DateTime      @default(now())
   tanggalCopot  DateTime?
-  catatan       String?
+  catatan       String?       @db.VarChar(500)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
@@ -214,18 +215,18 @@ model TagRfid {
 }
 
 model RekamMedis {
-  id              String        @id @default(uuid())
-  hewanId         String
+  id              String        @id @default(uuid()) @db.VarChar(36)
+  hewanId         String        @db.VarChar(36)
   hewan           Hewan         @relation(fields: [hewanId], references: [id])
   tanggal         DateTime
   kategori        KategoriMedis @default(LAINNYA)
-  diagnosis       String
-  obat            String?
-  dokterId        String? // Untuk dokter internal (user sistem)
+  diagnosis       String        @db.VarChar(255)
+  obat            String?       @db.VarChar(255)
+  dokterId        String?       @db.VarChar(36) // Untuk dokter internal (user sistem)
   dokter          User?         @relation("DokterPemeriksa", fields: [dokterId], references: [id])
-  namaDokter      String? // Untuk dokter eksternal (tidak punya akun)
-  notes           String?
-  fotoUrl         String?
+  namaDokter      String?       @db.VarChar(100) // Untuk dokter eksternal (tidak punya akun)
+  notes           String?       @db.VarChar(1000)
+  fotoUrl         String?       @db.VarChar(100)
   tanggalLanjut   DateTime?
   butuhNotifikasi Boolean       @default(false)
   createdAt       DateTime      @default(now())
@@ -237,16 +238,16 @@ model RekamMedis {
 }
 
 model Reproduksi {
-  id                String           @id @default(uuid())
-  indukId           String
+  id                String           @id @default(uuid()) @db.VarChar(36)
+  indukId           String           @db.VarChar(36)
   induk             Hewan            @relation("Induk", fields: [indukId], references: [id])
-  pejantanId        String
+  pejantanId        String           @db.VarChar(36)
   pejantan          Hewan            @relation("Pejantan", fields: [pejantanId], references: [id])
   tanggalKawin      DateTime
   estimasiLahir     DateTime
   status            StatusReproduksi @default(HAMIL)
-  anakTag           String? // Referensi text
-  anakId            String? // Relasi jika anak diregistrasi di sistem
+  anakTag           String?          @db.VarChar(100) // Referensi text
+  anakId            String?          @db.VarChar(36) // Relasi jika anak diregistrasi di sistem
   anak              Hewan?           @relation("AnakReproduksi", fields: [anakId], references: [id])
   inbreedingWarning Boolean          @default(false)
   createdAt         DateTime         @default(now())
@@ -259,15 +260,15 @@ model Reproduksi {
 }
 
 model TransferHewan {
-  id         String   @id @default(uuid())
-  hewanId    String
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  hewanId    String   @db.VarChar(36)
   hewan      Hewan    @relation(fields: [hewanId], references: [id])
-  fromFarmId String
+  fromFarmId String   @db.VarChar(36)
   fromFarm   Farm     @relation("FarmAsal", fields: [fromFarmId], references: [id])
-  toFarmId   String
+  toFarmId   String   @db.VarChar(36)
   toFarm     Farm     @relation("FarmTujuan", fields: [toFarmId], references: [id])
   tanggal    DateTime @default(now())
-  alasan     String?
+  alasan     String?  @db.VarChar(255)
   createdAt  DateTime @default(now())
 
   @@index([tanggal])
@@ -277,12 +278,12 @@ model TransferHewan {
 }
 
 model BeratBadan {
-  id        String   @id @default(uuid())
-  hewanId   String
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  hewanId   String   @db.VarChar(36)
   hewan     Hewan    @relation(fields: [hewanId], references: [id])
   tanggal   DateTime
   berat     Float
-  catatan   String?
+  catatan   String?  @db.VarChar(500)
   createdAt DateTime @default(now())
 
   @@index([tanggal])
@@ -290,16 +291,16 @@ model BeratBadan {
 }
 
 model Notifikasi {
-  id        String         @id @default(uuid())
-  title     String
-  message   String
+  id        String         @id @default(uuid()) @db.VarChar(36)
+  title     String         @db.VarChar(150)
+  message   String         @db.VarChar(500)
   tanggal   DateTime
-  readBy    String[]       @default([])
+  readBy    String[]       @default([]) @db.VarChar(36)
   type      TipeNotifikasi
-  farmId    String?
+  farmId    String?        @db.VarChar(36)
   farm      Farm?          @relation(fields: [farmId], references: [id])
   // Kunci dedup notifikasi otomatis (mis. MEDIS-<id>); null untuk pengumuman.
-  refKey    String?
+  refKey    String?        @db.VarChar(60)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
 
@@ -310,12 +311,12 @@ model Notifikasi {
 }
 
 model KematianHewan {
-  id          String           @id @default(uuid())
-  hewanId     String           @unique // seekor hewan hanya bisa mati sekali
+  id          String           @id @default(uuid()) @db.VarChar(36)
+  hewanId     String           @unique @db.VarChar(36) // seekor hewan hanya bisa mati sekali
   hewan       Hewan            @relation(fields: [hewanId], references: [id], onDelete: Cascade)
   tanggalMati DateTime
   penyebab    PenyebabKematian
-  catatan     String?
+  catatan     String?          @db.VarChar(500)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -323,14 +324,14 @@ model KematianHewan {
 }
 
 model PenjualanHewan {
-  id            String   @id @default(uuid())
-  hewanId       String   @unique
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  hewanId       String   @unique @db.VarChar(36)
   hewan         Hewan    @relation(fields: [hewanId], references: [id], onDelete: Cascade)
   tanggalJual   DateTime
   harga         Int
-  pembeli       String
-  kontakPembeli String?
-  catatan       String?
+  pembeli       String   @db.VarChar(100)
+  kontakPembeli String?  @db.VarChar(50)
+  catatan       String?  @db.VarChar(500)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -338,13 +339,13 @@ model PenjualanHewan {
 }
 
 model PembelianHewan {
-  id          String   @id @default(uuid())
-  hewanId     String   @unique
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  hewanId     String   @unique @db.VarChar(36)
   hewan       Hewan    @relation(fields: [hewanId], references: [id], onDelete: Cascade)
   tanggalBeli DateTime
   harga       Int
-  penjual     String
-  catatan     String?
+  penjual     String   @db.VarChar(100)
+  catatan     String?  @db.VarChar(500)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

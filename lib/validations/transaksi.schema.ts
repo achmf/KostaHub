@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BATAS, pesanMaks } from '../batas-kolom'
 
 // Terima "Rp 1.500.000" / "1.500.000" / 1500000; buang semua non-digit.
 // "-5" jadi "5" (tanda minus ikut dibuang), jadi tolak lewat cek bahwa input tidak mengandung "-".
@@ -19,16 +20,16 @@ export const rupiahOpsional = z.preprocess(
 export const penjualanSchema = z.object({
   tanggalJual: z.coerce.date({ error: 'Tanggal tidak valid' }),
   harga: rupiah,
-  pembeli: z.string().trim().min(1, 'Nama pembeli wajib diisi'),
-  kontakPembeli: z.string().optional(),
-  catatan: z.string().optional(),
+  pembeli: z.string().trim().min(1, 'Nama pembeli wajib diisi').max(BATAS.pihak, pesanMaks('Nama pembeli', BATAS.pihak)),
+  kontakPembeli: z.string().max(BATAS.kontak, pesanMaks('Kontak pembeli', BATAS.kontak)).optional(),
+  catatan: z.string().max(BATAS.catatan, pesanMaks('Catatan', BATAS.catatan)).optional(),
 })
 
 export const pembelianSchema = z.object({
   tanggalBeli: z.coerce.date({ error: 'Tanggal tidak valid' }),
   harga: rupiah,
-  penjual: z.string().trim().min(1, 'Nama penjual wajib diisi'),
-  catatan: z.string().optional(),
+  penjual: z.string().trim().min(1, 'Nama penjual wajib diisi').max(BATAS.pihak, pesanMaks('Nama penjual', BATAS.pihak)),
+  catatan: z.string().max(BATAS.catatan, pesanMaks('Catatan', BATAS.catatan)).optional(),
 })
 
 export type PenjualanData = z.infer<typeof penjualanSchema>
