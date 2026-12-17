@@ -132,7 +132,7 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     prisma.reproduksi.count({ where: reproduksiFarmFilter }),
     prisma.beratBadan.groupBy({ by: ['hewanId'], where: beratFarmFilter }),
     // Kartu statistik breeding: hitung dari seluruh data, bukan dari 100 baris tabel
-    prisma.reproduksi.groupBy({ by: ['status'], where: reproduksiFarmFilter, _count: { _all: true } }),
+    prisma.reproduksi.groupBy({ by: ['status'], where: { ...reproduksiFarmFilter, NOT: { status: 'HAMIL', induk: { penjualan: { isNot: null } } } }, _count: { _all: true } }),
     prisma.reproduksi.count({ where: { ...reproduksiFarmFilter, inbreedingWarning: true } }),
     // Ringkasan jual beli (seluruh riwayat; laporan ini belum punya filter periode)
     // Dijumlah di JS: SUM Int di database bisa overflow di atas ~2,1 miliar

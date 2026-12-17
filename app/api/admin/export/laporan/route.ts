@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
+import { TZ } from '@/lib/tanggal'
 import ExcelJS from 'exceljs'
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
@@ -183,7 +184,7 @@ function buildHeader(
   ws.mergeCells(3, 1, 3, cols)
   const now = new Date()
   const dateStr = now.toLocaleDateString('id-ID', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
   setCell(ws.getRow(3).getCell(1), `${subtitle}   ·   ${dateStr}`, {
     font:  { name: 'Calibri', size: 9, italic: true, color: { argb: 'FFCDE3CD' } },
@@ -312,7 +313,7 @@ export async function GET() {
       const [aktif, mati, hamil, totalMedis, lahir] = await Promise.all([
         prisma.hewan.count({ where: { farmId: farm.id, ...HEWAN_AKTIF } }),
         prisma.kematianHewan.count({ where: { hewan: { farmId: farm.id } } }),
-        prisma.reproduksi.count({ where: { induk: { farmId: farm.id }, status: 'HAMIL' } }),
+        prisma.reproduksi.count({ where: { induk: { farmId: farm.id, ...HEWAN_AKTIF }, status: 'HAMIL' } }),
         prisma.rekamMedis.count({ where: { hewan: { farmId: farm.id } } }),
         prisma.reproduksi.count({ where: { induk: { farmId: farm.id }, status: 'LAHIR' } }),
       ])
@@ -331,8 +332,10 @@ export async function GET() {
   const totalMedis  = farmDetails.reduce((s, f) => s + f.totalMedis, 0)
   const totalStaf   = farmDetails.reduce((s, f) => s + f._count.members, 0)
   const totalHamil  = farmDetails.reduce((s, f) => s + f.hamil, 0)
-  const avgMortality= farmDetails.length
-    ? Math.round(farmDetails.reduce((s, f) => s + f.mortality, 0) / farmDetails.length)
+  // Sama dengan dashboard: total mati dibagi semua hewan tercatat, bukan rata-rata persen per farm
+  const semuaTercatat = farmDetails.reduce((s, f) => s + f.total, 0)
+  const avgMortality= semuaTercatat
+    ? Math.round((farmDetails.reduce((s, f) => s + f.mati, 0) / semuaTercatat) * 100)
     : 0
 
   // ── Workbook setup ────────────────────────────────────────────────────────
@@ -381,7 +384,7 @@ export async function GET() {
   // Meta info
   const now = new Date()
   const exportDate = now.toLocaleDateString('id-ID', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   })
   const metaRows: [string, string][] = [
@@ -428,7 +431,7 @@ export async function GET() {
     { col: 'B', label: 'Total Staf',    value: totalStaf,    accent: C.blue   },
     { col: 'C', label: 'Rekam Medis',   value: totalMedis,   accent: C.moss   },
     { col: 'D', label: 'Sedang Hamil',  value: totalHamil,   accent: C.amber  },
-    { col: 'E', label: 'Avg Mortality', value: `${avgMortality}%`, accent: avgMortality > 15 ? C.red : avgMortality > 7 ? C.amber : C.moss },
+    { col: 'E', label: 'Angka Kematian', value: `${avgMortality}%`, accent: avgMortality > 15 ? C.red : avgMortality > 7 ? C.amber : C.moss },
   ]
 
   type KpiCard = { col: string; label: string; value: string | number; accent: string }
@@ -490,8 +493,8 @@ export async function GET() {
     { width: 12, label: 'Kematian'       },
     { width: 12, label: 'Hamil'          },
     { width: 14, label: 'Rekam Medis'   },
-    { width: 14, label: 'Mortality %'    },
-    { width: 14, label: 'Health Score'   },
+    { width: 14, label: 'Kematian %'    },
+    { width: 14, label: 'Skor Kesehatan'   },
     { width: 12, label: 'Jumlah Staf'   },
     { width: 18, label: 'Tgl Daftar'    },
   ]
@@ -504,7 +507,7 @@ export async function GET() {
     { label: 'Farm Aktif',     value: farmAktif,    argb: C.moss   },
     { label: 'Hewan Aktif',    value: totalHewan,   argb: C.ochre  },
     { label: 'Total Kematian', value: totalMati,    argb: C.red    },
-    { label: 'Avg Mortality',  value: `${avgMortality}%`, argb: avgMortality > 15 ? C.red : avgMortality > 7 ? C.amber : C.moss },
+    { label: 'Angka Kematian',  value: `${avgMortality}%`, argb: avgMortality > 15 ? C.red : avgMortality > 7 ? C.amber : C.moss },
   ])
 
   buildTableHeader(wsDetail, dataStart, detailCols.map(c => c.label))
@@ -648,34 +651,35 @@ export async function GET() {
   // ══════════════════════════════════════════════════════════════════════════
   // SHEET 3: Mortality & Performance Ranking
   // ══════════════════════════════════════════════════════════════════════════
-  const wsRank = wb.addWorksheet('Ranking Performa', {
+  const wsRank = wb.addWorksheet('Peringkat Performa', {
     pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true },
     views: [{ state: 'frozen', ySplit: 8, showGridLines: false }],
   })
 
   const rankCols = [
-    { width: 8,  label: 'Rank'         },
+    { width: 8,  label: 'Peringkat'         },
     { width: 28, label: 'Nama Farm'     },
     { width: 13, label: 'Status'        },
     { width: 14, label: 'Hewan Aktif'  },
     { width: 12, label: 'Kematian'      },
-    { width: 14, label: 'Mortality %'   },
-    { width: 14, label: 'Health Score'  },
+    { width: 14, label: 'Kematian %'   },
+    { width: 14, label: 'Skor Kesehatan'  },
     { width: 14, label: 'Rekam Medis'  },
     { width: 12, label: 'Staf'          },
   ]
   rankCols.forEach((c, i) => { wsRank.getColumn(i + 1).width = c.width })
 
+  // Farm nonaktif atau tanpa hewan tidak diperingkat: skornya selalu 100% tanpa arti
+  const ranked = farmDetails.filter((f) => f.status === 'AKTIF' && f.total > 0).sort((a, b) => b.health - a.health)
   const rankTotalCols = rankCols.length
-  const rankStart = buildHeader(wsRank, 'Ranking Performa Farm', 'Diurutkan berdasarkan Health Score tertinggi', rankTotalCols, [
-    { label: 'Farm Terbaik',  value: farmDetails.sort((a, b) => b.health - a.health)[0]?.nama ?? '—', argb: C.moss  },
-    { label: 'Health Score',  value: `${farmDetails[0]?.health ?? 0}%`,                                argb: C.moss  },
-    { label: 'Avg Mortality', value: `${avgMortality}%`,                                               argb: avgMortality > 15 ? C.red : avgMortality > 7 ? C.amber : C.moss },
+  const rankStart = buildHeader(wsRank, 'Peringkat Performa Farm', 'Farm aktif yang punya hewan, diurutkan dari Skor Kesehatan tertinggi', rankTotalCols, [
+    { label: 'Farm Terbaik',  value: ranked[0]?.nama ?? '—', argb: C.moss  },
+    { label: 'Skor Kesehatan',  value: ranked[0] ? `${ranked[0].health}%` : '—',                                argb: C.moss  },
+    { label: 'Angka Kematian', value: `${avgMortality}%`,                                               argb: avgMortality > 15 ? C.red : avgMortality > 7 ? C.amber : C.moss },
   ])
 
   buildTableHeader(wsRank, rankStart, rankCols.map(c => c.label))
 
-  const ranked = [...farmDetails].sort((a, b) => b.health - a.health)
 
   ranked.forEach((farm, i) => {
     const rowNum = rankStart + 1 + i

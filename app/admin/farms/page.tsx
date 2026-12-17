@@ -48,7 +48,7 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
   ]
 
   const owners = await prisma.user.findMany({
-    where: { role: 'OWNER' },
+    where: { role: 'OWNER', deletedAt: null },
     select: { id: true, name: true, email: true },
     orderBy: { name: 'asc' }
   })

@@ -23,7 +23,7 @@ import AdminFarmDetailHewanList from '@/components/Admin/AdminFarmDetailHewanLis
 import AdminFarmPopulasiChart from '@/components/Admin/AdminFarmPopulasiChart'
 import { KostaCard, KostaSectionLabel, Badge } from '@/components/KostaUI'
 import { palette } from '@/lib/palette'
-import { statusHewan } from '@/lib/hewan-aktif'
+import { HEWAN_AKTIF, statusHewan } from '@/lib/hewan-aktif'
 
 // Extra palette tokens not exported from KostaUI
 const extra = {
@@ -120,7 +120,7 @@ export default async function AdminFarmDetailPage({
       },
     }),
     prisma.kematianHewan.count({ where: { hewan: { farmId: id } } }),
-    prisma.reproduksi.count({ where: { induk: { farmId: id }, status: 'HAMIL' } }),
+    prisma.reproduksi.count({ where: { induk: { farmId: id, ...HEWAN_AKTIF }, status: 'HAMIL' } }),
     prisma.rekamMedis.count({ where: { hewan: { farmId: id } } }),
     prisma.transferHewan.count({ where: { OR: [{ fromFarmId: id }, { toFarmId: id }] } }),
   ])
@@ -154,7 +154,7 @@ export default async function AdminFarmDetailPage({
       take: 8,
     }),
     prisma.user.findMany({
-      where: { role: 'OWNER' },
+      where: { role: 'OWNER', deletedAt: null },
       select: { id: true, name: true, email: true },
       orderBy: { name: 'asc' },
     }),

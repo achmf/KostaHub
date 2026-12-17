@@ -8,6 +8,7 @@ import { BATAS, pesanMaks } from '@/lib/batas-kolom'
 import { createUserSchema } from '@/lib/validations/auth.schema'
 import { salahPassword } from '@/lib/validations/password'
 import { dataPassword } from '@/lib/akun'
+import { cariIdAkun } from '@/lib/email-akun'
 
 async function requireSuperAdmin() {
   const session = await getSession()
@@ -120,8 +121,7 @@ export async function createUserByAdmin(formData: FormData): Promise<{ success?:
   if (!parsed.success) return { error: parsed.error.issues[0].message }
   const { name, email, phone, role, password } = parsed.data
 
-  const existing = await prisma.user.findUnique({ where: { email } })
-  if (existing) return { error: 'Email sudah terdaftar' }
+  if (await cariIdAkun(email)) return { error: 'Email sudah terdaftar' }
 
   await prisma.user.create({
     data: { name, email, phone: phone || null, role, ...(await dataPassword(password, { wajibGanti: true })), approvalStatus: 'APPROVED' },

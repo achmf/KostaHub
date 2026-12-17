@@ -22,7 +22,7 @@ type Kandidat = {
   refKey: string
 }
 
-const tglID = (d: Date) => d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })
+const tglID = (d: Date) => d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' })
 
 /** Membuat notifikasi baru untuk satu farm lalu mengirim push. Mengembalikan jumlah notifikasi baru. */
 export async function generateNotifikasiOtomatis(farmId: string): Promise<number> {
@@ -167,7 +167,6 @@ async function penimbanganTerlambat(now: Date, farmId: string): Promise<Kandidat
     },
     select: { id: true, tag: true, nama: true },
     orderBy: { createdAt: 'asc' },
-    take: MAKS_PER_JENIS,
   })
 
   // Satu pengingat per hewan per bulan → bisa muncul lagi bulan depan jika masih belum ditimbang

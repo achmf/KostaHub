@@ -10,8 +10,9 @@ import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import ExcelJS from 'exceljs'
-import { formatTanggalWIB } from '@/lib/tanggal'
+import { formatTanggalWIB, TZ } from '@/lib/tanggal'
 import { statusHewan } from '@/lib/hewan-aktif'
+import { kelompokMedis } from '@/lib/kategori-medis'
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 
@@ -126,7 +127,7 @@ function buildSheetHeader(
   for (let c = 1; c <= cols; c++) ws.getRow(3).getCell(c).fill = solid(C.moss)
   ws.mergeCells(3, 1, 3, cols)
   const dateStr = new Date().toLocaleDateString('id-ID', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
   sc(ws.getRow(3).getCell(1), `${sub}   ·   ${dateStr}`, {
     font:  { name: 'Calibri', size: 9, italic: true, color: { argb: 'FFCDE3CD' } },
@@ -273,7 +274,7 @@ export async function GET(request: Request) {
       orderBy: { tanggalKawin: 'desc' },
       select: {
         tanggalKawin: true, estimasiLahir: true, status: true, inbreedingWarning: true,
-        induk:    { select: { tag: true, nama: true, berat: true } },
+        induk:    { select: { tag: true, nama: true, berat: true, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } },
         pejantan: { select: { tag: true, nama: true, berat: true } },
         anak:     { select: { tag: true, nama: true, kelamin: true, berat: true } },
       },
@@ -304,7 +305,7 @@ export async function GET(request: Request) {
   const hewanAktif   = hewanAll.length - hewanMati - hewanTerjual
   const pendapatan   = hewanAll.reduce((s, h) => s + (h.penjualan?.harga ?? 0), 0)
   const rupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID')
-  const hewanHamil   = breedingAll.filter(b => b.status === 'HAMIL').length
+  const breedHamil   = breedingAll.filter(b => b.status === 'HAMIL' && statusHewan(b.induk) === 'AKTIF').length
   const totalMedis   = medisAll.length
   const totalBreeding= breedingAll.length
 
@@ -433,7 +434,7 @@ export async function GET(request: Request) {
   cols2.forEach((c, i) => { ws2.getColumn(i + 1).width = c.w })
 
   const medisKat = new Map<string, number>()
-  medisAll.forEach(m => medisKat.set(m.kategori, (medisKat.get(m.kategori) ?? 0) + 1))
+  medisAll.forEach(m => medisKat.set(kelompokMedis(m.kategori), (medisKat.get(kelompokMedis(m.kategori)) ?? 0) + 1))
 
   const start2 = buildSheetHeader(ws2, 'Laporan Kesehatan & Medis', `${totalMedis} rekam medis`, cols2.length, FN, [
     { label: 'Total Rekaman', value: totalMedis,                      argb: C.moss  },
@@ -459,8 +460,8 @@ export async function GET(request: Request) {
     const katColors: Record<string, string> = {
       VAKSINASI: C.moss, VITAMIN: C.amber, PENGOBATAN: C.red, PEMERIKSAAN: C.blue, PERAWATAN_LUKA: C.ochre, LAINNYA: C.muted,
     }
-    const katColor = katColors[m.kategori] ?? C.muted
-    sc(ws2.getRow(rn).getCell(5), m.kategori.replace('_', ' '), {
+    const katColor = katColors[kelompokMedis(m.kategori)] ?? C.muted
+    sc(ws2.getRow(rn).getCell(5), m.kategori.replaceAll('_', ' '), {
       font:  { name: 'Calibri', size: 9, bold: true, color: { argb: katColor } },
       fill:  solid(katColor === C.moss ? C.sageFill : katColor === C.red ? C.redFill : katColor === C.blue ? C.blueFill : C.amberFill),
       align: CTR, border: thinBorder(),
@@ -500,7 +501,6 @@ export async function GET(request: Request) {
   ]
   cols3.forEach((c, i) => { ws3.getColumn(i + 1).width = c.w })
 
-  const breedHamil = breedingAll.filter(b => b.status === 'HAMIL').length
   const breedLahir = breedingAll.filter(b => b.status === 'LAHIR').length
   const breedGagal = breedingAll.filter(b => b.status === 'GAGAL').length
 
@@ -566,7 +566,7 @@ export async function GET(request: Request) {
     { w: 12, label: 'Berat Awal'  },
     { w: 12, label: 'Berat Akhir' },
     { w: 12, label: 'Selisih (kg)'},
-    { w: 14, label: 'ADG (kg/hr)' },
+    { w: 14, label: 'Naik (kg/hari)' },
     { w: 12, label: 'Total Rekam' },
   ]
   cols4.forEach((c, i) => { ws4.getColumn(i + 1).width = c.w })
@@ -576,8 +576,8 @@ export async function GET(request: Request) {
 
   const start4 = buildSheetHeader(ws4, 'Pertumbuhan Bobot Ternak', `${pertumbuhan.length} ternak terpantau`, cols4.length, FN, [
     { label: 'Terpantau',    value: pertumbuhan.length, argb: C.moss   },
-    { label: 'Avg Berat',    value: `${avgBerat} kg`,   argb: C.ochre  },
-    { label: 'Avg ADG',      value: `${avgAdg} kg/hr`,  argb: C.forest },
+    { label: 'Rata-rata Berat', value: `${avgBerat} kg`,   argb: C.ochre  },
+    { label: 'Rata-rata Kenaikan', value: `${avgAdg} kg/hari`,  argb: C.forest },
   ])
 
   buildTableHeader(ws4, start4, cols4.map(c => c.label))

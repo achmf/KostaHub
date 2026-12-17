@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
+import { TZ } from '@/lib/tanggal'
 import { FileText, Building2, Activity, Users, Heart, HeartCrack, Stethoscope, Printer } from 'lucide-react'
 import LaporanExportButton from '@/components/Admin/LaporanExportButton'
 import Link from 'next/link'
@@ -31,7 +32,7 @@ export default async function AdminLaporanPage() {
       `SELECT h."farmId", COUNT(*)::bigint as count FROM "KematianHewan" k JOIN "Hewan" h ON k."hewanId" = h."id" GROUP BY h."farmId"`
     ),
     prisma.$queryRawUnsafe<Array<{ farmId: string; count: bigint }>>(
-      `SELECT h."farmId", COUNT(*)::bigint as count FROM "Reproduksi" r JOIN "Hewan" h ON r."indukId" = h."id" WHERE r."status" = 'HAMIL' GROUP BY h."farmId"`
+      `SELECT h."farmId", COUNT(*)::bigint as count FROM "Reproduksi" r JOIN "Hewan" h ON r."indukId" = h."id" WHERE r."status" = 'HAMIL' AND NOT EXISTS (SELECT 1 FROM "KematianHewan" k WHERE k."hewanId" = h."id") AND NOT EXISTS (SELECT 1 FROM "PenjualanHewan" p WHERE p."hewanId" = h."id") GROUP BY h."farmId"`
     ),
     prisma.$queryRawUnsafe<Array<{ farmId: string; count: bigint }>>(
       `SELECT h."farmId", COUNT(*)::bigint as count FROM "RekamMedis" rm JOIN "Hewan" h ON rm."hewanId" = h."id" GROUP BY h."farmId"`
@@ -70,6 +71,7 @@ export default async function AdminLaporanPage() {
 
   const now = new Date()
   const tanggalLaporan = now.toLocaleDateString('id-ID', {
+    timeZone: TZ,
     weekday: 'long',
     day: 'numeric',
     month: 'long',

@@ -59,7 +59,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ [ke
         distribusiUmur: data.distribusiUmur,
       }}
       trendRaw={trends.trendRaw}
-      kematianTrendRaw={trends.kematianTrendRaw}
+      keluarRaw={trends.keluarRaw}
       beratRaw={trends.beratRaw}
       diagnosisRaw={trends.diagnosisRaw}
     />

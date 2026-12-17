@@ -76,6 +76,7 @@ export async function getAnnouncements() {
   const notifs = await prisma.notifikasi.findMany({
     where: { type: 'CUSTOM' },
     orderBy: { createdAt: 'desc' },
+    distinct: ['title', 'message', 'createdAt'],
     take: 100,
     select: { title: true, message: true, createdAt: true },
   })

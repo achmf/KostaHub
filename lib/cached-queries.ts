@@ -1,7 +1,8 @@
 import { unstable_cache } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { prisma } from './prisma'
-import { awalHariWIB } from './tanggal'
+import { awalBulanWIB, awalHariWIB, hariIniWIB } from './tanggal'
+import { kelompokMedis, LABEL_KELOMPOK_MEDIS } from './kategori-medis'
 import { rataRataBerat } from './statistik'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
@@ -184,7 +185,7 @@ export const getCachedDashboardTrends = unstable_cache(
     twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2)
     twoYearsAgo.setHours(0, 0, 0, 0)
 
-    const [trendRaw, kematianTrendRaw, beratRaw, diagnosisRaw] = await Promise.all([
+    const [trendRaw, kematianTrendRaw, penjualanTrendRaw, beratRaw, diagnosisRaw] = await Promise.all([
       prisma.hewan.findMany({
         where: { createdAt: { gte: twoYearsAgo }, ...farmFilter },
         select: { createdAt: true },
@@ -192,6 +193,10 @@ export const getCachedDashboardTrends = unstable_cache(
       prisma.kematianHewan.findMany({
         where: { tanggalMati: { gte: twoYearsAgo }, ...kematianFarmFilter },
         select: { tanggalMati: true },
+      }),
+      prisma.penjualanHewan.findMany({
+        where: { tanggalJual: { gte: twoYearsAgo }, ...kematianFarmFilter },
+        select: { tanggalJual: true },
       }),
       // Rata-rata berat per bulan (WIB), tanpa batas jumlah baris.
       // "tanggal" bertipe timestamp tanpa zona dan disimpan Prisma sebagai UTC, jadi
@@ -214,7 +219,8 @@ export const getCachedDashboardTrends = unstable_cache(
 
     return {
       trendRaw: trendRaw.map(h => ({ createdAt: h.createdAt.toISOString(), status: 'AKTIF' })),
-      kematianTrendRaw: kematianTrendRaw.map(k => ({ tanggalMati: k.tanggalMati.toISOString() })),
+      // Keluar = mati + terjual
+      keluarRaw: [...kematianTrendRaw.map(k => k.tanggalMati), ...penjualanTrendRaw.map(p => p.tanggalJual)].map(t => t.toISOString()),
       // satu titik per bulan; diberi tanggal 2 WIB agar jatuh di bulan yang sama di zona waktu browser mana pun
       beratRaw: beratRaw.map(b => ({ tanggal: new Date(`${b.bulan}-02T00:00:00+07:00`).toISOString(), berat: b.berat })),
       diagnosisRaw: diagnosisRaw.map(d => ({ diagnosis: d.diagnosis, tanggal: d.tanggal.toISOString() })),
@@ -228,9 +234,9 @@ export const getCachedDashboardTrends = unstable_cache(
 export const getCachedAdminDashboard = unstable_cache(
   async () => {
     const now = new Date()
-    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
-    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59)
+    const thisMonthStart = awalBulanWIB(now)
+    const lastMonthEnd = new Date(thisMonthStart.getTime() - 1)
+    const lastMonthStart = awalBulanWIB(lastMonthEnd)
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
 
     // ── ALL stats + trends in ONE batch ──
@@ -268,10 +274,12 @@ export const getCachedAdminDashboard = unstable_cache(
     ])
 
     // ── Second batch: heavier queries ──
-    const sixMonthsAgo = new Date()
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
+    // 6 bulan kalender (WIB) termasuk bulan ini
+    const bulanTren = [thisMonthStart]
+    while (bulanTren.length < 6) bulanTren.unshift(awalBulanWIB(new Date(bulanTren[0].getTime() - 1)))
+    const sixMonthsAgo = bulanTren[0]
 
-    const [hewanBaru, kematianBaru, farms, allMedis, recentPending] = await Promise.all([
+    const [hewanBaru, kematianBaru, penjualanBaru, farms, allMedis, recentPending] = await Promise.all([
       prisma.hewan.findMany({
         where: { createdAt: { gte: sixMonthsAgo } },
         select: { createdAt: true },
@@ -279,6 +287,10 @@ export const getCachedAdminDashboard = unstable_cache(
       prisma.kematianHewan.findMany({
         where: { tanggalMati: { gte: sixMonthsAgo } },
         select: { tanggalMati: true },
+      }),
+      prisma.penjualanHewan.findMany({
+        where: { tanggalJual: { gte: sixMonthsAgo } },
+        select: { tanggalJual: true },
       }),
       prisma.farm.findMany({
         select: {
@@ -289,7 +301,6 @@ export const getCachedAdminDashboard = unstable_cache(
       }),
       prisma.rekamMedis.findMany({
         select: { diagnosis: true },
-        take: 500,
       }),
       prisma.farm.findMany({
         where: { status: 'NONAKTIF', deletedAt: null, rejectionReason: null },
@@ -323,17 +334,19 @@ export const getCachedAdminDashboard = unstable_cache(
       if (fId) farmKematianMap.set(fId, (farmKematianMap.get(fId) || 0) + 1)
     })
 
-    // Inactive farm detection — use latest hewan activity
-    const latestActivity = await prisma.hewan.findMany({
-      where: { farm: { status: 'AKTIF' } },
-      select: { farmId: true, updatedAt: true },
-      orderBy: { updatedAt: 'desc' },
-    })
-    const latestPerFarm = new Map<string, Date>()
-    latestActivity.forEach(h => {
-      const existing = latestPerFarm.get(h.farmId)
-      if (!existing || h.updatedAt > existing) latestPerFarm.set(h.farmId, h.updatedAt)
-    })
+    // Inactive farm detection — aktivitas terakhir: hewan, medis, berat, atau reproduksi
+    const latestActivity = await prisma.$queryRaw<{ farmId: string; terakhir: Date }[]>`
+      SELECT h."farmId", MAX(a."waktu") AS "terakhir"
+      FROM "Hewan" h
+      JOIN (
+        SELECT "id" AS "hewanId", "updatedAt" AS "waktu" FROM "Hewan"
+        UNION ALL SELECT "hewanId", "createdAt" FROM "RekamMedis"
+        UNION ALL SELECT "hewanId", "createdAt" FROM "BeratBadan"
+        UNION ALL SELECT "indukId", "updatedAt" FROM "Reproduksi"
+      ) a ON a."hewanId" = h."id"
+      GROUP BY h."farmId"
+    `
+    const latestPerFarm = new Map(latestActivity.map(a => [a.farmId, a.terakhir]))
 
     // ── Compute derived data ──
     function calcDelta(curr: number, prev: number) {
@@ -357,19 +370,13 @@ export const getCachedAdminDashboard = unstable_cache(
     // Trend populasi 6 bulan
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
     const trendMap = new Map<string, { masuk: number; keluar: number }>()
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(); d.setMonth(d.getMonth() - i)
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-      trendMap.set(key, { masuk: 0, keluar: 0 })
+    const kunciBulan = (d: Date) => hariIniWIB(d).slice(0, 7)
+    bulanTren.forEach(d => trendMap.set(kunciBulan(d), { masuk: 0, keluar: 0 }))
+    hewanBaru.forEach(h => { const e = trendMap.get(kunciBulan(h.createdAt)); if (e) e.masuk++ })
+    // Keluar = mati + terjual
+    for (const d of [...kematianBaru.map(k => k.tanggalMati), ...penjualanBaru.map(p => p.tanggalJual)]) {
+      const e = trendMap.get(kunciBulan(d)); if (e) e.keluar++
     }
-    hewanBaru.forEach(h => {
-      const key = `${h.createdAt.getFullYear()}-${String(h.createdAt.getMonth() + 1).padStart(2, '0')}`
-      const entry = trendMap.get(key); if (entry) entry.masuk++
-    })
-    kematianBaru.forEach(k => {
-      const key = `${k.tanggalMati.getFullYear()}-${String(k.tanggalMati.getMonth() + 1).padStart(2, '0')}`
-      const entry = trendMap.get(key); if (entry) entry.keluar++
-    })
     const trendData = Array.from(trendMap.entries()).map(([key, val]) => {
       const m = key.split('-')[1]
       return { label: monthNames[parseInt(m) - 1], ...val }
@@ -486,7 +493,6 @@ export const getCachedAdminAnalytics = unstable_cache(
       prisma.hewan.findMany({ where: { ...HEWAN_AKTIF }, select: { id: true, tanggalLahir: true, farmId: true } }),
       prisma.rekamMedis.findMany({
         select: { diagnosis: true, kategori: true },
-        take: 1000,
       }),
     ])
 
@@ -495,6 +501,7 @@ export const getCachedAdminAnalytics = unstable_cache(
       `SELECT h."farmId", r."status", COUNT(*)::bigint as count
        FROM "Reproduksi" r
        JOIN "Hewan" h ON r."indukId" = h."id"
+       WHERE r."status" <> 'HAMIL' OR NOT EXISTS (SELECT 1 FROM "PenjualanHewan" p WHERE p."hewanId" = h."id")
        GROUP BY h."farmId", r."status"`
     )
 
@@ -570,13 +577,7 @@ export const getCachedAdminAnalytics = unstable_cache(
       const d = m.diagnosis.trim()
       if (d) diagMap.set(d, (diagMap.get(d) || 0) + 1)
 
-      let name: string = m.kategori as string
-      if (name === 'VAKSINASI') name = 'Vaksinasi'
-      else if (name === 'PENGOBATAN') name = 'Pengobatan'
-      else if (name === 'PEMERIKSAAN') name = 'Pemeriksaan'
-      else if (name === 'PERAWATAN_LUKA') name = 'Perawatan Luka'
-      else if (name === 'VITAMIN') name = 'Vitamin'
-      else name = 'Lainnya'
+      const name = LABEL_KELOMPOK_MEDIS[kelompokMedis(m.kategori)]
       kategoriMedisMap.set(name, (kategoriMedisMap.get(name) || 0) + 1)
     })
     const topDiagnosa = Array.from(diagMap.entries())

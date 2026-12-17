@@ -35,6 +35,11 @@ export async function changeUserRole(userId: string, newRole: Role) {
     return { error: 'Role SUPER_ADMIN tidak dapat diubah' }
   }
 
+  // Sama dengan hapus user: farm tidak boleh kehilangan pemilik
+  if (user.role === 'OWNER' && newRole !== 'OWNER' && await prisma.userFarm.count({ where: { userId } })) {
+    return { error: 'Owner ini masih memiliki farm. Alihkan pemilik farm terlebih dahulu.' }
+  }
+
   await prisma.user.update({
     where: { id: userId },
     data: { role: newRole },

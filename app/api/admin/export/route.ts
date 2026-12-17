@@ -13,7 +13,7 @@ import { getSession } from '@/lib/auth'
 import { TZ } from '@/lib/tanggal'
 import { prisma } from '@/lib/prisma'
 import { rataRataBerat } from '@/lib/statistik'
-import { statusHewan } from '@/lib/hewan-aktif'
+import { HEWAN_AKTIF, statusHewan } from '@/lib/hewan-aktif'
 import ExcelJS from 'exceljs'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -497,7 +497,7 @@ export async function GET(req: NextRequest) {
     prisma.farm.count(),
     prisma.farm.count({ where: { status: 'AKTIF' } }),
     prisma.user.count({ where: { deletedAt: null } }),
-    prisma.hewan.count(),
+    prisma.hewan.count({ where: HEWAN_AKTIF }),
   ])
 
 
@@ -523,7 +523,7 @@ export async function GET(req: NextRequest) {
       select: {
         id: true, nama: true, alamat: true, status: true,
         lat: true, lng: true, createdAt: true,
-        _count: { select: { hewan: true, members: true } },
+        _count: { select: { hewan: { where: HEWAN_AKTIF }, members: true } },
         members: {
           where: { user: { role: 'OWNER', deletedAt: null } },
           take: 1,

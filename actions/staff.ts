@@ -3,6 +3,7 @@
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { dataPassword } from '@/lib/akun'
+import { cariIdAkun } from '@/lib/email-akun'
 import { revalidatePath } from 'next/cache'
 import { createStaffSchema, updateStaffSchema } from '@/lib/validations/auth.schema'
 
@@ -29,8 +30,9 @@ export async function createStaff(formData: FormData) {
   const { name, email, password, phone } = parsed.data
 
   const farmId = session.activeFarmId!
-  const existingUser = await prisma.user.findUnique({
-    where: { email },
+  const idAkun = await cariIdAkun(email)
+  const existingUser = idAkun && await prisma.user.findUnique({
+    where: { id: idAkun },
     include: { farms: { select: { farmId: true } } },
   })
   if (existingUser) {

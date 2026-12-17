@@ -1,8 +1,9 @@
 import { prisma } from '@/lib/prisma'
-import { type PenyebabKematian } from '@prisma/client'
+import { Prisma, type PenyebabKematian } from '@prisma/client'
 import type { SessionData } from '@/services/hewan.service'
 import { lewatHariIniWIB } from '@/lib/tanggal'
 import { alasanTidakAktif } from '@/lib/hewan-aktif'
+import { hapusPengingat } from '@/services/pengingat.service'
 
 export type CatatKematianData = {
   tanggalMati: Date
@@ -25,17 +26,25 @@ export async function catatKematianLogic(hewanId: string, data: CatatKematianDat
   if (lewatHariIniWIB(data.tanggalMati) || data.tanggalMati < hewan.tanggalLahir) return { error: 'Tanggal kematian tidak valid' }
 
   // Kehamilan yang masih berjalan ikut ditutup supaya tidak jadi data yatim
-  await prisma.$transaction([
-    prisma.kematianHewan.create({
-      data: {
-        hewanId,
-        tanggalMati: data.tanggalMati,
-        penyebab: data.penyebab,
-        catatan: data.catatan || null,
-      },
-    }),
-    prisma.reproduksi.updateMany({ where: { indukId: hewanId, status: 'HAMIL' }, data: { status: 'GAGAL' } }),
-  ])
+  const tutup = await prisma.reproduksi.findMany({ where: { indukId: hewanId, status: 'HAMIL' }, select: { id: true } })
+  try {
+    await prisma.$transaction([
+      prisma.kematianHewan.create({
+        data: {
+          hewanId,
+          tanggalMati: data.tanggalMati,
+          penyebab: data.penyebab,
+          catatan: data.catatan || null,
+        },
+      }),
+      prisma.reproduksi.updateMany({ where: { indukId: hewanId, status: 'HAMIL' }, data: { status: 'GAGAL' } }),
+      ...(await hapusPengingat(hewan.farmId, hewanId, tutup.map((r) => r.id))),
+    ])
+  } catch (e) {
+    // Dua pencatatan bersamaan: unique hewanId menolak yang kedua
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return { error: 'Hewan ini sudah tercatat mati' }
+    throw e
+  }
   return { success: true }
 }
 

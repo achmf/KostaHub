@@ -22,9 +22,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session) redirect('/login')
   if (session.role !== 'SUPER_ADMIN' && session.role !== 'DINAS') redirect('/')
 
-  const pendingCount = await prisma.user.count({
-    where: { approvalStatus: 'PENDING', deletedAt: null },
-  })
+  const pendingCount = session.role === 'SUPER_ADMIN'
+    ? await prisma.farm.count({ where: { status: 'NONAKTIF', deletedAt: null, rejectionReason: null } })
+    : 0
 
   return (
     <MobileMenuProvider>

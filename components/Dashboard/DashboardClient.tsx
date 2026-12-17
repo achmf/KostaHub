@@ -355,7 +355,7 @@ function ChartFilter({
 // ─── CLIENT-SIDE AGGREGATION HELPERS ──────────────────────
 function buildTrendData(
   raw: { createdAt: string }[],
-  kematianRaw: { tanggalMati: string }[],
+  keluarRaw: string[],
   filter: DateFilter
 ) {
   const { from, to } = getDateRange(filter)
@@ -378,8 +378,8 @@ function buildTrendData(
     }
   })
 
-  kematianRaw.forEach((k) => {
-    const d = new Date(k.tanggalMati)
+  keluarRaw.forEach((t) => {
+    const d = new Date(t)
     if (d >= from && d <= to) {
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '00')}`
       const entry = map.get(key)
@@ -554,7 +554,7 @@ export default function DashboardClient({
   farmCount,
   overviewData,
   trendRaw,
-  kematianTrendRaw,
+  keluarRaw,
   beratRaw,
   diagnosisRaw,
 }: {
@@ -573,7 +573,7 @@ export default function DashboardClient({
   farmCount: number
   overviewData: OverviewData
   trendRaw: { createdAt: string }[]
-  kematianTrendRaw?: { tanggalMati: string }[]
+  keluarRaw?: string[]
   beratRaw: { tanggal: string; berat: number }[]
   diagnosisRaw: { diagnosis: string; tanggal: string }[]
 }) {
@@ -591,8 +591,8 @@ export default function DashboardClient({
 
   // ─── Computed chart data (client-side filtering) ────────
   const trendData = useMemo(
-    () => buildTrendData(trendRaw, kematianTrendRaw ?? [], trendFilter),
-    [trendRaw, kematianTrendRaw, trendFilter]
+    () => buildTrendData(trendRaw, keluarRaw ?? [], trendFilter),
+    [trendRaw, keluarRaw, trendFilter]
   )
 
   const beratTrendData = useMemo(
