@@ -49,15 +49,17 @@ function memuatIdentitas(pw: string, { name, email }: IdentitasPassword): boolea
   return [kecil, kembalikanHuruf(kecil)].some((s) => terlarang.some((k) => s.includes(k)))
 }
 
-export const SYARAT_PASSWORD: { teks: string; penuhi: (pw: string, identitas: IdentitasPassword) => boolean }[] = [
+/** Syarat dengan `ringkas` selalu tampil di form. Sisanya baru tampil bila dilanggar. */
+export const SYARAT_PASSWORD: { teks: string; ringkas?: string; penuhi: (pw: string, identitas: IdentitasPassword) => boolean }[] = [
   {
     teks: `Minimal ${MIN_KARAKTER} karakter, maksimal ${MAKS_BYTE}`,
+    ringkas: `${MIN_KARAKTER}–${MAKS_BYTE} karakter`,
     penuhi: (pw) => [...pw].length >= MIN_KARAKTER && new TextEncoder().encode(pw).length <= MAKS_BYTE,
   },
-  { teks: 'Ada huruf besar', penuhi: (pw) => /[A-Z]/.test(pw) },
-  { teks: 'Ada huruf kecil', penuhi: (pw) => /[a-z]/.test(pw) },
-  { teks: 'Ada angka', penuhi: (pw) => /[0-9]/.test(pw) },
-  { teks: 'Ada simbol, misalnya # atau !', penuhi: (pw) => /[^\p{L}\p{N}\s]/u.test(pw) },
+  { teks: 'Ada huruf besar', ringkas: 'Huruf besar', penuhi: (pw) => /[A-Z]/.test(pw) },
+  { teks: 'Ada huruf kecil', ringkas: 'Huruf kecil', penuhi: (pw) => /[a-z]/.test(pw) },
+  { teks: 'Ada angka', ringkas: 'Angka', penuhi: (pw) => /[0-9]/.test(pw) },
+  { teks: 'Ada simbol, misalnya # atau !', ringkas: 'Simbol (# atau !)', penuhi: (pw) => /[^\p{L}\p{N}\s]/u.test(pw) },
   {
     teks: 'Tidak ada karakter sama 3 kali berturut-turut atau urutan seperti 1234, abcd, qwerty',
     penuhi: (pw) => {
