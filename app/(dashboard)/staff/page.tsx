@@ -50,7 +50,7 @@ export default async function StaffPage() {
           Kelola Staff
         </h1>
         <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
-          Tambah atau hapus petugas dan dokter untuk farm Anda.
+          Tambah atau hapus petugas untuk farm Anda.
         </p>
       </div>
 

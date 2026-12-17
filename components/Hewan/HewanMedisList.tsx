@@ -8,6 +8,7 @@ import PaginationControl from '@/components/Admin/PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 interface RekamMedis {
   id: string
@@ -131,7 +132,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                     <div className="min-w-0">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500, color: palette.ink }}>
                         {h.nama || 'Tanpa Nama'}{' '}
-                        <span className="opacity-50 text-xs font-normal">({h.kelamin})</span>
+                        <span className="opacity-50 text-xs font-normal">{h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}</span>
                       </div>
                       <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                         {h.tag}
@@ -161,7 +162,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                           {lastMedis.diagnosis}
                         </div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginTop: 2 }}>
-                          {new Date(lastMedis.tanggal).toLocaleDateString('id-ID')}
+                          {formatTanggalWIB(new Date(lastMedis.tanggal))}
                         </div>
                       </>
                     ) : (
@@ -209,7 +210,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                   <div className="flex w-full justify-between items-start gap-3 md:w-auto md:block pr-8 md:pr-0">
                     <div className="min-w-0 break-words">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>
-                        {h.nama || 'Tanpa Nama'} <span className="opacity-50 ml-1 text-xs font-normal">({h.kelamin})</span>
+                        {h.nama || 'Tanpa Nama'} <span className="opacity-50 ml-1 text-xs font-normal">{h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}</span>
                       </div>
                       <div
                         className="opacity-60 flex items-center gap-1.5 mt-0.5"
@@ -237,7 +238,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                           {lastMedis.diagnosis}
                         </div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }} className="mt-1">
-                          {new Date(lastMedis.tanggal).toLocaleDateString('id-ID')}
+                          {formatTanggalWIB(new Date(lastMedis.tanggal))}
                         </div>
                       </>
                     ) : (

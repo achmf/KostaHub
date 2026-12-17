@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 import { TZ } from '@/lib/tanggal'
+import { formatAngka } from '@/lib/format'
 import { FileText, Building2, Activity, Users, Heart, HeartCrack, Stethoscope, Printer } from 'lucide-react'
 import LaporanExportButton from '@/components/Admin/LaporanExportButton'
 import Link from 'next/link'
@@ -125,14 +126,14 @@ export default async function AdminLaporanPage() {
             { label: 'Farm Aktif', value: farmAktif, icon: Building2 },
             { label: 'Total Hewan', value: totalHewan, icon: Activity },
             { label: 'Total Kematian', value: totalMati, icon: HeartCrack },
-            { label: 'Total Staf', value: totalUser, icon: Users },
+            { label: 'Anggota Farm', value: totalUser, icon: Users },
             { label: 'Rekam Medis', value: totalMedis, icon: Stethoscope },
           ].map((s) => {
             const Icon = s.icon
             return (
               <div key={s.label}>
-                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 400 }}>{s.value}</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55, marginTop: 4 }}>
+                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 400 }}>{formatAngka(s.value)}</div>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.7, marginTop: 4 }}>
                   {s.label.toUpperCase()}
                 </div>
               </div>
@@ -148,11 +149,53 @@ export default async function AdminLaporanPage() {
             DATA DETAIL PER FARM
           </div>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile: kartu per farm (tabel tampil mulai md) */}
+        <div className="md:hidden">
+          {farmDetailList.map((farm) => (
+            <div key={farm.id} className="px-4 py-4" style={{ borderTop: `1px solid ${palette.border}` }}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{farm.nama}</div>
+                <span
+                  className="shrink-0 px-2 py-0.5 rounded-full"
+                  style={{
+                    background: farm.status === 'AKTIF' ? 'rgba(63,91,58,0.10)' : 'rgba(181,68,59,0.08)',
+                    color: farm.status === 'AKTIF' ? palette.moss : palette.danger,
+                    fontFamily: "'JetBrains Mono',monospace",
+                    fontSize: 11,
+                  }}
+                >
+                  {farm.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
+                </span>
+              </div>
+              {farm.alamat && (
+                <div className="mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{farm.alamat}</div>
+              )}
+              <dl className="grid grid-cols-3 gap-x-3 gap-y-2 mt-3">
+                {[
+                  ['Hewan Aktif', formatAngka(farm.aktif)],
+                  ['Kematian', `${formatAngka(farm.mati)} (${farm.mortalityRate}%)`],
+                  ['Hamil', formatAngka(farm.hamil)],
+                  ['Rekam Medis', formatAngka(farm.totalMedis)],
+                  ['Anggota', formatAngka(farm._count.members)],
+                ].map(([label, nilai]) => (
+                  <div key={label}>
+                    <dt style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{label}</dt>
+                    <dd style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{nilai}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+
+        <p className="hidden md:block xl:hidden px-6 py-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
+          ↔ Geser tabel ke samping untuk melihat semua kolom
+        </p>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[880px]">
             <thead>
               <tr style={{ borderBottom: `1px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
-                {['No', 'Nama Farm', 'Status', 'Hewan Aktif', 'Kematian', 'Hamil', 'Rekam Medis', 'Mortality %', 'Staf'].map((col) => (
+                {['No', 'Nama Farm', 'Status', 'Hewan Aktif', 'Kematian', 'Hamil', 'Rekam Medis', 'Angka Kematian', 'Anggota'].map((col) => (
                   <th
                     key={col}
                     className="text-left px-4 py-3"
@@ -196,7 +239,7 @@ export default async function AdminLaporanPage() {
                         letterSpacing: '0.08em',
                       }}
                     >
-                      {farm.status}
+                      {farm.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center">

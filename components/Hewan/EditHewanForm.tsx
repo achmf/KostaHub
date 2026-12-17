@@ -16,23 +16,14 @@ import { HewanSelector } from '@/components/ui/HewanSelector'
 import type { Hewan } from '@prisma/client'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { BATAS } from '@/lib/batas-kolom'
+import { formatAngka } from '@/lib/format'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { CatatKematianModal } from '@/components/Hewan/CatatKematianModal'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { hewanSchema } from '@/lib/validations/hewan.schema'
 
 
-
-const inputStyle: React.CSSProperties = {
-  background: 'rgba(13,20,15,0.03)',
-  border: `1px solid ${palette.border}`,
-  fontFamily: "'Inter',sans-serif",
-  fontSize: 14,
-  borderRadius: 12,
-  padding: '12px 16px',
-  width: '100%',
-  outline: 'none',
-  color: palette.ink,
-}
 
 const labelStyle: React.CSSProperties = {
   fontFamily: "'JetBrains Mono',monospace",
@@ -42,8 +33,6 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   marginBottom: 8,
 }
-
-const triggerCls = 'h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm'
 
 export default function EditHewanForm({
   hewan,
@@ -55,7 +44,7 @@ export default function EditHewanForm({
   semuaHewan?: { id: string; tag: string; nama: string | null; kelamin: string }[]
 }) {
   const [state, formAction, isPending] = useActionState(async (_: unknown, formData: FormData) => {
-    return await editHewan(hewan.id, formData)
+    return await panggilAksi(() => editHewan(hewan.id, formData))
   }, null)
 
   const validasi = useValidasi((d) => salahPerKolom(hewanSchema.safeParse(d)))
@@ -97,9 +86,10 @@ export default function EditHewanForm({
         </div>
 
         {/* Form body */}
-        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div
+              role="alert"
               className="px-4 py-3 rounded-xl"
               style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}
             >
@@ -116,18 +106,18 @@ export default function EditHewanForm({
               </p>
             </div>
             <div>
-              <label style={labelStyle}>NAMA (OPSIONAL)</label>
-              <input name="nama" maxLength={BATAS.namaHewan} defaultValue={hewan.nama || ''} autoComplete="off" style={inputStyle} />
+              <label htmlFor="nama" style={labelStyle}>NAMA (OPSIONAL)</label>
+              <input id="nama" name="nama" maxLength={BATAS.namaHewan} defaultValue={hewan.nama || ''} autoComplete="off" className={KELAS_KOLOM} />
               <PesanKolom salah={validasi.salah} nama="nama" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>JENIS KELAMIN *</label>
+              <label htmlFor="kelamin" style={labelStyle}>JENIS KELAMIN *</label>
               <input type="hidden" name="kelamin" value={kelamin} />
               <Select value={kelamin} onValueChange={(v) => v && setKelamin(v as any)}>
-                <SelectTrigger className={triggerCls}>
+                <SelectTrigger id="kelamin" className={KELAS_KOLOM}>
                   <span className="flex-1 text-left line-clamp-1">{KELAMIN_LABELS[kelamin] || '— Pilih Kelamin —'}</span>
                 </SelectTrigger>
                 <SelectContent>
@@ -138,10 +128,10 @@ export default function EditHewanForm({
               <PesanKolom salah={validasi.salah} nama="kelamin" />
             </div>
             <div>
-              <label style={labelStyle}>KATEGORI *</label>
+              <label htmlFor="kategori" style={labelStyle}>KATEGORI *</label>
               <input type="hidden" name="kategori" value={kategori} />
               <Select value={kategori} onValueChange={(v) => v && setKategori(v as any)}>
-                <SelectTrigger className={triggerCls}>
+                <SelectTrigger id="kategori" className={KELAS_KOLOM}>
                   <span className="flex-1 text-left line-clamp-1">{KATEGORI_LABELS[kategori] || '— Pilih Kategori —'}</span>
                 </SelectTrigger>
                 <SelectContent>
@@ -158,7 +148,7 @@ export default function EditHewanForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>TANGGAL LAHIR *</label>
+              <label htmlFor="tanggalLahir" style={labelStyle}>TANGGAL LAHIR *</label>
               <DatePickerField
                 name="tanggalLahir"
                 required
@@ -169,8 +159,8 @@ export default function EditHewanForm({
               <PesanKolom salah={validasi.salah} nama="tanggalLahir" />
             </div>
             <div>
-              <label style={labelStyle}>HARGA TAKSIRAN (RP)</label>
-              <input name="hargaTaksiran" type="text" inputMode="numeric" defaultValue={hewan.hargaTaksiran ?? ''} placeholder="3.500.000" style={inputStyle} />
+              <label htmlFor="hargaTaksiran" style={labelStyle}>HARGA TAKSIRAN (RP)</label>
+              <input id="hargaTaksiran" name="hargaTaksiran" type="text" inputMode="numeric" defaultValue={hewan.hargaTaksiran == null ? '' : formatAngka(Number(hewan.hargaTaksiran))} placeholder="3.500.000" className={KELAS_KOLOM} />
               <PesanKolom salah={validasi.salah} nama="hargaTaksiran" />
             </div>
           </div>
@@ -186,7 +176,7 @@ export default function EditHewanForm({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label style={labelStyle}>JANTAN ♂</label>
+                  <label htmlFor="bapakId" style={labelStyle}>JANTAN ♂</label>
                   <HewanSelector
                     name="bapakId"
                     value={bapakId}
@@ -196,7 +186,7 @@ export default function EditHewanForm({
                   />
                 </div>
                 <div>
-                  <label style={labelStyle}>INDUK ♀</label>
+                  <label htmlFor="indukId" style={labelStyle}>INDUK ♀</label>
                   <HewanSelector
                     name="indukId"
                     value={indukId}

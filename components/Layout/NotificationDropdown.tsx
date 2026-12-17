@@ -7,6 +7,7 @@ import { Bell } from 'lucide-react'
 import { palette } from '@/components/KostaUI'
 import type { TipeNotifikasi } from '@prisma/client'
 import { NOTIF_BERUBAH } from '@/hooks/useNotifikasi'
+import { hariIniWIB } from '@/lib/tanggal'
 
 /** Tujuan klik notifikasi; generator tidak menulis [ref:], jadi ditentukan dari type. CUSTOM tanpa link. */
 export const TUJUAN_NOTIF: Partial<Record<TipeNotifikasi, string>> = {
@@ -80,13 +81,17 @@ export default function NotificationDropdown() {
   }, [open])
 
   const timeAgo = (dateStr: string) => {
-    const ms = Date.now() - new Date(dateStr).getTime()
-    const mins = Math.floor(ms / 60000)
-    if (mins < 60) return `${mins}m yang lalu`
+    const mins = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000)
+    if (mins < 0) {
+      // Jadwal mendatang (kelahiran, kontrol): hitung per hari kalender WIB
+      const hari = (Date.parse(hariIniWIB(new Date(dateStr))) - Date.parse(hariIniWIB())) / 86_400_000
+      return hari === 0 ? 'hari ini' : hari === 1 ? 'besok' : `${hari} hari lagi`
+    }
+    if (mins < 1) return 'baru saja'
+    if (mins < 60) return `${mins} menit lalu`
     const hrs = Math.floor(mins / 60)
-    if (hrs < 24) return `${hrs}j yang lalu`
-    const days = Math.floor(hrs / 24)
-    return `${days}h yang lalu`
+    if (hrs < 24) return `${hrs} jam lalu`
+    return `${Math.floor(hrs / 24)} hari lalu`
   }
 
   return (
@@ -111,7 +116,7 @@ export default function NotificationDropdown() {
           <span
             className="absolute top-0 right-0 flex items-center justify-center rounded-full text-white"
             style={{
-              background: '#E25E3E', // a bit more poppy red/orange for alert
+              background: palette.rose,
               fontSize: 11,
               fontFamily: "'JetBrains Mono', monospace",
               fontWeight: 600,

@@ -8,6 +8,7 @@ import { useActionState, useState, useCallback, useRef } from 'react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { perkawinanSchema } from '@/lib/validations/reproduksi.schema'
 
@@ -33,15 +34,19 @@ export function TambahReproduksiForm({
   pejantan: HewanOption[]
   isSuperAdmin?: boolean
 }) {
+  // Peringatan dari server hanya berlaku untuk pasangan yang dikirim
+  const [pasanganBerubah, setPasanganBerubah] = useState(false)
   const [state, formAction, isPending] = useActionState(
     async (_: unknown, formData: FormData): Promise<TambahReproduksiState> => {
-      return await tambahReproduksi(formData)
+      setPasanganBerubah(false)
+      return await panggilAksi(() => tambahReproduksi(formData))
     },
     null
   )
 
   const validasi = useValidasi((d) => salahPerKolom(perkawinanSchema.safeParse(d)))
   const [inbreedingWarning, setInbreedingWarning] = useState<InbreedingWarning | null>(null)
+  const [gagalMemeriksa, setGagalMemeriksa] = useState(false)
   const [isCheckingInbreeding, setIsCheckingInbreeding] = useState(false)
   const [overrideConfirmed, setOverrideConfirmed] = useState(false)
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -50,10 +55,7 @@ export function TambahReproduksiForm({
   const selectedPejantanId = useRef<string>('')
 
   const checkInbreeding = useCallback(async (indukId: string, pejantanId: string) => {
-    if (!indukId || !pejantanId) {
-      setInbreedingWarning(null)
-      return
-    }
+    if (!indukId || !pejantanId) return
 
     setIsCheckingInbreeding(true)
     try {
@@ -62,11 +64,15 @@ export function TambahReproduksiForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ indukId, pejantanId }),
       })
-      // Respons error jangan dianggap "tidak ada risiko"
-      setInbreedingWarning(res.ok ? await res.json() : null)
-      setOverrideConfirmed(false)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const hasil = await res.json()
+      // Pasangan sudah diganti selagi menunggu jawaban
+      if (indukId !== selectedIndukId.current || pejantanId !== selectedPejantanId.current) return
+      setInbreedingWarning(hasil)
+      setGagalMemeriksa(false)
     } catch {
-      setInbreedingWarning(null)
+      // Respons error jangan dianggap "tidak ada risiko"
+      setGagalMemeriksa(true)
     } finally {
       setIsCheckingInbreeding(false)
     }
@@ -75,6 +81,10 @@ export function TambahReproduksiForm({
   const handleSelectionChange = useCallback((type: 'induk' | 'pejantan', value: string) => {
     if (type === 'induk') selectedIndukId.current = value
     else selectedPejantanId.current = value
+    setPasanganBerubah(true)
+    setInbreedingWarning(null)
+    setGagalMemeriksa(false)
+    setOverrideConfirmed(false)
 
     if (debounceTimer.current) clearTimeout(debounceTimer.current)
     debounceTimer.current = setTimeout(() => {
@@ -82,7 +92,7 @@ export function TambahReproduksiForm({
     }, 500)
   }, [checkInbreeding])
 
-  const warningFromServer = state?.warning ? state : null
+  const warningFromServer = state?.warning && !pasanganBerubah ? state : null
   const sharedAncestors = warningFromServer?.sharedAncestors || inbreedingWarning?.sharedAncestors || []
   const hasRisk = inbreedingWarning?.isRisk || warningFromServer?.warning
 
@@ -107,7 +117,7 @@ export function TambahReproduksiForm({
           </p>
         </div>
 
-        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div role="alert" className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
               {state.error}
@@ -116,7 +126,7 @@ export function TambahReproduksiForm({
           {/* Pasangan selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>INDUK BETINA ♀ *</label>
+              <label htmlFor="indukId" style={labelStyle}>INDUK BETINA ♀ *</label>
               <HewanSelector
                 name="indukId"
                 hewanList={indukan}
@@ -127,7 +137,7 @@ export function TambahReproduksiForm({
               <PesanKolom salah={validasi.salah} nama="indukId" />
             </div>
             <div>
-              <label style={labelStyle}>PEJANTAN ♂ *</label>
+              <label htmlFor="pejantanId" style={labelStyle}>PEJANTAN ♂ *</label>
               <HewanSelector
                 name="pejantanId"
                 hewanList={pejantan}
@@ -141,7 +151,7 @@ export function TambahReproduksiForm({
 
           {/* Tanggal kawin */}
           <div>
-            <label style={labelStyle}>TANGGAL KAWIN *</label>
+            <label htmlFor="tanggalKawin" style={labelStyle}>TANGGAL KAWIN *</label>
             <DatePickerField
               name="tanggalKawin"
               required
@@ -160,6 +170,13 @@ export function TambahReproduksiForm({
             <div className="flex items-center gap-2 py-2" style={{ color: 'rgba(13,20,15,0.65)', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
               <div className="animate-spin w-4 h-4 rounded-full border-2" style={{ borderColor: 'rgba(13,20,15,0.15)', borderTopColor: palette.moss }} />
               Memeriksa silsilah…
+            </div>
+          )}
+
+          {gagalMemeriksa && !isCheckingInbreeding && (
+            <div role="alert" className="flex items-start gap-2 py-2.5 px-4 rounded-xl" style={{ background: 'rgba(199,135,62,0.10)', border: '1px solid rgba(199,135,62,0.3)', color: palette.ochreText, fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+              <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+              Gagal memeriksa silsilah. Silsilah diperiksa lagi saat Anda menyimpan.
             </div>
           )}
 
@@ -225,7 +242,7 @@ export function TambahReproduksiForm({
                     />
                     <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.75)', lineHeight: 1.5 }}>
                       Saya memahami risiko genetik dari kawin sedarah dan tetap ingin melanjutkan.
-                      Data ini akan dicatat sebagai <strong>override kawin sedarah</strong>.
+                      Data ini akan dicatat sebagai <strong>kawin sedarah yang disetujui</strong>.
                     </span>
                   </label>
                 </div>

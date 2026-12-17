@@ -13,6 +13,7 @@ import { usePagination } from '@/hooks/usePagination'
 import { useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
+import { formatAngka } from '@/lib/format'
 
 const palette = {
   cream: '#F2EDE0',
@@ -21,7 +22,7 @@ const palette = {
   ochre: '#C7873E', ochreText: '#85561C',
   ink: '#0D140F',
   border: 'rgba(13,20,15,0.10)',
-  muted: 'rgba(13,20,15,0.50)',
+  muted: 'rgba(13,20,15,0.65)',
 }
 
 const AdminFarmMap = dynamic(() => import('@/components/Admin/AdminFarmMap'), {
@@ -89,20 +90,20 @@ function FarmCard({ farm, selected, onSelect }: { farm: AdminFarm; selected: boo
           </div>
           <div className="flex items-center gap-1.5 mt-0.5">
             <Users size={9} style={{ opacity: 0.5 }} />
-            <span className="truncate" style={{ fontSize: 12, fontFamily: "'Inter',sans-serif", opacity: 0.6 }}>
+            <span className="truncate" style={{ fontSize: 12, fontFamily: "'Inter',sans-serif", opacity: 0.7 }}>
               {farm.ownerName}
             </span>
           </div>
           <div className="flex items-center gap-3 mt-1.5">
-            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: selected ? 0.7 : 0.5 }}>
+            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.7 }}>
               <Activity size={8} className="inline mr-0.5" />{farm._count.hewan} hewan
             </span>
             {farm.lat ? (
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: selected ? 0.7 : 0.5 }}>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.7 }}>
                 <MapPin size={8} className="inline mr-0.5" />GPS
               </span>
             ) : (
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: '#85561C' }}>No GPS</span>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? '#E2B883' : '#85561C' }}>Tanpa GPS</span>
             )}
             {farm.geojson && (
               <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? 'rgba(242,237,224,0.7)' : palette.moss }}>
@@ -137,7 +138,7 @@ function FarmCard({ farm, selected, onSelect }: { farm: AdminFarm; selected: boo
               ].map((s) => (
                 <div key={s.label} className="text-center rounded-lg py-1.5" style={{ background: 'rgba(242,237,224,0.08)' }}>
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16 }}>{s.val}</div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55 }}>{s.label}</div>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.7 }}>{s.label}</div>
                 </div>
               ))}
             </motion.div>
@@ -169,7 +170,7 @@ function RadiusPanel({
     >
       <div className="px-4 pt-3 pb-2">
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.ochreText, marginBottom: 8 }}>
-          RADIUS ANALYSIS
+          ANALISIS RADIUS
         </div>
         <div className="flex items-center justify-between mb-2">
           <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ink }}>
@@ -180,7 +181,7 @@ function RadiusPanel({
           </span>
         </div>
         <input
-          type="range" min={5} max={300} step={5} value={radiusKm}
+          type="range" aria-label="Radius dalam kilometer" min={5} max={300} step={5} value={radiusKm}
           onChange={(e) => onRadiusChange(Number(e.target.value))}
           className="w-full h-10 lg:h-auto" style={{ accentColor: palette.ochre }}
         />
@@ -234,7 +235,11 @@ export default function AdminMapClient({
   const [showRadius, setShowRadius] = useState(false)
   const [drawMode, setDrawMode] = useState(false)
   const [radiusKm, setRadiusKm] = useState(50)
-  const [radiusCenter, setRadiusCenter] = useState({ lat: -6.9175, lng: 107.6191 })
+  // Pusat awal = farm pertama yang punya GPS; Bandung hanya bila belum ada satu pun
+  const [radiusCenter, setRadiusCenter] = useState(() => {
+    const f = initialFarms.find((x) => x.lat && x.lng)
+    return { lat: f?.lat ?? -6.9175, lng: f?.lng ?? 107.6191 }
+  })
   const [farmsInRadius, setFarmsInRadius] = useState<AdminFarm[]>([])
 
   const filteredFarms = useMemo(() => {
@@ -286,6 +291,11 @@ export default function AdminMapClient({
     revealMap()
   }
 
+  function stopDraw() {
+    setDrawMode(false)
+    setSidebarOpen(true)
+  }
+
   type ToolbarButton = {
     key: string;
     icon: React.ReactNode;
@@ -297,7 +307,7 @@ export default function AdminMapClient({
   };
 
   const toolbarButtons: ToolbarButton[] = [
-    { key: 'heatmap', icon: <Flame size={13} />, label: 'Heatmap', active: showHeatmap, onClick: () => setShowHeatmap((p) => !p), color: '#C7873E' },
+    { key: 'heatmap', icon: <Flame size={13} />, label: 'Peta Panas', active: showHeatmap, onClick: () => setShowHeatmap((p) => !p), color: '#C7873E' },
     { key: 'radius', icon: <CircleDot size={13} />, label: 'Radius', active: showRadius, onClick: toggleRadius, color: '#3F5B3A' },
   ]
   if (canEdit) {
@@ -306,14 +316,14 @@ export default function AdminMapClient({
       icon: <PenLine size={13} />,
       label: selectedFarm ? 'Gambar Kandang' : 'Pilih Farm',
       active: drawMode,
-      onClick: selectedFarm ? startDraw : undefined,
-      disabled: !selectedFarm,
+      onClick: drawMode ? stopDraw : selectedFarm ? startDraw : undefined,
+      disabled: !selectedFarm && !drawMode,
       color: '#1B2A1F',
     })
   }
 
   return (
-    <div className="flex flex-col lg:h-[calc(100vh-73px)] lg:overflow-hidden">
+    <div className="flex flex-col lg:h-[calc(100vh-153px)] lg:min-h-[640px] lg:overflow-hidden">
       {/* Header */}
       <div className="mb-5">
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 6 }}>
@@ -367,7 +377,7 @@ export default function AdminMapClient({
                   }}
                 >
                   <Layers size={12} />
-                  {l === 'street' ? 'Street' : l === 'satellite' ? 'Satelit' : 'Terrain'}
+                  {l === 'street' ? 'Jalan' : l === 'satellite' ? 'Satelit' : 'Medan'}
                 </button>
               ))}
             </div>
@@ -379,7 +389,7 @@ export default function AdminMapClient({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
         <StatPill label="TOTAL FARM" value={farms.length} />
         <StatPill label="FARM AKTIF" value={farmAktif} color={palette.moss} />
-        <StatPill label="TOTAL TERNAK" value={totalHewan} color={palette.ochre} />
+        <StatPill label="TOTAL TERNAK" value={formatAngka(totalHewan)} color={palette.ochreText} />
         <StatPill label="TERPETAKAN" value={`${farmGPS}/${farms.length}`} color={farmNoGPS > 0 ? '#B5443B' : palette.moss} />
       </div>
 
@@ -405,9 +415,9 @@ export default function AdminMapClient({
                       paramName: 'status',
                       title: 'Status Farm',
                       options: [
-                        { value: 'ALL', label: 'SEMUA' },
-                        { value: 'AKTIF', label: 'AKTIF' },
-                        { value: 'NONAKTIF', label: 'NONAKTIF' },
+                        { value: 'ALL', label: 'Semua Status' },
+                        { value: 'AKTIF', label: 'Aktif' },
+                        { value: 'NONAKTIF', label: 'Nonaktif' },
                       ]
                     },
                     ...(owners.length > 0 ? [{
@@ -514,20 +524,20 @@ export default function AdminMapClient({
             <div className="absolute top-3 right-3 z-[1000] flex flex-wrap items-center justify-end gap-1.5 max-w-[calc(100%-7rem)] whitespace-nowrap pointer-events-none">
               {showHeatmap && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
-                  style={{ background: palette.ochre, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
-                  <Flame size={10} /> HEATMAP
+                  style={{ background: palette.ochre, color: palette.ink, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
+                  <Flame size={10} /> PETA PANAS
                 </div>
               )}
               {showRadius && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
                   style={{ background: palette.moss, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
-                  <CircleDot size={10} /> RADIUS {radiusKm}KM
+                  <CircleDot size={10} /> RADIUS {radiusKm} KM
                 </div>
               )}
               {drawMode && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
                   style={{ background: palette.forest, color: palette.cream, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
-                  <PenLine size={10} /> DRAW MODE
+                  <PenLine size={10} /> MODE GAMBAR
                 </div>
               )}
             </div>
@@ -541,7 +551,7 @@ export default function AdminMapClient({
             showHeatmap={showHeatmap}
             showRadius={showRadius}
             drawMode={drawMode}
-            onDrawClose={() => { setDrawMode(false); setSidebarOpen(true) }}
+            onDrawClose={stopDraw}
             onDrawSaved={handleDrawSaved}
             radiusKm={radiusKm}
             radiusCenter={radiusCenter}
@@ -565,7 +575,7 @@ export default function AdminMapClient({
         ))}
         <div className="flex items-center gap-2">
           <CheckCircle2 size={12} style={{ color: palette.moss }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Polygon area kandang</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Batas area kandang</span>
         </div>
         <div className="flex items-center gap-2">
           <Users size={12} style={{ color: palette.muted }} />

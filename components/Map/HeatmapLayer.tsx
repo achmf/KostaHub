@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import L from 'leaflet'
 import type { Farm } from './MapPageClient'
+import { useToast } from '@/components/ToastProvider'
 
 // Augment window with L for leaflet.heat CDN compatibility
 declare global {
@@ -27,11 +28,6 @@ function loadHeatScript(): Promise<void> {
       window.L = L
     }
 
-    if (document.getElementById('leaflet-heat-script')) {
-      resolve()
-      return
-    }
-
     const script = document.createElement('script')
     script.id = 'leaflet-heat-script'
     script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js'
@@ -42,6 +38,7 @@ function loadHeatScript(): Promise<void> {
     }
     script.onerror = () => {
       heatScriptPromise = null // allow retry
+      script.remove()
       reject(new Error('leaflet.heat CDN failed'))
     }
     document.head.appendChild(script)
@@ -57,6 +54,7 @@ interface Props {
 export default function HeatmapLayer({ farms }: Props) {
   const map = useMap()
   const heatRef = useRef<HeatLayer | null>(null)
+  const { showToast } = useToast()
 
   useEffect(() => {
     const validFarms = farms.filter(f => f.lat && f.lng)
@@ -72,14 +70,15 @@ export default function HeatmapLayer({ farms }: Props) {
       maxHewan > 0 ? (f._count.hewan / maxHewan) : 0.5,
     ])
 
+    let batal = false // lapisan dimatikan selagi skrip masih dimuat
     loadHeatScript()
       .then(() => {
+        if (batal) return
         // L is patched by CDN script via window.L — access heatLayer from it
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const heatFn = (window.L as any)?.heatLayer ?? (L as any).heatLayer
         if (typeof heatFn !== 'function') {
-          console.error('[HeatmapLayer] heatLayer function not available after script load')
-          return
+          throw new Error('heatLayer function not available after script load')
         }
 
         // Remove previous
@@ -106,15 +105,19 @@ export default function HeatmapLayer({ farms }: Props) {
         heat.addTo(map)
         heatRef.current = heat
       })
-      .catch(err => console.error('[HeatmapLayer]', err))
+      .catch(err => {
+        console.error('[HeatmapLayer]', err)
+        if (!batal) showToast({ title: 'Peta panas gagal dimuat. Periksa koneksi, lalu nyalakan lagi.', type: 'error' })
+      })
 
     return () => {
+      batal = true
       if (heatRef.current) {
         map.removeLayer(heatRef.current)
         heatRef.current = null
       }
     }
-  }, [farms, map])
+  }, [farms, map, showToast])
 
   return null
 }

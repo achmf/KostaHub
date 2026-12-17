@@ -111,7 +111,7 @@ export default function RadiusAnalysisLayer({
       highlightRefs.current.forEach(c => c.remove())
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [centerLat, centerLng, radiusKm, map])
+  }, [centerLat, centerLng, radiusKm, farms, map])
 
   return null
 }

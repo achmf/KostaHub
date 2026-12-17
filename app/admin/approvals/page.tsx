@@ -60,7 +60,7 @@ export default async function ApprovalsPage() {
             marginBottom: 6,
           }}
         >
-          BACKOFFICE
+          PANEL ADMIN
         </div>
         <h1
 
@@ -74,7 +74,7 @@ export default async function ApprovalsPage() {
           Persetujuan Pendaftaran Farm
         </h1>
         <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
-          Review dan verifikasi farm baru yang menunggu aktivasi.
+          Periksa dan verifikasi farm baru yang menunggu aktivasi.
         </p>
       </div>
 

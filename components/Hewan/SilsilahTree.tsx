@@ -6,6 +6,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import type { SilsilahNode } from '@/lib/silsilah'
 import { palette } from '@/components/KostaUI'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 type NodeProps = {
   node: SilsilahNode
@@ -58,7 +59,7 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
             color: depth === 0 ? 'rgba(242,237,224,0.65)' : accentColor,
             textTransform: 'uppercase',
           }}>
-            {node.kelamin === 'JANTAN' ? '♂ Jantan' : '♀ Induk'}
+            {node.kelamin === 'JANTAN' ? '♂ Jantan' : side === 'root' ? '♀ Betina' : '♀ Induk'}
           </span>
           {hasParents && (
             <button
@@ -129,7 +130,7 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
           position: 'relative', 
           zIndex: 5
         }}>
-          {new Date(node.tanggalLahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+          {formatTanggalWIB(new Date(node.tanggalLahir))}
         </div>
       </motion.div>
 
@@ -228,7 +229,7 @@ export function SilsilahTree({ tree }: { tree: SilsilahNode | null }) {
         </div>
         {!hasBapak && !hasInduk && (
           <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', marginLeft: 'auto' }}>
-            Klik node untuk expand generasi
+            Bapak dan induk belum tercatat
           </span>
         )}
       </div>

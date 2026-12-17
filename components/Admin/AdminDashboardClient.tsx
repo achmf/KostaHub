@@ -21,13 +21,11 @@ import {
   Activity,
   AlertTriangle,
   TrendingUp,
-  TrendingDown,
   Heart,
   CheckCircle2,
   Clock,
   ArrowUpRight,
   Dna,
-  Minus,
   Flame,
   Timer,
   HeartCrack,
@@ -35,6 +33,7 @@ import {
 import Link from 'next/link'
 import PaginationControl from './PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
+import { formatAngka } from '@/lib/format'
 
 const palette = {
   cream: '#F2EDE0',
@@ -94,6 +93,7 @@ interface AdminDashboardClientProps {
   inactiveFarms: { id: string; nama: string; reason: string }[]
   highMortalityFarms: { id: string; nama: string; mortalityRate: number }[]
   recentPending: { id: string; name: string; email: string; createdAt: string }[]
+  role?: string
 }
 
 const fadeUp = {
@@ -129,7 +129,7 @@ const tooltipStyle = {
   contentStyle: { backgroundColor: palette.ink, color: '#fff', fontFamily: "'Inter',sans-serif", fontSize: 12, borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' },
   itemStyle: { color: '#ffffff' },
   labelStyle: { color: 'rgba(255,255,255,0.6)', fontFamily: "'Inter',sans-serif", fontSize: 12, marginBottom: 4 },
-  cursor: { fill: 'rgba(13,20,15,0.65)' },
+  cursor: { fill: 'rgba(13,20,15,0.04)' },
 }
 
 // ChartLegend — unified legend outside scroll areas
@@ -137,31 +137,12 @@ function ChartLegend({ items }: { items: { label: string; color: string }[] }) {
   return (
     <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
       {items.map((item) => (
-        <span key={item.label} className="flex items-center gap-1.5" style={{ color: item.color }}>
+        <span key={item.label} className="flex items-center gap-1.5" style={{ color: 'rgba(13,20,15,0.7)' }}>
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: item.color }} />
           {item.label}
         </span>
       ))}
     </div>
-  )
-}
-
-// TrendBadge — shows delta % vs last month
-function TrendBadge({ delta, invertedDanger = false }: { delta: number; invertedDanger?: boolean }) {
-  // invertedDanger=true means UP is BAD (e.g. mortality)
-  const isGood = invertedDanger ? delta <= 0 : delta >= 0
-  const color = isGood ? palette.moss : palette.danger
-  const bg = isGood ? 'rgba(63,91,58,0.12)' : 'rgba(181,68,59,0.12)'
-  const Icon = delta > 0 ? TrendingUp : delta < 0 ? TrendingDown : Minus
-
-  return (
-    <span
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
-      style={{ background: bg, color, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}
-    >
-      <Icon size={9} />
-      {delta > 0 ? '+' : ''}{delta}%
-    </span>
   )
 }
 
@@ -210,7 +191,10 @@ export default function AdminDashboardClient({
   inactiveFarms = [],
   highMortalityFarms = [],
   recentPending,
+  role,
 }: AdminDashboardClientProps) {
+  // /admin/users dan /admin/approvals hanya untuk SUPER_ADMIN — DINAS melihat angkanya tanpa tautan
+  const superAdmin = role === 'SUPER_ADMIN'
   const inactiveP = usePagination(inactiveFarms, 6)
   const kpiCards = [
     {
@@ -221,41 +205,37 @@ export default function AdminDashboardClient({
       color: palette.ochreText,
       bg: 'rgba(199,135,62,0.10)',
       href: '/admin/farms',
-      trendKey: 'farm' as const,
-      invertedDanger: false,
+      baru: `${formatAngka(trend.farm.curr)} farm baru bln ini`,
     },
     {
       label: 'Total Hewan',
-      value: stats.totalHewan.toLocaleString(),
+      value: formatAngka(stats.totalHewan),
       sub: 'seluruh wilayah',
       icon: Activity,
       color: palette.moss,
       bg: 'rgba(63,91,58,0.10)',
       href: '#analytics',
-      trendKey: 'hewanMasuk' as const,
-      invertedDanger: false,
+      baru: `${formatAngka(trend.hewanMasuk.curr)} hewan baru bln ini`,
     },
     {
-      label: 'Total User',
+      label: 'Total Pengguna',
       value: stats.totalUser,
       sub: `${stats.totalOwner} owner`,
       icon: Users,
       color: palette.info,
       bg: 'rgba(44,95,138,0.10)',
-      href: '/admin/users',
-      trendKey: 'user' as const,
-      invertedDanger: false,
+      href: superAdmin ? '/admin/users' : null,
+      baru: `${formatAngka(trend.user.curr)} pengguna baru bln ini`,
     },
     {
-      label: 'Mortality Rate',
+      label: 'Angka Kematian',
       value: `${stats.mortalityRate}%`,
-      sub: 'tingkat kematian',
+      sub: 'dari hewan hidup + mati',
       icon: HeartCrack,
       color: stats.mortalityRate > 10 ? palette.danger : palette.moss,
       bg: stats.mortalityRate > 10 ? 'rgba(181,68,59,0.08)' : 'rgba(63,91,58,0.10)',
       href: '#analytics',
-      trendKey: 'hewanMati' as const,
-      invertedDanger: true,
+      baru: `${formatAngka(trend.hewanMati.curr)} kematian bln ini`,
     },
     {
       label: 'Keberhasilan Reproduksi',
@@ -265,19 +245,17 @@ export default function AdminDashboardClient({
       color: palette.ochreText,
       bg: 'rgba(199,135,62,0.08)',
       href: '#analytics',
-      trendKey: null,
-      invertedDanger: false,
+      baru: null,
     },
     {
-      label: 'Permohonan Pending',
+      label: 'Permohonan Menunggu',
       value: stats.pendingApprovals,
-      sub: 'menunggu persetujuan',
+      sub: 'perlu persetujuan',
       icon: Clock,
       color: stats.pendingApprovals > 0 ? palette.danger : palette.moss,
       bg: stats.pendingApprovals > 0 ? 'rgba(181,68,59,0.08)' : 'rgba(63,91,58,0.10)',
-      href: '/admin/approvals',
-      trendKey: null,
-      invertedDanger: false,
+      href: superAdmin ? '/admin/approvals' : null,
+      baru: null,
     },
   ]
 
@@ -291,7 +269,7 @@ export default function AdminDashboardClient({
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
-          KOSTAHUB — MONITORING REGIONAL
+          KOSTAHUB — PEMANTAUAN REGIONAL
         </div>
         <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.6rem, 3vw, 2.2rem)', fontWeight: 400, letterSpacing: '-0.025em', lineHeight: 1.1 }}>
           Dashboard <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Administrasi</span>
@@ -305,43 +283,34 @@ export default function AdminDashboardClient({
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6 sm:mb-10">
         {kpiCards.map((card, i) => {
           const Icon = card.icon
-          const trendData2 = card.trendKey ? trend[card.trendKey] : null
+          const isi = (
+            <div
+              className="rounded-2xl p-4 sm:p-5 h-full transition-all group-hover:shadow-md group-hover:-translate-y-0.5"
+              style={{ background: '#fff', border: `1px solid ${palette.border}` }}
+            >
+              <div className="flex items-start justify-between gap-2 mb-4">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: card.bg }}>
+                  <Icon size={17} style={{ color: card.color }} />
+                </div>
+                {card.href && (
+                  <ArrowUpRight size={14} style={{ color: 'rgba(13,20,15,0.25)', transition: 'color 0.2s' }} className="group-hover:text-ochre mt-1" />
+                )}
+              </div>
+              <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(22px, 6vw, 28px)', fontWeight: 400, color: palette.ink, lineHeight: 1 }}>
+                {card.value}
+              </div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginTop: 6 }}>
+                {card.label.toUpperCase()}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-2 mt-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
+                <div>{card.sub}</div>
+                {card.baru && <div>{card.baru}</div>}
+              </div>
+            </div>
+          )
           return (
             <motion.div key={card.label} custom={i} variants={fadeUp} initial="hidden" animate="visible">
-              <Link href={card.href} className="block group h-full">
-                <div
-                  className="rounded-2xl p-4 sm:p-5 h-full transition-all group-hover:shadow-md group-hover:-translate-y-0.5"
-                  style={{ background: '#fff', border: `1px solid ${palette.border}` }}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: card.bg }}>
-                      <Icon size={17} style={{ color: card.color }} />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {trendData2 && (
-                        <TrendBadge delta={trendData2.delta} invertedDanger={card.invertedDanger} />
-                      )}
-                      <ArrowUpRight size={14} style={{ color: 'rgba(13,20,15,0.25)', transition: 'color 0.2s' }} className="group-hover:text-ochre mt-1" />
-                    </div>
-                  </div>
-                  <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(22px, 6vw, 28px)', fontWeight: 400, color: palette.ink, lineHeight: 1 }}>
-                    {card.value}
-                  </div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginTop: 6 }}>
-                    {card.label.toUpperCase()}
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-2 mt-2">
-                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
-                      {card.sub}
-                    </div>
-                    {trendData2 && (
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
-                        +{trendData2.curr} bln ini
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </Link>
+              {card.href ? <Link href={card.href} className="block group h-full">{isi}</Link> : isi}
             </motion.div>
           )
         })}
@@ -381,8 +350,8 @@ export default function AdminDashboardClient({
                     content={<CustomTooltip />}
                     cursor={{ stroke: 'rgba(13,20,15,0.1)', strokeWidth: 1, strokeDasharray: '3 3' }}
                   />
-                  <Area type="monotone" dataKey="masuk" name="Masuk" stroke={palette.moss} strokeWidth={2.5} fill="url(#adminGradMasuk)" activeDot={{ r: 5, strokeWidth: 0, fill: palette.moss }} />
-                  <Area type="monotone" dataKey="keluar" name="Keluar" stroke={palette.ochre} strokeWidth={2.5} fill="url(#adminGradKeluar)" activeDot={{ r: 5, strokeWidth: 0, fill: palette.ochre }} />
+                  <Area type="linear" dataKey="masuk" name="Masuk" stroke={palette.moss} strokeWidth={2.5} fill="url(#adminGradMasuk)" activeDot={{ r: 5, strokeWidth: 0, fill: palette.moss }} />
+                  <Area type="linear" dataKey="keluar" name="Keluar" stroke={palette.ochre} strokeWidth={2.5} fill="url(#adminGradKeluar)" activeDot={{ r: 5, strokeWidth: 0, fill: palette.ochre }} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -400,7 +369,7 @@ export default function AdminDashboardClient({
           {/* High Mortality Alert */}
           {highMortalityFarms.length > 0 && (
             <Card>
-              <SectionLabel>ALERT KEMATIAN TINGGI</SectionLabel>
+              <SectionLabel>PERINGATAN KEMATIAN TINGGI</SectionLabel>
               <div className="space-y-2">
                 {highMortalityFarms.map((f) => (
                   <Link
@@ -495,13 +464,13 @@ export default function AdminDashboardClient({
                   </div>
                 ))}
               </div>
-              <Link
+              {superAdmin && <Link
                 href="/admin/approvals"
                 className="mt-3.5 flex items-center justify-center gap-1.5 py-2.5 sm:py-2 rounded-lg w-full text-center transition-colors hover:bg-black/5"
                 style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochreText, border: `1px solid rgba(199,135,62,0.3)` }}
               >
                 Lihat semua <ArrowUpRight size={12} />
-              </Link>
+              </Link>}
             </Card>
           )}
         </motion.div>
@@ -597,7 +566,7 @@ export default function AdminDashboardClient({
                         <YAxis dataKey="shortName" type="category" width={100} tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} axisLine={false} tickLine={false} />
                         <Tooltip
                           content={<CustomTooltip />}
-                          cursor={{ fill: 'rgba(13,20,15,0.65)' }}
+                          cursor={{ fill: 'rgba(13,20,15,0.04)' }}
                         />
                         <Bar dataKey="hewan" name="Hewan" fill={palette.ochre} radius={[0, 4, 4, 0]} barSize={14} label={{ position: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} />
                         <Bar dataKey="user" name="Staf" fill="rgba(199,135,62,0.3)" radius={[0, 4, 4, 0]} barSize={14} />
@@ -610,7 +579,7 @@ export default function AdminDashboardClient({
                 </div>
                 {needsScroll && (
                   <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', textAlign: 'center', marginTop: 4 }}>
-                    ↕ scroll · {sorted.length} farm
+                    ↕ Gulir untuk melihat {sorted.length} farm
                   </div>
                 )}
                 </>
@@ -685,7 +654,7 @@ export default function AdminDashboardClient({
         {/* Top Diagnosa */}
         <motion.div custom={11} variants={fadeUp} initial="hidden" animate="visible">
           <Card>
-            <SectionLabel>TOP DIAGNOSA PENYAKIT REGIONAL</SectionLabel>
+            <SectionLabel>DIAGNOSA TERBANYAK REGIONAL</SectionLabel>
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink, marginBottom: 16 }}>
               Penyakit paling umum di seluruh wilayah
             </div>
@@ -744,7 +713,7 @@ export default function AdminDashboardClient({
             <div className="space-y-2">
               {farmComparison.slice(0, 6).map((f) => {
                 const score = f.healthScore ?? 100
-                const scoreColor = score >= 80 ? palette.moss : score >= 60 ? palette.ochre : palette.danger
+                const scoreColor = score >= 80 ? palette.moss : score >= 60 ? palette.ochreText : palette.danger
                 return (
                   <Link
                     key={f.id}
@@ -764,7 +733,7 @@ export default function AdminDashboardClient({
                           {f.namaPanjang}
                         </div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: f.status === 'AKTIF' ? palette.moss : palette.danger, letterSpacing: '0.08em' }}>
-                          {f.status}
+                          {f.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
                         </div>
                       </div>
                     </div>
@@ -772,10 +741,10 @@ export default function AdminDashboardClient({
                       {/* Health Score */}
                       <div className="text-right">
                         <div style={{ fontFamily: "'Fraunces',serif", fontSize: 14, color: scoreColor }}>{score}%</div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>health</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>skor sehat</div>
                       </div>
                       <div className="text-right">
-                        <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{f.hewan}</div>
+                        <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{formatAngka(f.hewan)}</div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>hewan</div>
                       </div>
                       <ArrowUpRight size={13} style={{ color: 'rgba(13,20,15,0.2)', transition: 'color 0.2s' }} className="group-hover:text-ochre" />

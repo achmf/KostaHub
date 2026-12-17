@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { Plus, MapPin, Users, Trash2, X } from 'lucide-react'
@@ -14,6 +14,9 @@ import { useToast } from '@/components/ToastProvider'
 import { useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { panggilAksi } from '@/components/ui/kirim-form'
+import { useDialog } from '@/components/ui/useDialog'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { farmSchema } from '@/lib/validations/farm.schema'
 
@@ -54,24 +57,16 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
   const PER_PAGE = 12
   const { paged: currentFarms, page, totalPages, onPrev, onNext } = usePagination(filteredFarms, PER_PAGE)
 
-  // Kunci scroll halaman & tutup dengan Escape selama modal terbuka
-  useEffect(() => {
-    if (!showModal) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setShowModal(false)
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [showModal])
+  const tutup = () => { if (!pending) setShowModal(false) }
+  const dialog = useDialog(showModal, tutup)
 
   const validasi = useValidasi((d) => salahPerKolom(farmSchema.safeParse(d)))
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setPending(true)
     setError('')
-    const result = await createFarm(new FormData(e.currentTarget))
+    const formData = new FormData(e.currentTarget)
+    const result = await panggilAksi(() => createFarm(formData))
     setPending(false)
     if (result?.error) {
       setError(result.error)
@@ -84,13 +79,13 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
   async function handleDelete(farm: Farm) {
     const ok = await showConfirm({
       title: 'Hapus Farm',
-      message: `Hapus farm "${farm.nama}"? Semua data hewan dan petugas di farm ini akan ikut terhapus.`,
+      message: `Hapus farm "${farm.nama}"? Farm yang masih punya data hewan tidak bisa dihapus.`,
       variant: 'danger',
       confirmText: 'Hapus',
     })
     if (!ok) return
 
-    const result = await deleteFarm(farm.id)
+    const result = await panggilAksi(() => deleteFarm(farm.id))
     if (result?.error) {
       showToast({ title: 'Gagal Menghapus', message: result.error, type: 'error' })
     } else {
@@ -121,7 +116,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
               options: [
                 { value: 'ALL', label: 'Semua Status' },
                 { value: 'AKTIF', label: 'Aktif' },
-                { value: 'NONAKTIF', label: 'Non-aktif' },
+                { value: 'NONAKTIF', label: 'Nonaktif' },
               ]
             }
           ]} 
@@ -218,7 +213,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                 style={{ borderTop: accent ? '1px solid rgba(242,237,224,0.12)' : `1px solid ${palette.border}` }}
               >
                 <div className="flex items-center gap-2">
-                  <Badge variant={farm.status === 'AKTIF' ? 'emerald' : 'default'} surface={accent ? 'dark' : 'light'}>{farm.status}</Badge>
+                  <Badge variant={farm.status === 'AKTIF' ? 'emerald' : 'default'} surface={accent ? 'dark' : 'light'}>{farm.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}</Badge>
                   <span
                     className="flex items-center gap-1 opacity-60"
                     style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}
@@ -258,15 +253,18 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
         <div
           className="fixed inset-0 z-50 flex overflow-y-auto overscroll-contain p-3 sm:p-6"
           style={{ background: 'rgba(13,20,15,0.45)', backdropFilter: 'blur(4px)' }}
-          onClick={() => setShowModal(false)}
+          onClick={tutup}
         >
           <motion.div
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             onClick={(e) => e.stopPropagation()}
+            ref={dialog}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            className="m-auto w-full max-w-lg rounded-3xl overflow-hidden"
+            aria-label="Tambah farm baru"
+            className="outline-none m-auto w-full max-w-lg rounded-3xl overflow-hidden"
             style={{ background: '#fff' }}
           >
             <div className="px-5 py-5 sm:px-7 sm:py-6" style={{ background: palette.forest, color: palette.cream }}>
@@ -279,7 +277,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
             </div>
             <form {...validasi.form} onSubmit={handleCreate} className="px-5 py-5 sm:px-7 sm:py-6 space-y-4">
               {error && (
-                <div className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+                <div role="alert" className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                   {error}
                 </div>
               )}
@@ -288,42 +286,40 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                 { name: 'alamat', label: 'ALAMAT', placeholder: 'Jl. Peternakan No.1…' },
               ].map((f) => (
                 <div key={f.name}>
-                  <label className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
+                  <label htmlFor={`farm-${f.name}`} className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     {f.label}
                   </label>
                   <input
-                    name={f.name}
+                    id={`farm-${f.name}`} name={f.name}
                     required={f.required}
                     placeholder={f.placeholder}
-                    className="w-full px-4 py-3 rounded-xl"
-                    style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, outline: 'none' }}
+                    className={KELAS_KOLOM}
                   />
                     <PesanKolom salah={validasi.salah} nama={f.name} />
                 </div>
               ))}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
-                  { name: 'lat', label: 'LATITUDE', placeholder: '-6.9175' },
-                  { name: 'lng', label: 'LONGITUDE', placeholder: '107.6191' },
+                  { name: 'lat', label: 'GARIS LINTANG', placeholder: '-6.9175' },
+                  { name: 'lng', label: 'GARIS BUJUR', placeholder: '107.6191' },
                 ].map((f) => (
                   <div key={f.name}>
-                    <label className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
+                    <label htmlFor={`farm-${f.name}`} className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                       {f.label}
                     </label>
                     <input
-                      name={f.name}
+                      id={`farm-${f.name}`} name={f.name}
                       type="number"
                       step="any"
                       placeholder={f.placeholder}
-                      className="w-full px-4 py-3 rounded-xl"
-                      style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 14, outline: 'none' }}
+                      className={KELAS_KOLOM}
                     />
                     <PesanKolom salah={validasi.salah} nama={f.name} />
                   </div>
                 ))}
               </div>
               <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
-                <KostaButton variant="ghost" type="button" onClick={() => setShowModal(false)} className="w-full sm:w-auto justify-center">
+                <KostaButton variant="ghost" type="button" onClick={tutup} disabled={pending} className="w-full sm:w-auto justify-center">
                   Batal
                 </KostaButton>
                 <KostaButton type="submit" disabled={pending} className="w-full sm:w-auto justify-center">

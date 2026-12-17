@@ -1,12 +1,14 @@
 'use client'
 
-import { useActionState, useEffect, useRef } from 'react'
+import { useActionState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle, AlertCircle, Loader2, Save } from 'lucide-react'
 import { updateProfile } from '@/actions/profil'
 import type { ProfileActionState } from '@/actions/profil'
 import { BATAS } from '@/lib/batas-kolom'
 import { KostaButton, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { updateProfileSchema } from '@/lib/validations/auth.schema'
 
@@ -18,32 +20,11 @@ interface EditProfileFormProps {
 }
 
 export function EditProfileForm({ name, phone }: EditProfileFormProps) {
-  const [state, formAction, isPending] = useActionState(updateProfile, initialState)
+  const [state, formAction, isPending] = useActionState(
+    (lama: ProfileActionState, data: FormData): Promise<ProfileActionState> => panggilAksi(() => updateProfile(lama, data)),
+    initialState,
+  )
   const validasi = useValidasi((d) => salahPerKolom(updateProfileSchema.safeParse(d)))
-  const formRef = useRef<HTMLFormElement>(null)
-
-  // Auto-clear success message setelah 4 detik
-  useEffect(() => {
-    if (state?.success) {
-      const t = setTimeout(() => {
-        /* state akan hilang sendiri di next submit */
-      }, 4000)
-      return () => clearTimeout(t)
-    }
-  }, [state?.success])
-
-  const inputStyle: React.CSSProperties = {
-    fontFamily: "'Inter',sans-serif",
-    fontSize: 14,
-    color: palette.ink,
-    background: 'rgba(13,20,15,0.025)',
-    border: `1px solid ${palette.border}`,
-    borderRadius: 10,
-    padding: '10px 14px',
-    width: '100%',
-    outline: 'none',
-    transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-  }
 
   return (
     <motion.div
@@ -54,17 +35,17 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
       <KostaCard>
         <div className="px-6 py-5 border-b" style={{ borderColor: palette.border }}>
           <div style={{ fontFamily: "'Fraunces',serif", fontSize: 17, color: palette.ink }}>
-            Edit Profil
+            Ubah Profil
           </div>
           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Perbarui nama dan nomor telepon Anda.
           </div>
         </div>
 
-        <form {...validasi.form} ref={formRef} action={formAction} className="px-6 py-5 flex flex-col gap-5">
+        <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="px-6 py-5 flex flex-col gap-5">
           {/* Nama */}
           <div className="flex flex-col gap-1.5">
-            <KostaSectionLabel>NAMA LENGKAP</KostaSectionLabel>
+            <label htmlFor="profile-name"><KostaSectionLabel>NAMA LENGKAP</KostaSectionLabel></label>
             <input
               id="profile-name"
               name="name" maxLength={BATAS.namaOrang}
@@ -73,22 +54,14 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
               defaultValue={name}
               required
               placeholder="Nama lengkap Anda"
-              style={inputStyle}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = palette.ochre
-                e.currentTarget.style.boxShadow = `0 0 0 3px rgba(199,135,62,0.12)`
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = palette.border
-                e.currentTarget.style.boxShadow = 'none'
-              }}
+              className={KELAS_KOLOM}
             />
             <PesanKolom salah={validasi.salah} nama="name" />
           </div>
 
           {/* Telepon */}
           <div className="flex flex-col gap-1.5">
-            <KostaSectionLabel>NOMOR TELEPON</KostaSectionLabel>
+            <label htmlFor="profile-phone"><KostaSectionLabel>NOMOR TELEPON</KostaSectionLabel></label>
             <input
               id="profile-phone"
               name="phone" maxLength={BATAS.telepon}
@@ -96,15 +69,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
               autoComplete="tel"
               defaultValue={phone ?? ''}
               placeholder="Contoh: 08123456789"
-              style={inputStyle}
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = palette.ochre
-                e.currentTarget.style.boxShadow = `0 0 0 3px rgba(199,135,62,0.12)`
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = palette.border
-                e.currentTarget.style.boxShadow = 'none'
-              }}
+              className={KELAS_KOLOM}
             />
             <PesanKolom salah={validasi.salah} nama="phone" />
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
@@ -123,6 +88,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
                 transition={{ duration: 0.18 }}
                 className="flex items-center gap-2 px-4 py-3 rounded-xl"
                 style={{ background: 'rgba(181,68,59,0.08)', border: '1px solid rgba(181,68,59,0.2)' }}
+                role="alert"
               >
                 <AlertCircle size={14} style={{ color: '#B5443B', flexShrink: 0 }} />
                 <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: '#B5443B' }}>
@@ -139,6 +105,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
                 transition={{ duration: 0.18 }}
                 className="flex items-center gap-2 px-4 py-3 rounded-xl"
                 style={{ background: 'rgba(63,122,78,0.08)', border: '1px solid rgba(63,122,78,0.2)' }}
+                role="status"
               >
                 <CheckCircle size={14} style={{ color: '#3F7A4E' }} />
                 <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: '#3F7A4E' }}>

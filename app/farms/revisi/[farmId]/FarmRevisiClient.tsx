@@ -13,6 +13,9 @@ import { reverseGeocode } from '@/lib/geocode'
 import { reapplyFarmById } from '@/actions/reapply'
 import { BATAS } from '@/lib/batas-kolom'
 import { GoatMark } from '@/components/GoatMark'
+import { InputBerkas } from '@/components/ui/InputBerkas'
+import { KELAS_AREA, KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { panggilAksi } from '@/components/ui/kirim-form'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { farmRegistrationSchema } from '@/lib/validations/farm.schema'
 
@@ -27,24 +30,6 @@ const palette = {
   danger: '#B5443B',
   dangerBg: 'rgba(181,68,59,0.06)',
   dangerBorder: 'rgba(181,68,59,0.2)',
-}
-
-const inputStyle = {
-  background: 'rgba(13,20,15,0.03)',
-  border: `1px solid ${palette.border}`,
-  fontFamily: "'Inter',sans-serif",
-  fontSize: 14,
-  color: palette.ink,
-  outline: 'none',
-} as React.CSSProperties
-
-function handleFocusInput(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = palette.ochre
-  e.currentTarget.style.background = '#fff'
-}
-function handleBlurInput(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = palette.border
-  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
 }
 
 interface Props {
@@ -100,7 +85,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
     if (farmLng !== null) formData.set('farmLng', String(farmLng))
 
     startTransition(async () => {
-      const result = await reapplyFarmById(formData)
+      const result = await panggilAksi(() => reapplyFarmById(formData))
       if (result?.error) {
         setError(result.error)
       } else {
@@ -126,7 +111,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
             </div>
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5"
-              style={{ background: 'rgba(199,135,62,0.2)', color: palette.ochreText, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em' }}
+              style={{ background: 'rgba(199,135,62,0.2)', color: palette.ochre, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em' }}
             >
               <CheckCircle size={12} />
               PENGAJUAN ULANG TERKIRIM
@@ -136,7 +121,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Revisi farm berhasil{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>dikirim.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochre }}>dikirim.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.6 }}>
               Permohonan Anda sudah kami terima dan akan segera ditinjau kembali oleh admin.
@@ -196,7 +181,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3.5vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Revisi &amp; ajukan{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>ulang.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochre }}>ulang.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.6 }}>
               Perbaiki data farm berdasarkan alasan penolakan di bawah, lalu kirim ulang untuk ditinjau admin.
@@ -253,10 +238,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                   required
                   defaultValue={initialData.nama}
                   placeholder="Farm Kambing Sejahtera"
-                  className="w-full px-4 py-3 rounded-xl transition-all"
-                  style={inputStyle}
-                  onFocus={handleFocusInput}
-                  onBlur={handleBlurInput}
+                  className={KELAS_KOLOM}
                 />
                 <PesanKolom salah={validasi.salah} nama="farmNama" />
               </div>
@@ -318,10 +300,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                   rows={3}
                   defaultValue={initialData.deskripsi}
                   placeholder="Deskripsi singkat tentang farm Anda…"
-                  className="w-full px-4 py-3 rounded-xl transition-all resize-none"
-                  style={inputStyle}
-                  onFocus={handleFocusInput}
-                  onBlur={handleBlurInput}
+                  className={KELAS_AREA}
                 />
                 <PesanKolom salah={validasi.salah} nama="farmDeskripsi" />
               </div>
@@ -338,17 +317,10 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                 </label>
                 {initialData.sertifikatUrl && (
                   <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
-                    Sertifikat sebelumnya sudah ada. Upload baru untuk mengganti.
+                    Sertifikat sebelumnya sudah ada. Pilih berkas baru untuk mengganti.
                   </p>
                 )}
-                <input
-                  id="revisi-farm-sertifikat"
-                  type="file"
-                  name="farmSertifikat"
-                  accept="image/*,.pdf"
-                  className="w-full px-4 py-3 rounded-xl transition-all"
-                  style={{ ...inputStyle, fontSize: 13 }}
-                />
+                <InputBerkas id="revisi-farm-sertifikat" name="farmSertifikat" accept="image/*,.pdf" />
               </div>
 
               {/* Actions */}

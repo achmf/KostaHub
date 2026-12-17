@@ -40,7 +40,7 @@ export default function PaginationControl({
         onClick={onPrev} 
         disabled={page === 0}
         aria-label="Halaman sebelumnya"
-        className="w-10 h-10 sm:w-8 sm:h-8 ml-auto sm:ml-0 flex items-center justify-center rounded-md hover:bg-black/5 disabled:opacity-30 transition-all cursor-pointer"
+        className="w-10 h-10 sm:w-9 sm:h-9 ml-auto sm:ml-0 flex items-center justify-center rounded-md hover:bg-black/5 disabled:opacity-30 transition-all cursor-pointer"
       >
         <ChevronLeft size={16} style={{ color: palette.ink }} />
       </button>
@@ -51,7 +51,7 @@ export default function PaginationControl({
         onClick={onNext} 
         disabled={page >= totalPages - 1}
         aria-label="Halaman berikutnya"
-        className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-md hover:bg-black/5 disabled:opacity-30 transition-all cursor-pointer"
+        className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-md hover:bg-black/5 disabled:opacity-30 transition-all cursor-pointer"
       >
         <ChevronRight size={16} style={{ color: palette.ink }} />
       </button>

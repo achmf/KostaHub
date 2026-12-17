@@ -12,6 +12,7 @@ import { HapusRecordButton } from '@/components/HapusRecordButton'
 import { hapusReproduksi } from '@/actions/reproduksi'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
+import { formatTanggalWIB, hariIniWIB } from '@/lib/tanggal'
 
 
 
@@ -128,8 +129,8 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
       )}
       
       {currentItems.map((r) => {
-        const days = Math.ceil(
-          (new Date(r.estimasiLahir).getTime() - Date.now()) / 86400000
+        const days = Math.round(
+          (new Date(hariIniWIB(new Date(r.estimasiLahir))).getTime() - new Date(hariIniWIB()).getTime()) / 86400000
         )
         return (
           <div
@@ -171,17 +172,17 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
               <div>
                 <div className="md:hidden text-xs opacity-50 mb-0.5">TGL KAWIN</div>
                 <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} className="bg-black/5 md:bg-transparent px-2 md:px-0 py-0.5 md:py-0 rounded">
-                  {new Date(r.tanggalKawin).toLocaleDateString('id-ID')}
+                  {formatTanggalWIB(new Date(r.tanggalKawin))}
                 </div>
               </div>
               <div>
                 <div className="md:hidden text-xs opacity-50 mb-0.5">EST. LAHIR</div>
                 <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} className="bg-black/5 md:bg-transparent px-2 md:px-0 py-0.5 md:py-0 rounded">
-                  {new Date(r.estimasiLahir).toLocaleDateString('id-ID')}
+                  {formatTanggalWIB(new Date(r.estimasiLahir))}
                 </div>
                 {r.status === 'HAMIL' && (
                   <div className="opacity-60 mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
-                    {days > 0 ? `${days} hari lagi` : `${Math.abs(days)} hari lewat`}
+                    {days > 0 ? `${days} hari lagi` : days === 0 ? 'Hari ini' : `Lewat ${-days} hari`}
                   </div>
                 )}
               </div>
@@ -195,7 +196,7 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
         )
       })}
 
-      {filteredList.length > 0 && (
+      {totalPages > 1 && (
         <div className="p-5 mt-auto">
           <PaginationControl 
             page={page}

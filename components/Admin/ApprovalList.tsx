@@ -29,7 +29,8 @@ import { useConfirm } from "@/components/ConfirmProvider";
 import { useToast } from "@/components/ToastProvider";
 import { useSearchParams } from "next/navigation";
 import { SearchBar } from "@/components/Layout/SearchBar";
-import { FilterSheet } from "@/components/Layout/FilterSheet";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { formatTanggalWIB } from "@/lib/tanggal";
 
 const palette = {
   cream: "#F2EDE0",
@@ -84,6 +85,12 @@ function RejectModal({
     textareaRef.current?.focus();
   }, []);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !isLoading && onCancel();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [isLoading, onCancel]);
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     onConfirm(reason.trim());
@@ -103,6 +110,9 @@ function RejectModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 8 }}
         transition={{ type: "spring", stiffness: 400, damping: 30 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tolak Pendaftaran"
         className="w-full max-w-[440px] rounded-2xl overflow-hidden"
         style={{ background: "#fff", border: `1px solid ${palette.border}` }}
         onClick={(e) => e.stopPropagation()}
@@ -256,7 +266,6 @@ export default function ApprovalList({
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
   const searchParams = useSearchParams();
   const q = searchParams.get('q')?.toLowerCase() || '';
-  const roleFilter = searchParams.get('role') || 'ALL';
 
   // Bulk selection state
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -293,7 +302,7 @@ export default function ApprovalList({
         }
       } catch (err: unknown) {
         showToast({
-          title: "Error",
+          title: "Gagal",
           message:
             err instanceof Error ? err.message : "Terjadi kesalahan sistem",
           type: "error",
@@ -326,7 +335,7 @@ export default function ApprovalList({
         }
       } catch (err: unknown) {
         showToast({
-          title: "Error",
+          title: "Gagal",
           message:
             err instanceof Error ? err.message : "Terjadi kesalahan sistem",
           type: "error",
@@ -348,18 +357,22 @@ export default function ApprovalList({
     });
     if (!ok) return;
     startBulkTransition(async () => {
-      const res = await bulkApproveFarms(ids);
-      if (res?.error) {
-        showToast({ title: "Gagal", message: res.error, type: "error" });
-      } else {
-        setRemovedIds((prev) => new Set([...prev, ...ids]));
-        setSelectedIds(new Set());
-        setBulkMode(false);
-        showToast({
-          title: "Berhasil",
-          message: `${res.count} farm berhasil disetujui.`,
-          type: "success",
-        });
+      try {
+        const res = await bulkApproveFarms(ids);
+        if (res?.error) {
+          showToast({ title: "Gagal", message: res.error, type: "error" });
+        } else {
+          setRemovedIds((prev) => new Set([...prev, ...ids]));
+          setSelectedIds(new Set());
+          setBulkMode(false);
+          showToast({
+            title: "Berhasil",
+            message: `${res.count} farm berhasil disetujui.`,
+            type: "success",
+          });
+        }
+      } catch {
+        showToast({ title: "Gagal", message: "Terjadi kesalahan sistem. Coba lagi.", type: "error" });
       }
     });
   }
@@ -372,27 +385,29 @@ export default function ApprovalList({
   function handleBulkRejectConfirm(reason: string) {
     const ids = Array.from(selectedIds);
     startBulkTransition(async () => {
-      const res = await bulkRejectFarms(ids, reason);
-      setBulkRejectOpen(false);
-      if (res?.error) {
-        showToast({ title: "Gagal", message: res.error, type: "error" });
-      } else {
-        setRemovedIds((prev) => new Set([...prev, ...ids]));
-        setSelectedIds(new Set());
-        setBulkMode(false);
-        showToast({
-          title: "Berhasil",
-          message: `${res.count} farm ditolak.`,
-          type: "success",
-        });
+      try {
+        const res = await bulkRejectFarms(ids, reason);
+        setBulkRejectOpen(false);
+        if (res?.error) {
+          showToast({ title: "Gagal", message: res.error, type: "error" });
+        } else {
+          setRemovedIds((prev) => new Set([...prev, ...ids]));
+          setSelectedIds(new Set());
+          setBulkMode(false);
+          showToast({
+            title: "Berhasil",
+            message: `${res.count} farm ditolak.`,
+            type: "success",
+          });
+        }
+      } catch {
+        showToast({ title: "Gagal", message: "Terjadi kesalahan sistem. Coba lagi.", type: "error" });
       }
     });
   }
 
   const visibleUsers = users.filter((u) => {
     if (removedIds.has(u.id)) return false;
-    const matchRole = roleFilter === 'ALL' || u.role === roleFilter;
-    if (!matchRole) return false;
     if (!q) return true;
     return u.name.toLowerCase().includes(q) || (u.farm?.nama.toLowerCase().includes(q) ?? false);
   });
@@ -408,24 +423,11 @@ export default function ApprovalList({
     <div className="space-y-3 relative">
       <div className="mb-5 flex flex-row items-center justify-between gap-3 sm:gap-4">
         <SearchBar placeholder="Cari nama owner atau nama farm..." />
-        <FilterSheet 
-          filters={[
-            {
-              paramName: 'role',
-              title: 'Role User',
-              options: [
-                { value: 'ALL', label: 'Semua Role' },
-                { value: 'OWNER', label: 'Owner' },
-                { value: 'PETUGAS', label: 'Petugas' }
-              ]
-            }
-          ]} 
-        />
       </div>
 
       {/* Bulk Toolbar */}
       {userRole !== "DINAS" && (
-        <div className="flex items-center justify-between gap-3 mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
           <button
             onClick={() => {
               setBulkMode((p) => !p);
@@ -441,17 +443,17 @@ export default function ApprovalList({
             }}
           >
             {bulkMode ? <CheckSquare size={13} /> : <Square size={13} />}
-            {bulkMode ? "Mode Bulk Aktif" : "Mode Pilihan Massal"}
+            {bulkMode ? "Mode Massal Aktif" : "Mode Pilihan Massal"}
           </button>
 
           {bulkMode && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
                   if (allSelected) setSelectedIds(new Set());
                   else setSelectedIds(new Set(visibleUsers.map((u) => u.id)));
                 }}
-                className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all"
+                className="cursor-pointer flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg transition-all"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
                   fontSize: 11,
@@ -468,7 +470,7 @@ export default function ApprovalList({
                   <button
                     onClick={handleBulkApprove}
                     disabled={isBulking}
-                    className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all"
+                    className="cursor-pointer flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg transition-all"
                     style={{
                       fontFamily: "'Inter',sans-serif",
                       fontSize: 12,
@@ -483,7 +485,7 @@ export default function ApprovalList({
                   <button
                     onClick={handleBulkReject}
                     disabled={isBulking}
-                    className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all"
+                    className="cursor-pointer flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg transition-all"
                     style={{
                       fontFamily: "'Inter',sans-serif",
                       fontSize: 12,
@@ -523,6 +525,16 @@ export default function ApprovalList({
         )}
       </AnimatePresence>
 
+      {visibleUsers.length === 0 && (
+        <div className="rounded-2xl" style={{ background: "#fff", border: `1px solid ${palette.border}` }}>
+          <EmptyState
+            icon={CheckCheck}
+            title={q ? "Tidak ada pendaftaran yang cocok" : "Semua pendaftaran sudah diproses"}
+            description={q ? "Coba kata kunci lain." : undefined}
+          />
+        </div>
+      )}
+
       {/* User cards */}
       {paged.map((rawUser) => {
         // Compute farm dari junction table (farms[0]) jika belum ada
@@ -546,7 +558,7 @@ export default function ApprovalList({
             }}
           >
             {/* Summary row */}
-            <div className="w-full flex items-center gap-3 px-6 py-5">
+            <div className="w-full flex items-center gap-3 px-4 sm:px-6 py-5">
               {/* Checkbox */}
               {bulkMode && (
                 <button
@@ -569,7 +581,7 @@ export default function ApprovalList({
                 </button>
               )}
               <button
-                className="cursor-pointer flex-1 flex items-center gap-4 text-left"
+                className="cursor-pointer flex-1 min-w-0 flex items-center gap-3 sm:gap-4 text-left"
                 onClick={() =>
                   !bulkMode && setExpandedId(isExpanded ? null : user.id)
                 }
@@ -579,7 +591,7 @@ export default function ApprovalList({
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                   style={{
                     background: palette.ochre,
-                    color: palette.cream,
+                    color: palette.ink,
                     fontFamily: "'Fraunces',serif",
                     fontSize: 16,
                   }}
@@ -587,8 +599,8 @@ export default function ApprovalList({
                   {user.name.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span style={{ fontWeight: 500, fontSize: 15 }}>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-0 break-words" style={{ fontWeight: 500, fontSize: 15 }}>
                       {user.name}
                     </span>
                     <span
@@ -601,31 +613,33 @@ export default function ApprovalList({
                         letterSpacing: "0.1em",
                       }}
                     >
-                      PENDING
+                      MENUNGGU
                     </span>
                   </div>
                   <div
-                    className="flex items-center gap-3 mt-1"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1"
                     style={{ fontSize: 12, color: "rgba(13,20,15,0.65)" }}
                   >
-                    <span className="flex items-center gap-1">
-                      <Building2 size={11} />
-                      {user.farm?.nama}
+                    <span className="flex items-center gap-1 min-w-0">
+                      <Building2 size={11} className="shrink-0" />
+                      <span className="min-w-0 break-words">{user.farm?.nama}</span>
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Mail size={11} />
-                      {user.email}
+                    <span className="flex items-center gap-1 min-w-0">
+                      <Mail size={11} className="shrink-0" />
+                      <span className="min-w-0 break-all">{user.email}</span>
                     </span>
+                    <span className="sm:hidden">{formatTanggalWIB(new Date(user.createdAt))}</span>
                   </div>
                 </div>
                 <div
+                  className="hidden sm:block shrink-0 whitespace-nowrap"
                   style={{
                     fontSize: 12,
                     color: "rgba(13,20,15,0.65)",
                     fontFamily: "'JetBrains Mono',monospace",
                   }}
                 >
-                  {new Date(user.createdAt).toLocaleDateString("id-ID")}
+                  {formatTanggalWIB(new Date(user.createdAt))}
                 </div>
               </button>
             </div>
@@ -641,7 +655,7 @@ export default function ApprovalList({
                   className="overflow-hidden"
                 >
                   <div
-                    className="px-6 pb-6 border-t"
+                    className="px-4 sm:px-6 pb-6 border-t"
                     style={{ borderColor: palette.border }}
                   >
                     <div className="grid md:grid-cols-2 gap-6 pt-5">
@@ -670,8 +684,8 @@ export default function ApprovalList({
                             {user.name}
                           </div>
                           <div className="flex items-center gap-2">
-                            <Mail size={13} style={{ opacity: 0.5 }} />
-                            {user.email}
+                            <Mail size={13} className="shrink-0" style={{ opacity: 0.5 }} />
+                            <span className="min-w-0 break-all">{user.email}</span>
                           </div>
                           {user.phone && (
                             <div className="flex items-center gap-2">
@@ -708,7 +722,7 @@ export default function ApprovalList({
                           </div>
                           {user.farm?.alamat && (
                             <div className="flex items-center gap-2">
-                              <MapPin size={13} style={{ opacity: 0.5 }} />
+                              <MapPin size={13} className="shrink-0" style={{ opacity: 0.5 }} />
                               {user.farm.alamat}
                             </div>
                           )}

@@ -6,6 +6,7 @@ import { Filter, X, Check } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { palette, KostaButton } from '@/components/KostaUI'
+import { useDialog } from '@/components/ui/useDialog'
 
 export type FilterOption = {
   value: string
@@ -30,6 +31,7 @@ export function FilterSheet({ filters }: FilterSheetProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [localState, setLocalState] = useState<Record<string, string>>({})
   const [isMounted, setIsMounted] = useState(false)
+  const dialog = useDialog(isOpen, () => setIsOpen(false))
 
   useEffect(() => {
     setIsMounted(true)
@@ -140,12 +142,17 @@ export function FilterSheet({ filters }: FilterSheetProps) {
               />
               <motion.div
                 {...animationProps}
+                ref={dialog}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Filter data"
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="fixed z-[101] bottom-0 left-0 right-0 md:top-0 md:bottom-0 md:left-auto md:right-0 md:w-[400px] bg-white md:rounded-l-2xl rounded-t-3xl md:rounded-tr-none flex flex-col shadow-2xl"
+                className="outline-none max-h-[85dvh] md:max-h-none fixed z-[101] bottom-0 left-0 right-0 md:top-0 md:bottom-0 md:left-auto md:right-0 md:w-[400px] bg-white md:rounded-l-2xl rounded-t-3xl md:rounded-tr-none flex flex-col shadow-2xl"
               >
                 <div className="flex items-center justify-between px-6 py-5 border-b" style={{ borderColor: palette.border }}>
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, color: palette.ink }}>Filter Data</div>
-                  <button onClick={() => setIsOpen(false)} className="p-2 -mr-2 rounded-full cursor-pointer hover:bg-black/5">
+                  <button type="button" onClick={() => setIsOpen(false)} aria-label="Tutup" className="w-10 h-10 flex items-center justify-center -mr-2 rounded-full cursor-pointer hover:bg-black/5">
                     <X size={20} />
                   </button>
                 </div>
@@ -162,6 +169,8 @@ export function FilterSheet({ filters }: FilterSheetProps) {
                           return (
                             <button
                               key={opt.value}
+                              type="button"
+                              aria-pressed={isActive}
                               onClick={() => setLocalState(prev => ({ ...prev, [group.paramName]: opt.value }))}
                               className="flex items-center gap-2 px-3.5 py-2 rounded-full border transition-all cursor-pointer"
                               style={{
@@ -184,7 +193,7 @@ export function FilterSheet({ filters }: FilterSheetProps) {
 
                 <div className="p-5 border-t flex gap-3" style={{ borderColor: palette.border, background: '#fff' }}>
                   <KostaButton variant="outline" className="flex-1 justify-center" onClick={handleReset}>
-                    Reset
+                    Atur ulang
                   </KostaButton>
                   <KostaButton className="flex-1 justify-center" onClick={handleApply}>
                     Terapkan

@@ -24,11 +24,13 @@ import AdminFarmPopulasiChart from '@/components/Admin/AdminFarmPopulasiChart'
 import { KostaCard, KostaSectionLabel, Badge } from '@/components/KostaUI'
 import { palette } from '@/lib/palette'
 import { HEWAN_AKTIF, statusHewan } from '@/lib/hewan-aktif'
+import { LABEL_KELOMPOK_MEDIS, kelompokMedis } from '@/lib/kategori-medis'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 // Extra palette tokens not exported from KostaUI
 const extra = {
   info: '#2C5F8A',
-  muted: 'rgba(13,20,15,0.45)',
+  muted: 'rgba(13,20,15,0.65)',
   danger: '#B5443B',
   moss: '#3F5B3A',
 }
@@ -49,19 +51,7 @@ const kategoriColor: Record<string, { color: string; bg: string }> = {
   JANTAN_MUDA: { color: '#7A6C4E', bg: 'rgba(122,108,78,0.12)' },
 }
 
-const kategoriMedisLabel: Record<string, string> = {
-  VAKSINASI: 'Vaksinasi',
-  PENGOBATAN: 'Pengobatan',
-  PENGOBATAN_INFEKSI: 'Infeksi',
-  PENGOBATAN_PARASIT: 'Parasit',
-  PEMERIKSAAN: 'Pemeriksaan',
-  PEMERIKSAAN_RUTIN: 'Pemeriksaan Rutin',
-  PERAWATAN_LUKA: 'Perawatan Luka',
-  VITAMIN: 'Vitamin',
-  PARTUS: 'Partus',
-  POTONG_KUKU: 'Potong Kuku',
-  LAINNYA: 'Lainnya',
-}
+const STATUS_REPRO = { HAMIL: 'Hamil', LAHIR: 'Lahir', GAGAL: 'Gagal' }
 
 function StatTile({ label, value, icon: Icon, color, bg }: {
   label: string; value: string | number; icon: React.ElementType; color: string; bg: string
@@ -89,7 +79,7 @@ export default async function AdminFarmDetailPage({
   const { id } = await params
   const session = await getSession()
 
-  const [farm, matiCount, hamilCount, rekamMedisCount, transferCount] = await Promise.all([
+  const [farm, matiCount, hamilCount, reproduksiCount, rekamMedisCount, transferCount] = await Promise.all([
     prisma.farm.findUnique({
       where: { id },
       include: {
@@ -121,6 +111,7 @@ export default async function AdminFarmDetailPage({
     }),
     prisma.kematianHewan.count({ where: { hewan: { farmId: id } } }),
     prisma.reproduksi.count({ where: { induk: { farmId: id, ...HEWAN_AKTIF }, status: 'HAMIL' } }),
+    prisma.reproduksi.count({ where: { induk: { farmId: id } } }),
     prisma.rekamMedis.count({ where: { hewan: { farmId: id } } }),
     prisma.transferHewan.count({ where: { OR: [{ fromFarmId: id }, { toFarmId: id }] } }),
   ])
@@ -213,14 +204,14 @@ export default async function AdminFarmDetailPage({
             </div>
           )}
           <div className="flex items-center gap-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: extra.muted }}>
-            <Calendar size={12} /> Terdaftar {new Date(farm.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+            <Calendar size={12} /> Terdaftar {formatTanggalWIB(farm.createdAt)}
           </div>
           {farm.lat && farm.lng && (
             <a
               href={`https://www.google.com/maps?q=${farm.lat},${farm.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 hover:opacity-70 transition-opacity"
+              className="flex items-center gap-1 min-h-9 hover:opacity-70 transition-opacity"
               style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: extra.info }}
             >
               <ExternalLink size={11} /> Lihat di Maps
@@ -238,12 +229,12 @@ export default async function AdminFarmDetailPage({
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
         <StatTile label="Hewan Hidup" value={hewanHidup} icon={Activity} color={palette.ochre} bg="rgba(199,135,62,0.10)" />
         <StatTile label="Hewan Mati" value={matiCount} icon={HeartCrack} color={extra.danger} bg="rgba(181,68,59,0.08)" />
         <StatTile label="Sedang Hamil" value={hamilCount} icon={Dna} color={palette.ochre} bg="rgba(199,135,62,0.08)" />
         <StatTile label="Rekam Medis" value={rekamMedisCount} icon={Stethoscope} color={extra.info} bg="rgba(44,95,138,0.10)" />
-        <StatTile label="Mortality Rate" value={`${mortalityRate}%`} icon={TrendingUp} color={mortalityRate > 10 ? extra.danger : extra.moss} bg={mortalityRate > 10 ? 'rgba(181,68,59,0.08)' : 'rgba(63,91,58,0.10)'} />
+        <StatTile label="Angka Kematian" value={`${mortalityRate}%`} icon={TrendingUp} color={mortalityRate > 10 ? extra.danger : extra.moss} bg={mortalityRate > 10 ? 'rgba(181,68,59,0.08)' : 'rgba(63,91,58,0.10)'} />
       </div>
 
       {/* Komposisi Populasi */}
@@ -251,7 +242,7 @@ export default async function AdminFarmDetailPage({
         <div className="flex items-center justify-between mb-6">
           <div>
             <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>KOMPOSISI POPULASI</KostaSectionLabel>
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Breakdown per Kategori</div>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Rincian per Kategori</div>
           </div>
           <Activity size={16} style={{ color: palette.ochre, opacity: 0.7 }} />
         </div>
@@ -288,7 +279,7 @@ export default async function AdminFarmDetailPage({
               </div>
             )}
             <div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>HISTORY TRANSFER</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>RIWAYAT TRANSFER</div>
               <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: palette.ink, lineHeight: 1 }}>{transferCount} <span style={{ fontSize: 12, fontFamily: "'Inter',sans-serif" }}>transaksi</span></div>
             </div>
           </div>
@@ -343,11 +334,11 @@ export default async function AdminFarmDetailPage({
                         {rm.hewan.nama || rm.hewan.tag}<span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginLeft: 6 }}>#{rm.hewan.tag}</span>
                       </div>
                       <Badge variant="moss">
-                        {kategoriMedisLabel[rm.kategori] || rm.kategori}
+                        {LABEL_KELOMPOK_MEDIS[kelompokMedis(rm.kategori)]}
                       </Badge>
                     </div>
                     <div className="break-words mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{rm.diagnosis}</div>
-                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 2 }}>{new Date(rm.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 2 }}>{formatTanggalWIB(rm.tanggal)}</div>
                   </div>
                 </div>
               ))}
@@ -385,17 +376,20 @@ export default async function AdminFarmDetailPage({
                         <Badge
                           variant={rp.status === 'HAMIL' ? 'amber' : rp.status === 'LAHIR' ? 'emerald' : 'rose'}
                         >
-                          {rp.status}
+                          {STATUS_REPRO[rp.status]}
                         </Badge>
                       </div>
                       <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 2 }}>
-                        Kawin: {new Date(rp.tanggalKawin).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}{rp.status === 'HAMIL' && <> · Est. Lahir: {new Date(rp.estimasiLahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</>}
+                        Kawin: {formatTanggalWIB(rp.tanggalKawin)}{rp.status === 'HAMIL' && <> · Perkiraan lahir: {formatTanggalWIB(rp.estimasiLahir)}</>}
                       </div>
-                      {rp.inbreedingWarning && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: extra.danger, marginTop: 2 }}>⚠ Peringatan inbreeding</div>}
+                      {rp.inbreedingWarning && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: extra.danger, marginTop: 2 }}>⚠ Berisiko kawin sedarah</div>}
                     </div>
                   </div>
                 )
               })}
+              {reproduksiCount > 10 && (
+                <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: extra.muted, textAlign: 'center', paddingTop: 4 }}>+ {reproduksiCount - 10} perkawinan lainnya</div>
+              )}
             </div>
           )}
         </KostaCard>
@@ -432,7 +426,7 @@ export default async function AdminFarmDetailPage({
                         </Badge>
                       </div>
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: extra.muted, marginTop: 2 }}>{masuk ? `dari ${tr.fromFarm.nama}` : `ke ${tr.toFarm.nama}`}</div>
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 1 }}>{new Date(tr.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 1 }}>{formatTanggalWIB(tr.tanggal)}</div>
                     </div>
                   </div>
                 )

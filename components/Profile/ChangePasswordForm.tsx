@@ -1,22 +1,30 @@
 'use client'
 
-import { useActionState, useRef, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CheckCircle, AlertCircle, Loader2, Lock } from 'lucide-react'
 import { changePassword } from '@/actions/profil'
 import type { ProfileActionState } from '@/actions/profil'
 import { KostaButton, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { InputPassword } from '@/components/ui/InputPassword'
 import { changePasswordSchema } from '@/lib/validations/auth.schema'
 
 const initialState: ProfileActionState = {}
 
 export function ChangePasswordForm({ identitas }: { identitas: { name: string; email: string } }) {
-  const [state, formAction, isPending] = useActionState(changePassword, initialState)
+  const [state, formAction, isPending] = useActionState(
+    (lama: ProfileActionState, data: FormData): Promise<ProfileActionState> => panggilAksi(() => changePassword(lama, data)),
+    initialState,
+  )
   const formRef = useRef<HTMLFormElement>(null)
   const [lengkap, setLengkap] = useState(false)
   const validasi = useValidasi((d) => salahPerKolom(changePasswordSchema(identitas).safeParse(d)))
+
+  useEffect(() => {
+    if (state.success) formRef.current?.reset()
+  }, [state])
 
   return (
     <motion.div
@@ -37,7 +45,7 @@ export function ChangePasswordForm({ identitas }: { identitas: { name: string; e
           </div>
         </div>
 
-        <form {...validasi.form} ref={formRef} action={formAction} className="px-6 py-5 flex flex-col gap-5">
+        <form {...validasi.form} ref={formRef} onSubmit={kirimTanpaReset(formAction)} className="px-6 py-5 flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="current-password"><KostaSectionLabel>PASSWORD SAAT INI</KostaSectionLabel></label>
             <InputPassword id="current-password" name="currentPassword" placeholder="Masukkan password lama Anda" autoComplete="current-password" />

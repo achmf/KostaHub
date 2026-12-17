@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
-import { Users, ShieldCheck, Stethoscope, UserCog, Clock, CheckCircle2, XCircle } from 'lucide-react'
+import { Users, ShieldCheck, UserCog, Clock, XCircle } from 'lucide-react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { getSession } from '@/lib/auth'
 import AdminUsersHeader from '@/components/Admin/AdminUsersHeader'
@@ -8,6 +8,7 @@ import ResetPasswordButton from '@/components/Admin/ResetPasswordButton'
 import DeleteUserButton from '@/components/Admin/DeleteUserButton'
 import ChangeRoleButton from '@/components/Admin/ChangeRoleButton'
 import { SearchBar } from '@/components/Layout/SearchBar'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 const palette = {
   ink: '#0D140F',
@@ -19,15 +20,15 @@ const palette = {
 }
 
 const roleBadge: Record<string, { label: string; color: string; bg: string }> = {
-  OWNER: { label: 'Owner', color: '#A0692B', bg: 'rgba(160,105,43,0.12)' },
+  OWNER: { label: 'Owner', color: '#85561C', bg: 'rgba(160,105,43,0.12)' },
   PETUGAS: { label: 'Petugas', color: '#2C5F8A', bg: 'rgba(44,95,138,0.12)' },
   SUPER_ADMIN: { label: 'Super Admin', color: '#B5443B', bg: 'rgba(181,68,59,0.08)' },
   DINAS: { label: 'Dinas', color: '#1E78A0', bg: 'rgba(30,120,160,0.12)' },
 }
 
+// APPROVED sengaja tidak ada: hanya status yang perlu perhatian yang ditandai
 const approvalBadge: Record<string, { label: string; color: string; bg: string; icon: React.ElementType }> = {
-  APPROVED: { label: 'Disetujui', color: palette.moss, bg: 'rgba(63,91,58,0.10)', icon: CheckCircle2 },
-  PENDING: { label: 'Pending', color: '#9B6A1E', bg: 'rgba(199,135,62,0.12)', icon: Clock },
+  PENDING: { label: 'Menunggu', color: '#85561C', bg: 'rgba(199,135,62,0.12)', icon: Clock },
   REJECTED: { label: 'Ditolak', color: palette.danger, bg: 'rgba(181,68,59,0.08)', icon: XCircle },
 }
 
@@ -39,10 +40,11 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
     where: { deletedAt: null },
     omit: { password: true }, // objek ini diteruskan ke komponen klien
     include: {
+      _count: { select: { farms: true } },
       farms: {
         include: { farm: { select: { id: true, nama: true } } },
         orderBy: { assignedAt: 'asc' },
-        take: 3, // ambil max 3 farm untuk ditampilkan
+        take: 1, // hanya farm pertama yang ditampilkan; sisanya dari _count
       }
     },
     orderBy: { createdAt: 'desc' },
@@ -54,7 +56,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
   const totalOwner = users.filter((u) => u.role === 'OWNER').length
   const totalPetugas = users.filter((u) => u.role === 'PETUGAS').length
   const stats = [
-    { label: 'Total User', value: users.length, icon: Users, color: palette.ochre, bg: 'rgba(199,135,62,0.10)' },
+    { label: 'Total Pengguna', value: users.length, icon: Users, color: palette.ochre, bg: 'rgba(199,135,62,0.10)' },
     { label: 'Owner', value: totalOwner, icon: UserCog, color: '#A0692B', bg: 'rgba(199,135,62,0.12)' },
     { label: 'Petugas', value: totalPetugas, icon: ShieldCheck, color: palette.info, bg: 'rgba(44,95,138,0.10)' },
   ]
@@ -89,7 +91,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
       </div>
 
       <div className="mb-5">
-        <SearchBar placeholder="Cari nama atau email user..." />
+        <SearchBar placeholder="Cari nama atau email pengguna..." />
       </div>
 
       {/* Table */}
@@ -98,6 +100,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
         <div className="md:hidden">
           {shown.map((user, i) => {
             const rb = roleBadge[user.role] || { label: user.role, color: palette.ink, bg: 'rgba(13,20,15,0.06)' }
+            const ab = approvalBadge[user.approvalStatus]
             return (
               <div
                 key={user.id}
@@ -128,12 +131,17 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                    {ab && (
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-full" style={{ background: ab.bg, color: ab.color, fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
+                        <ab.icon size={11} /> {ab.label}
+                      </span>
+                    )}
                     {user.farms.length > 0 ? (
                       <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ink }}>
                         {user.farms[0].farm.nama}
-                        {user.farms.length > 1 && (
+                        {user._count.farms > 1 && (
                           <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginLeft: 4 }}>
-                            +{user.farms.length - 1} lagi
+                            +{user._count.farms - 1} lagi
                           </span>
                         )}
                       </span>
@@ -143,7 +151,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                       </span>
                     )}
                     <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
-                      Bergabung {new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      Bergabung {formatTanggalWIB(user.createdAt)}
                     </span>
                   </div>
                   {user.id !== session?.id && <div className="mt-2 -ml-2.5 flex flex-wrap"><ResetPasswordButton user={user} />{(user.role === 'OWNER' || user.role === 'PETUGAS') && <ChangeRoleButton user={{ ...user, role: user.role }} />}{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
@@ -157,7 +165,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: `1px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
-                {['User', 'Role', 'Farm', 'Bergabung', 'Aksi'].map((col) => (
+                {['Pengguna', 'Peran', 'Farm', 'Bergabung', 'Aksi'].map((col) => (
                   <th
                     key={col}
                     className="text-left px-5 py-3.5"
@@ -171,6 +179,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
             <tbody>
               {shown.map((user, i) => {
                 const rb = roleBadge[user.role] || { label: user.role, color: palette.ink, bg: 'rgba(13,20,15,0.06)' }
+                const ab = approvalBadge[user.approvalStatus]
                 return (
                   <tr
                     key={user.id}
@@ -207,6 +216,11 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                       >
                         {rb.label}
                       </span>
+                      {ab && (
+                        <div className="mt-2 flex items-center gap-1" style={{ color: ab.color, fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
+                          <ab.icon size={11} /> {ab.label}
+                        </div>
+                      )}
                     </td>
 
                     {/* Farm */}
@@ -214,9 +228,9 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                       {user.farms.length > 0 ? (
                         <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }}>
                           {user.farms[0].farm.nama}
-                          {user.farms.length > 1 && (
+                          {user._count.farms > 1 && (
                             <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginLeft: 4 }}>
-                              +{user.farms.length - 1} lagi
+                              +{user._count.farms - 1} lagi
                             </span>
                           )}
                         </span>
@@ -230,7 +244,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                     {/* Bergabung */}
                     <td className="px-5 py-4">
                       <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
-                        {new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {formatTanggalWIB(user.createdAt)}
                       </span>
                     </td>
 
@@ -248,8 +262,8 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
         {shown.length === 0 && (
           <EmptyState
             icon={Users}
-            title={q ? 'Tidak ada user yang cocok' : 'Belum ada user'}
-            description="User yang mendaftar ke sistem akan muncul di sini."
+            title={q ? 'Tidak ada pengguna yang cocok' : 'Belum ada pengguna'}
+            description="Pengguna yang mendaftar ke sistem akan muncul di sini."
           />
         )}
       </div>

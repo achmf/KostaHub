@@ -33,15 +33,15 @@ const palette = {
 }
 
 const nav = [
-  { href: '/admin', label: 'Dashboard & Analitik', icon: LayoutDashboard, group: 'OVERVIEW', exact: true },
-  // MANAJEMEN — Persetujuan & Users hanya untuk SUPER_ADMIN
+  { href: '/admin', label: 'Dashboard & Analitik', icon: LayoutDashboard, group: 'RINGKASAN', exact: true },
+  // MANAJEMEN — Persetujuan & Pengguna hanya untuk SUPER_ADMIN
   { href: '/admin/approvals', label: 'Persetujuan', icon: ShieldCheck, group: 'MANAJEMEN', badgeKey: 'approvals', roles: ['SUPER_ADMIN'] },
   { href: '/admin/farms', label: 'Semua Farm', icon: Building2, group: 'MANAJEMEN' },
   { href: '/admin/map', label: 'Peta GIS', icon: MapPin, group: 'MANAJEMEN' },
-  { href: '/admin/users', label: 'Semua User', icon: Users, group: 'MANAJEMEN', roles: ['SUPER_ADMIN'] },
+  { href: '/admin/users', label: 'Semua Pengguna', icon: Users, group: 'MANAJEMEN', roles: ['SUPER_ADMIN'] },
   { href: '/admin/activity', label: 'Activity Log', icon: Activity, group: 'MANAJEMEN' },
-  // Pengumuman: DINAS hanya bisa lihat riwayat, tapi kirim tidak bisa — sembunyikan
-  { href: '/admin/announcements', label: 'Pengumuman', icon: Megaphone, group: 'MANAJEMEN', roles: ['SUPER_ADMIN'] },
+  // Pengumuman: DINAS hanya melihat riwayat (form kirim disembunyikan di halamannya)
+  { href: '/admin/announcements', label: 'Pengumuman', icon: Megaphone, group: 'MANAJEMEN' },
   { href: '/admin/laporan', label: 'Laporan', icon: FileText, group: 'LAPORAN' },
 ]
 
@@ -64,8 +64,9 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
   // Drawer mobile selalu lebar penuh; mode ciut hanya berlaku di desktop
   const expanded = isMobileOpen || isOpen
 
-  // Poll pending count every 30 seconds
+  // Poll pending count every 30 seconds (hanya SUPER_ADMIN yang bisa memproses permohonan)
   useEffect(() => {
+    if (role !== 'SUPER_ADMIN') return
     const poll = async () => {
       try {
         const res = await fetch('/api/admin/pending-count', { cache: 'no-store' })
@@ -80,7 +81,7 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
 
     const interval = setInterval(poll, 30_000)
     return () => clearInterval(interval)
-  }, [])
+  }, [role])
 
   const isActive = (href: string, exact?: boolean) => {
     if (exact) return pathname === href
@@ -128,11 +129,11 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
                   fontFamily: "'JetBrains Mono',monospace",
                   fontSize: 11,
                   letterSpacing: '0.08em',
-                  opacity: 0.5,
+                  opacity: 0.65,
                   marginTop: 2,
                 }}
               >
-                BACKOFFICE ADMIN
+                PANEL ADMIN
               </div>
             </motion.div>
           )}
@@ -159,7 +160,7 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
                 <motion.div
                   key="open-group"
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.4 }}
+                  animate={{ opacity: 0.65 }}
                   exit={{ opacity: 0 }}
                   className="px-3 mb-1.5"
                   style={{

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import { motion, AnimatePresence } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { palette, KostaButton } from '@/components/KostaUI'
+import { useDialog } from '@/components/ui/useDialog'
 import { AlertCircle, AlertTriangle, Info, CheckCircle2 } from 'lucide-react'
 
 type ConfirmOptions = {
@@ -71,11 +72,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 function ConfirmDialog({ isOpen, options, onClose }: { isOpen: boolean, options: ConfirmOptions | null, onClose: (value: boolean) => void }) {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
-  useEffect(() => {
-    if (isOpen) document.body.style.overflow = 'hidden'
-    else document.body.style.overflow = 'unset'
-    return () => { document.body.style.overflow = 'unset' }
-  }, [isOpen])
+  const dialog = useDialog(isOpen, () => onClose(false))
 
   if (!mounted || !options) return null
 
@@ -128,7 +125,13 @@ function ConfirmDialog({ isOpen, options, onClose }: { isOpen: boolean, options:
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-sm bg-white rounded-[24px] shadow-2xl overflow-hidden flex flex-col"
+            ref={dialog}
+            tabIndex={-1}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="konfirmasi-judul"
+            aria-describedby="konfirmasi-pesan"
+            className="relative z-10 outline-none w-full max-w-sm bg-white rounded-[24px] shadow-2xl overflow-hidden flex flex-col"
             style={{ border: `1px solid ${palette.border}` }}
           >
             <div className="px-6 pt-7 pb-6 flex flex-col items-center text-center">
@@ -139,12 +142,13 @@ function ConfirmDialog({ isOpen, options, onClose }: { isOpen: boolean, options:
                 {vs.icon}
               </div>
               <h2
+                id="konfirmasi-judul"
                 className="mb-2 tracking-[-0.025em]"
                 style={{ fontFamily: "'Fraunces',serif", fontSize: 22, color: palette.ink, lineHeight: 1.2 }}
               >
                 {options.title}
               </h2>
-              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', lineHeight: 1.5 }}>
+              <p id="konfirmasi-pesan" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', lineHeight: 1.5 }}>
                 {options.message}
               </p>
             </div>

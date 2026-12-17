@@ -4,20 +4,17 @@ import { addBeratBadan } from '@/actions/berat'
 import Link from 'next/link'
 import { hariIniWIB } from '@/lib/tanggal'
 import { ArrowLeft } from 'lucide-react'
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { BATAS } from '@/lib/batas-kolom'
+import { KELAS_AREA, KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { beratSchema } from '@/lib/validations/umum'
 
 
-const inputStyle: React.CSSProperties = {
-  background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}`,
-  fontFamily: "'Inter',sans-serif", fontSize: 14, borderRadius: 12,
-  padding: '12px 16px', width: '100%', outline: 'none', color: palette.ink,
-}
 const labelStyle: React.CSSProperties = {
   fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em',
   color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8,
@@ -27,9 +24,10 @@ type HewanOption = { id: string; tag: string; nama: string | null }
 
 export function TambahBeratForm({ hewanList, defaultHewanId }: { hewanList: HewanOption[], defaultHewanId?: string }) {
   const [state, formAction, isPending] = useActionState(async (_: unknown, formData: FormData) => {
-    return await addBeratBadan(formData)
+    return await panggilAksi(() => addBeratBadan(formData))
   }, null)
 
+  const [hewanId, setHewanId] = useState(defaultHewanId ?? '')
   const validasi = useValidasi((d) => salahPerKolom(beratSchema.safeParse(d)))
   return (
     <div className="max-w-2xl mx-auto">
@@ -51,19 +49,20 @@ export function TambahBeratForm({ hewanList, defaultHewanId }: { hewanList: Hewa
           </p>
         </div>
 
-        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
-            <div className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+            <div role="alert" className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.1)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
               {state.error}
             </div>
           )}
           
           <div>
-            <label style={labelStyle}>HEWAN *</label>
+            <label htmlFor="hewanId" style={labelStyle}>HEWAN *</label>
             <HewanSelector
               name="hewanId"
               hewanList={hewanList}
-              value={defaultHewanId || undefined}
+              value={hewanId}
+              onChange={setHewanId}
               required
             />
             <PesanKolom salah={validasi.salah} nama="hewanId" />
@@ -71,7 +70,7 @@ export function TambahBeratForm({ hewanList, defaultHewanId }: { hewanList: Hewa
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>TANGGAL TIMBANG *</label>
+              <label htmlFor="tanggal" style={labelStyle}>TANGGAL TIMBANG *</label>
               <DatePickerField
                 name="tanggal"
                 required
@@ -82,15 +81,15 @@ export function TambahBeratForm({ hewanList, defaultHewanId }: { hewanList: Hewa
               <PesanKolom salah={validasi.salah} nama="tanggal" />
             </div>
             <div>
-              <label style={labelStyle}>BERAT (KG) *</label>
-              <input required name="berat" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Angka, contoh 32,5" placeholder="cth: 32,5" style={inputStyle} />
+              <label htmlFor="berat" style={labelStyle}>BERAT (KG) *</label>
+              <input id="berat" required name="berat" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Angka, contoh 32,5" placeholder="cth: 32,5" className={KELAS_KOLOM} />
               <PesanKolom salah={validasi.salah} nama="berat" />
             </div>
           </div>
 
           <div>
-            <label style={labelStyle}>CATATAN (OPSIONAL)</label>
-            <textarea name="catatan" maxLength={BATAS.catatan} rows={3} style={{...inputStyle, resize: 'none'}} placeholder="Catatan tambahan (kondisi fisik, dll)" />
+            <label htmlFor="catatan" style={labelStyle}>CATATAN (OPSIONAL)</label>
+            <textarea id="catatan" name="catatan" maxLength={BATAS.catatan} rows={3} className={KELAS_AREA} placeholder="Catatan tambahan (kondisi fisik, dll)" />
             <PesanKolom salah={validasi.salah} nama="catatan" />
           </div>
 

@@ -1,13 +1,17 @@
 'use client'
 
-import { useState, useTransition, useEffect } from 'react'
+import { useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { hariIniWIB } from '@/lib/tanggal'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, AlertTriangle } from 'lucide-react'
-import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
+import { toast } from 'sonner'
+import { KostaButton, KostaSectionLabel } from '@/components/KostaUI'
 import { catatKematian } from '@/actions/kematian'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { KELAS_AREA, KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
+import { useDialog } from '@/components/ui/useDialog'
 import { BATAS } from '@/lib/batas-kolom'
 import {
   Select,
@@ -27,8 +31,6 @@ const PENYEBAB_OPTIONS = [
   { value: 'LAINNYA', label: 'Lainnya' },
 ]
 
-const triggerCls = 'h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm'
-
 interface Props {
   hewanId: string
   hewanNama: string
@@ -41,26 +43,19 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  // Close on Escape
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [onClose])
+  const tutup = () => { if (!isPending) onClose() }
+  const dialog = useDialog(true, tutup)
 
   const validasi = useValidasi((d) => salahPerKolom(kematianSchema.safeParse(d)))
   const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
       setError(null)
-      const result = await catatKematian(hewanId, formData)
+      const result = await panggilAksi(() => catatKematian(hewanId, formData))
       if (result && 'error' in result) {
         setError(result.error ?? 'Terjadi kesalahan')
         return
       }
+      toast.success(`Kematian ${hewanNama} dicatat`)
       onClose()
     })
   }
@@ -73,24 +68,28 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-50 flex items-center justify-center p-4"
         style={{ background: 'rgba(13,20,15,0.4)', backdropFilter: 'blur(4px)' }}
-        onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+        onClick={(e) => { if (e.target === e.currentTarget) tutup() }}
       >
         <motion.div
+          ref={dialog}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="catat-kematian-judul"
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
           transition={{ type: 'spring', stiffness: 400, damping: 35 }}
-          className="w-full max-w-md rounded-3xl overflow-hidden shadow-2xl"
+          className="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-3xl shadow-2xl outline-none"
           style={{ background: '#fff', border: '1px solid rgba(181,68,59,0.2)' }}
         >
           {/* Header - danger zone */}
           <div className="px-6 pt-6 pb-5" style={{ background: '#B5443B', color: '#fff' }}>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-
                 <div>
                   <KostaSectionLabel style={{ color: 'rgba(255,255,255,0.65)' }}>CATAT KEMATIAN</KostaSectionLabel>
-                  <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, lineHeight: 1.1, marginTop: 4 }}>
+                  <div id="catat-kematian-judul" style={{ fontFamily: "'Fraunces',serif", fontSize: 20, lineHeight: 1.1, marginTop: 4 }}>
                     {hewanNama}
                   </div>
                   <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.65, marginTop: 4 }}>
@@ -99,8 +98,11 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
                 </div>
               </div>
               <button
+                type="button"
                 onClick={onClose}
-                className="cursor-pointer w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors shrink-0"
+                disabled={isPending}
+                aria-label="Tutup"
+                className="cursor-pointer w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors shrink-0"
               >
                 <X size={15} />
               </button>
@@ -117,9 +119,9 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
           </div>
 
           {/* Form */}
-          <form {...validasi.form} action={handleSubmit} className="px-6 py-5 space-y-4">
+          <form {...validasi.form} onSubmit={kirimTanpaReset(handleSubmit)} className="px-6 py-5 space-y-4">
             {error && (
-              <div className="px-4 py-3 rounded-xl"
+              <div role="alert" className="px-4 py-3 rounded-xl"
                 style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                 {error}
               </div>
@@ -127,7 +129,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
 
             {/* Tanggal Mati */}
             <div>
-              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
+              <label htmlFor="tanggalMati" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
                 TANGGAL KEMATIAN *
               </label>
               <DatePickerField
@@ -142,12 +144,12 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
 
             {/* Penyebab */}
             <div>
-              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
+              <label htmlFor="penyebab" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
                 PENYEBAB KEMATIAN *
               </label>
               <input type="hidden" name="penyebab" value={penyebab} />
               <Select value={penyebab} onValueChange={(v) => v && setPenyebab(v)}>
-                <SelectTrigger className={triggerCls}>
+                <SelectTrigger id="penyebab" className={KELAS_KOLOM}>
                   <span className="flex-1 text-left line-clamp-1">
                     {PENYEBAB_OPTIONS.find(o => o.value === penyebab)?.label || '— Pilih Penyebab —'}
                   </span>
@@ -163,25 +165,14 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
 
             {/* Catatan */}
             <div>
-              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
+              <label htmlFor="catatan" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
                 CATATAN (OPSIONAL)
               </label>
               <textarea
-                name="catatan" maxLength={BATAS.catatan}
+                id="catatan" name="catatan" maxLength={BATAS.catatan}
                 rows={3}
                 placeholder="Keterangan tambahan..."
-                style={{
-                  background: 'rgba(13,20,15,0.03)',
-                  border: '1px solid rgba(13,20,15,0.12)',
-                  fontFamily: "'Inter',sans-serif",
-                  fontSize: 13,
-                  borderRadius: 12,
-                  padding: '10px 14px',
-                  width: '100%',
-                  outline: 'none',
-                  color: palette.ink,
-                  resize: 'vertical',
-                }}
+                className={KELAS_AREA}
               />
               <PesanKolom salah={validasi.salah} nama="catatan" />
             </div>

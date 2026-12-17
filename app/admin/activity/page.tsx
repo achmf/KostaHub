@@ -1,7 +1,12 @@
 import { prisma } from '@/lib/prisma'
 import AdminActivityClient from '@/components/Admin/AdminActivityClient'
+import { LABEL_KELOMPOK_MEDIS, kelompokMedis } from '@/lib/kategori-medis'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 export const metadata = { title: 'Activity Log — Admin KostaHub' }
+
+const LABEL_PERAN = { SUPER_ADMIN: 'Super Admin', OWNER: 'Owner', PETUGAS: 'Petugas', DINAS: 'Dinas' }
+const LABEL_PERSETUJUAN = { PENDING: 'Menunggu', APPROVED: 'Disetujui', REJECTED: 'Ditolak' }
 
 export default async function ActivityPage() {
   // All 5 queries are independent — run in parallel
@@ -29,7 +34,7 @@ export default async function ActivityPage() {
       take: 30,
       orderBy: { createdAt: 'desc' },
       select: {
-        id: true, nama: true, status: true, createdAt: true,
+        id: true, nama: true, createdAt: true,
         members: {
           where: { user: { role: 'OWNER' } },
           take: 1,
@@ -73,7 +78,7 @@ export default async function ActivityPage() {
       id: `hewan-${h.id}`,
       type: 'hewan' as const,
       title: `Hewan baru: ${h.nama ?? h.tag}`,
-      subtitle: `Tag ${h.tag} ditambahkan ke farm ${h.farm.nama}`,
+      subtitle: `Tag ${h.tag} ditambahkan ke ${h.farm.nama}`,
       farmId: h.farm.id,
       farmNama: h.farm.nama,
       timestamp: h.createdAt,
@@ -82,7 +87,7 @@ export default async function ActivityPage() {
       id: `medis-${m.id}`,
       type: 'medis' as const,
       title: `Rekam medis: ${m.diagnosis.slice(0, 40)}${m.diagnosis.length > 40 ? '…' : ''}`,
-      subtitle: `Hewan ${m.hewan.tag} di farm ${m.hewan.farm.nama} — ${m.kategori}`,
+      subtitle: `Hewan ${m.hewan.tag} di ${m.hewan.farm.nama} — ${LABEL_KELOMPOK_MEDIS[kelompokMedis(m.kategori)]}`,
       farmId: m.hewan.farm.id,
       farmNama: m.hewan.farm.nama,
       timestamp: m.createdAt,
@@ -90,8 +95,8 @@ export default async function ActivityPage() {
     ...recentFarms.map((f) => ({
       id: `farm-${f.id}`,
       type: 'farm' as const,
-      title: `Farm ${f.status === 'AKTIF' ? 'disetujui' : f.status === 'NONAKTIF' ? 'mendaftar' : 'diperbarui'}: ${f.nama}`,
-      subtitle: `Owner: ${f.members[0]?.user?.name ?? 'Tidak diketahui'} — Status: ${f.status}`,
+      title: `Farm terdaftar: ${f.nama}`,
+      subtitle: `Owner: ${f.members[0]?.user?.name ?? 'Tidak diketahui'}`,
       farmId: f.id,
       farmNama: f.nama,
       timestamp: f.createdAt,
@@ -99,15 +104,15 @@ export default async function ActivityPage() {
     ...recentUsers.map((u) => ({
       id: `user-${u.id}`,
       type: 'user' as const,
-      title: `User baru: ${u.name}`,
-      subtitle: `Role: ${u.role} — Status: ${u.approvalStatus}`,
+      title: `Pengguna baru: ${u.name}`,
+      subtitle: `Peran: ${LABEL_PERAN[u.role]} — Status: ${LABEL_PERSETUJUAN[u.approvalStatus]}`,
       timestamp: u.createdAt,
     })),
     ...recentReproduksi.map((r) => ({
       id: `repro-${r.id}`,
       type: 'reproduksi' as const,
       title: `Reproduksi ${r.status.toLowerCase()}: Induk ${r.induk.tag}`,
-      subtitle: `Farm ${r.induk.farm.nama} — Kawin: ${new Date(r.tanggalKawin).toLocaleDateString('id-ID')}`,
+      subtitle: `${r.induk.farm.nama} — Kawin: ${formatTanggalWIB(r.tanggalKawin)}`,
       farmId: r.induk.farm.id,
       farmNama: r.induk.farm.nama,
       timestamp: r.createdAt,

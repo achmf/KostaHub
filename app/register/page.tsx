@@ -11,6 +11,8 @@ import { KostaSpinner } from '@/components/KostaUI'
 import { BATAS } from '@/lib/batas-kolom'
 import Link from 'next/link'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { panggilAksi } from '@/components/ui/kirim-form'
 import { InputPassword } from '@/components/ui/InputPassword'
 import { registerOwnerSchema } from '@/lib/validations/auth.schema'
 
@@ -69,23 +71,7 @@ function InputField({
         placeholder={placeholder}
         autoComplete={autoComplete}
         maxLength={maxLength}
-        className="w-full px-4 py-3 rounded-xl transition-all"
-        style={{
-          background: 'rgba(13,20,15,0.03)',
-          border: `1px solid ${palette.border}`,
-          fontFamily: "'Inter',sans-serif",
-          fontSize: 14,
-          color: palette.ink,
-          outline: 'none',
-        }}
-        onFocus={(e) => {
-          e.currentTarget.style.borderColor = palette.ochre
-          e.currentTarget.style.background = '#fff'
-        }}
-        onBlur={(e) => {
-          e.currentTarget.style.borderColor = palette.border
-          e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
-        }}
+        className={KELAS_KOLOM}
       />
     </div>
   )
@@ -105,7 +91,7 @@ export default function RegisterPage() {
     setIsPending(true)
     setError('')
 
-    const result = await registerOwner(formData)
+    const result = await panggilAksi(() => registerOwner(formData))
     // Jika ada error, registerOwner return { error } — jika tidak, redirect otomatis
     if (result?.error) {
       setError(result.error)
@@ -167,7 +153,7 @@ export default function RegisterPage() {
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.6rem, 3.5vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Mulai kelola{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>farm Anda.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochre }}>farm Anda.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}>
               Daftarkan akun, lalu tambahkan farm Anda. Setiap farm akan diverifikasi oleh admin sebelum aktif.
@@ -179,6 +165,7 @@ export default function RegisterPage() {
             {/* Error banner */}
             {error && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="px-4 py-3 rounded-xl"
@@ -201,7 +188,7 @@ export default function RegisterPage() {
               name="name" maxLength={BATAS.namaOrang}
               autoComplete="name"
               required
-              placeholder="John Doe"
+              placeholder="Nama lengkap Anda"
             />
             <PesanKolom salah={validasi.salah} nama="name" />
             <InputField
@@ -212,12 +199,12 @@ export default function RegisterPage() {
               name="email" maxLength={BATAS.email}
               autoComplete="email"
               required
-              placeholder="you@example.com"
+              placeholder="nama@email.com"
             />
             <PesanKolom salah={validasi.salah} nama="email" />
             <div>
               <LabelKolom id="reg-password" icon={Lock} label="PASSWORD" required />
-              <InputPassword id="reg-password" name="password" placeholder="Contoh susunan: dua kata, simbol, dan angka" syarat onLengkap={setLengkap} />
+              <InputPassword id="reg-password" name="password" placeholder="Buat password" syarat onLengkap={setLengkap} />
               <PesanKolom salah={validasi.salah} nama="password" />
             </div>
             <div>

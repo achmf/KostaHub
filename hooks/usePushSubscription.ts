@@ -87,10 +87,10 @@ export function usePushSubscription() {
       const res = await saveToServer(sub)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setStatus('subscribed')
-      toast.success('Push notification aktif di perangkat ini.')
+      toast.success('Notifikasi aktif di perangkat ini.')
     } catch (err) {
       console.warn('[Push] Gagal berlangganan:', err)
-      toast.error('Gagal mengaktifkan push notification. Coba lagi.')
+      toast.error('Gagal mengaktifkan notifikasi. Coba lagi.')
     } finally {
       setBusy(false)
     }
@@ -110,9 +110,9 @@ export function usePushSubscription() {
         await sub.unsubscribe()
       }
       setStatus('unsubscribed')
-      toast.success('Push notification dimatikan di perangkat ini.')
+      toast.success('Notifikasi dimatikan di perangkat ini.')
     } catch {
-      toast.error('Gagal mematikan push notification.')
+      toast.error('Gagal mematikan notifikasi. Coba lagi.')
     } finally {
       setBusy(false)
     }

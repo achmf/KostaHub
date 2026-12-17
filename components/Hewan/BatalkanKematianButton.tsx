@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { Undo2 } from 'lucide-react'
 import { KostaButton, palette } from '@/components/KostaUI'
 import { batalkanKematian } from '@/actions/kematian'
+import { panggilAksi } from '@/components/ui/kirim-form'
 import { useToast } from '@/components/ToastProvider'
 
 interface Props {
@@ -20,7 +21,7 @@ export function BatalkanKematianButton({ hewanId, hewanNama }: Props) {
   const handleBatalkan = () => {
     startTransition(async () => {
       setError(null)
-      const result = await batalkanKematian(hewanId)
+      const result = await panggilAksi(() => batalkanKematian(hewanId))
       if (result && 'error' in result) {
         setError(result.error ?? 'Terjadi kesalahan')
       } else if (result && 'message' in result && result.message) {

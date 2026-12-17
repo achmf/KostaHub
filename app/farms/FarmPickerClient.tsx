@@ -86,7 +86,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
           >
             <div
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0"
-              style={{ background: palette.ochre, color: palette.cream, fontFamily: "'Fraunces',serif" }}
+              style={{ background: palette.ochre, color: palette.ink, fontFamily: "'Fraunces',serif" }}
             >
               {userName.charAt(0).toUpperCase()}
             </div>
@@ -140,14 +140,14 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
               }}
             >
               Farm mana yang ingin<br />
-              kamu kelola hari ini?
+              Anda kelola hari ini?
             </h1>
             {farms.length > 0 && (
               <p
                 className="mt-3"
                 style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.inkMuted }}
               >
-            Kamu memiliki <strong style={{ color: palette.ink }}>{activeFarms.length}</strong> farm aktif
+                Anda memiliki <strong style={{ color: palette.ink }}>{activeFarms.length}</strong> farm aktif
                 {waitingFarms.length > 0 && ` dan ${waitingFarms.length} menunggu persetujuan`}
                 {rejectedFarms.length > 0 && `, ${rejectedFarms.length} ditolak`}.
               </p>
@@ -168,7 +168,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                 </p>
                 <p className="mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.inkMuted, opacity: 0.7 }}>
                   {userRole === 'OWNER'
-                    ? 'Tambahkan farm pertama kamu untuk mulai mengelola peternakan'
+                    ? 'Tambahkan farm pertama Anda untuk mulai mengelola peternakan'
                     : 'Akun Anda belum ditambahkan ke farm. Hubungi owner farm.'}
                 </p>
               </motion.div>

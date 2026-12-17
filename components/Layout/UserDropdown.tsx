@@ -86,7 +86,7 @@ export default function UserDropdown({
           className="w-7 h-7 md:w-6 md:h-6 rounded-full flex items-center justify-center shrink-0"
           style={{
             background: palette.ochre,
-            color: palette.cream,
+            color: palette.ink,
             fontFamily: "'Fraunces',serif",
             fontSize: 12,
             fontWeight: 600,
@@ -152,7 +152,7 @@ export default function UserDropdown({
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                   style={{
                     background: palette.ochre,
-                    color: palette.cream,
+                    color: palette.ink,
                     fontFamily: "'Fraunces',serif",
                     fontSize: 16,
                     fontWeight: 600,

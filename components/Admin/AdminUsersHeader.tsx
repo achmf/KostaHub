@@ -9,7 +9,7 @@ const palette = {
   cream: '#F2EDE0',
   ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.09)',
-  muted: 'rgba(13,20,15,0.4)',
+  muted: 'rgba(13,20,15,0.65)',
 }
 
 interface Props {
@@ -34,7 +34,7 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
               marginBottom: 8,
             }}
           >
-            MANAJEMEN USER
+            MANAJEMEN PENGGUNA
           </div>
           <h1
             style={{
@@ -45,7 +45,7 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
             }}
           >
             Semua{' '}
-            <span style={{ fontStyle: 'italic', color: palette.ochreText }}>User</span>
+            <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Pengguna</span>
           </h1>
           <p
             style={{
@@ -55,7 +55,7 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
               marginTop: 4,
             }}
           >
-            Daftar semua user terdaftar di seluruh farm ({totalUsers} total).
+            Daftar semua pengguna terdaftar di seluruh farm ({totalUsers} total).
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
           <button
             id="btn-create-user"
             onClick={() => setModalOpen(true)}
-            aria-label="Buat User"
+            aria-label="Buat Pengguna"
             className="cursor-pointer shrink-0 flex items-center justify-center gap-2 min-w-10 min-h-10 px-3 md:px-4 py-2.5 rounded-xl transition-all hover:opacity-90 active:scale-95"
             style={{
               fontFamily: "'Inter',sans-serif",
@@ -75,7 +75,7 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
             }}
           >
             <UserPlus size={16} className="md:w-[14px] md:h-[14px]" />
-            <span className="hidden md:inline">Buat User</span>
+            <span className="hidden md:inline">Buat Pengguna</span>
           </button>
         )}
       </div>

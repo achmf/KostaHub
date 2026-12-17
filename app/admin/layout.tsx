@@ -66,7 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   color: 'rgba(13,20,15,0.65)',
                 }}
               >
-                ADMIN
+                KOSTAHUB
               </span>
               <span style={{ color: 'rgba(13,20,15,0.65)', fontSize: 12 }}>/</span>
               <span
@@ -77,7 +77,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   color: 'rgba(13,20,15,0.7)',
                 }}
               >
-                BACKOFFICE
+                PANEL ADMIN
               </span>
             </div>
           </div>

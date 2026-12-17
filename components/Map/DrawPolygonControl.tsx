@@ -134,10 +134,15 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
     },
     dblclick(e) {
       if (!isDrawingRef.current) return
-      if (pointsRef.current.length >= 3) {
-        L.DomEvent.stopPropagation(e)
-        finishDrawing()
-      }
+      L.DomEvent.stopPropagation(e)
+      // Klik dua kali juga memicu dua event click di tempat yang sama — buang titik kembarnya
+      const pts = [...pointsRef.current]
+      const px = (i: number) => map.latLngToContainerPoint(pts[i])
+      while (pts.length >= 2 && px(pts.length - 1).distanceTo(px(pts.length - 2)) < 8) pts.pop()
+      pointsRef.current = pts
+      setPointCount(pts.length)
+      if (pts.length >= 3) finishDrawing()
+      else drawPreview(pts)
     },
   })
 
@@ -260,10 +265,10 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
             <p style={{ fontSize: 12, color: 'rgba(242,237,224,0.6)', lineHeight: 1.6 }}>
               {farm.geojson
                 ? 'Farm ini sudah memiliki area kandang. Klik "Gambar Ulang" untuk menggambar baru.'
-                : 'Klik "Mulai Gambar" lalu klik pada peta untuk menambahkan titik polygon area kandang.'}
+                : 'Klik "Mulai Gambar" lalu klik pada peta untuk menambahkan titik batas area kandang.'}
             </p>
             <div className="flex flex-wrap sm:flex-nowrap gap-2">
-              <button style={btn('#C7873E', '#F2EDE0', { fontWeight: 600, flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 })} onClick={startDrawing}>
+              <button style={btn('#C7873E', '#0D140F', { fontWeight: 600, flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 })} onClick={startDrawing}>
                 <PenLine size={13} />
                 {farm.geojson ? 'Gambar Ulang' : 'Mulai Gambar'}
               </button>
@@ -287,8 +292,8 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
               <p style={{ fontSize: 12, color: 'rgba(242,237,224,0.7)', lineHeight: 1.5 }}>
                 <strong style={{ color: '#F2EDE0' }}>{pointCount} titik</strong> ditambahkan.
                 {pointCount < 3
-                  ? ` Tambah ${3 - pointCount} titik lagi untuk membentuk polygon.`
-                  : ' Klik "Selesai" atau double-click untuk menutup polygon.'}
+                  ? ` Tambah ${3 - pointCount} titik lagi untuk membentuk area.`
+                  : ' Klik "Selesai" atau klik dua kali di peta untuk menutup area.'}
               </p>
             </div>
             <div className="flex flex-wrap sm:flex-nowrap gap-2">
@@ -301,7 +306,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
               {pointCount > 0 && (
                 <button style={btn('rgba(242,237,224,0.1)', 'rgba(242,237,224,0.7)', { display: 'flex', alignItems: 'center', gap: 5 })} onClick={undoLastPoint}>
                   <Undo2 size={12} />
-                  Undo
+                  Urungkan
                 </button>
               )}
               <button style={btn('rgba(181,68,59,0.2)', '#FF9B94', { display: 'flex', alignItems: 'center', gap: 5 })} onClick={handleClearAll}>
@@ -317,12 +322,12 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
             <div className="flex items-center gap-3">
               <CheckCircle2 size={18} color="#4ade80" strokeWidth={1.5} />
               <p style={{ fontSize: 12, color: 'rgba(242,237,224,0.7)', lineHeight: 1.5 }}>
-                Polygon berhasil digambar dengan <strong style={{ color: '#F2EDE0' }}>{pointCount} titik</strong>.
-                Klik "Simpan" untuk menyimpan ke database.
+                Area berhasil digambar dengan <strong style={{ color: '#F2EDE0' }}>{pointCount} titik</strong>.
+                Klik "Simpan Area Kandang" untuk menyimpannya.
               </p>
             </div>
             <div className="flex flex-wrap sm:flex-nowrap gap-2">
-              <button style={btn('#C7873E', '#F2EDE0', { fontWeight: 600, flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 })} onClick={handleSave}>
+              <button style={btn('#C7873E', '#0D140F', { fontWeight: 600, flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 })} onClick={handleSave}>
                 <Save size={13} />
                 Simpan Area Kandang
               </button>

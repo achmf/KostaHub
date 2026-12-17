@@ -31,9 +31,9 @@ export function HapusRecordButton({
       try {
         const res = await action(id)
         if ('error' in res && res.error) toast.error(res.error)
-        else toast.success(`${label} dihapus`)
+        else toast.success(`${label[0].toUpperCase()}${label.slice(1)} dihapus`)
       } catch {
-        toast.error('Terjadi kesalahan')
+        toast.error(`Gagal menghapus ${label}. Periksa koneksi lalu coba lagi.`)
       }
     })
   }
@@ -41,7 +41,7 @@ export function HapusRecordButton({
   return (
     <button
       type="button"
-      aria-label="Hapus"
+      aria-label={`Hapus ${label}`}
       title="Hapus"
       disabled={pending}
       onClick={onClick}

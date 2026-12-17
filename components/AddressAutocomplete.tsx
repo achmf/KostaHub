@@ -29,6 +29,8 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
+  const [pesan, setPesan] = useState('')
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -41,6 +43,15 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
     return () => document.removeEventListener('mousedown', onMouseDown)
   }, [])
 
+  // Batalkan pencarian yang tertunda/berjalan supaya jawaban lama tidak menimpa yang baru
+  const batalkan = useCallback(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    abortRef.current?.abort()
+    setIsLoading(false)
+    setPesan('')
+  }, [])
+  useEffect(() => batalkan, [batalkan])
+
   const search = useCallback(async (query: string) => {
     if (query.trim().length < 3) {
       setSuggestions([])
@@ -48,31 +59,38 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
       setIsLoading(false)
       return
     }
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
     setIsLoading(true)
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&countrycodes=id`,
-        { headers: { 'Accept-Language': 'id' } }
+        { headers: { 'Accept-Language': 'id' }, signal: ctrl.signal }
       )
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data: NominatimResult[] = await res.json()
       setSuggestions(data)
       setShowDropdown(data.length > 0)
+      if (data.length === 0) setPesan('Alamat tidak ditemukan. Coba kata kunci lain atau klik titiknya di peta.')
     } catch {
+      if (ctrl.signal.aborted) return
       setSuggestions([])
       setShowDropdown(false)
+      setPesan('Pencarian alamat gagal. Periksa koneksi, atau klik titiknya di peta.')
     } finally {
-      setIsLoading(false)
+      if (!ctrl.signal.aborted) setIsLoading(false)
     }
   }, [])
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const text = e.target.value
     onChange(text)
-    if (debounceRef.current) clearTimeout(debounceRef.current)
+    batalkan()
     debounceRef.current = setTimeout(() => search(text), 500)
   }
 
   function handleSelect(result: NominatimResult) {
+    batalkan()
     setSuggestions([])
     setShowDropdown(false)
     onChange(result.display_name)
@@ -80,6 +98,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
   }
 
   function handleClear() {
+    batalkan()
     onChange('')
     setSuggestions([])
     setShowDropdown(false)
@@ -136,16 +155,22 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
               type="button"
               onMouseDown={(e) => { e.preventDefault(); handleClear() }}
               aria-label="Hapus alamat"
-              className="cursor-pointer w-10 h-10 sm:w-5 sm:h-5 flex items-center justify-center rounded-full transition-colors"
+              className="cursor-pointer w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-full transition-colors"
               style={{ color: 'rgba(13,20,15,0.65)' }}
-              onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(13,20,15,0.7)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(13,20,15,0.35)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = palette.ink }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = palette.muted }}
             >
               <X size={12} />
             </button>
           )}
         </div>
       </div>
+
+      {pesan && (
+        <p role="status" className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.rose }}>
+          {pesan}
+        </p>
+      )}
 
       {/* Suggestions dropdown */}
       {hasSuggestions && (
@@ -171,7 +196,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
               borderBottom: `1px solid ${palette.border}`,
             }}
           >
-            HASIL PENCARIAN · NOMINATIM
+            HASIL PENCARIAN
           </div>
 
           {suggestions.map((result, idx) => (

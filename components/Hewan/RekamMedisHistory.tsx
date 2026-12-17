@@ -8,6 +8,7 @@ import PaginationControl from '@/components/Admin/PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
 import { HapusRecordButton } from '@/components/HapusRecordButton'
 import { hapusRekamMedis } from '@/actions/medis'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 
 
@@ -47,8 +48,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
           {currentRecords.map((m) => (
             <div 
               key={m.id} 
-              className="py-4 flex items-start gap-4 cursor-pointer hover:bg-black/[0.02] hover:-translate-y-px rounded-xl px-3 -mx-3 transition-all duration-300 group"
-              onClick={() => setSelectedRecord(m)}
+              className="relative py-4 flex items-start gap-4 hover:bg-black/[0.02] hover:-translate-y-px rounded-xl px-3 -mx-3 transition-all duration-300 group"
             >
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300"
@@ -57,22 +57,23 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
                 <Stethoscope size={16} />
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
-                <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{m.diagnosis}</div>
+                {/* after: memperluas area klik ke seluruh baris */}
+                <button type="button" onClick={() => setSelectedRecord(m)} className="block text-left wrap-anywhere cursor-pointer after:absolute after:inset-0 after:rounded-xl" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{m.diagnosis}</button>
                 <div className="opacity-60 mt-1 flex items-center gap-2 flex-wrap" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
-                  <span>{new Date(m.tanggal).toLocaleDateString('id-ID')}</span>
+                  <span>{formatTanggalWIB(new Date(m.tanggal))}</span>
                   <span>·</span>
-                  <span>{m.namaDokter ?? 'Tanpa dokter'}</span>
+                  <span>{m.namaDokter ?? 'Petugas tidak dicatat'}</span>
                 </div>
               </div>
               <div className="flex flex-col items-end gap-1.5 shrink-0">
 
                 {m.tanggalLanjut && (
                   <span className="text-[11px] opacity-50 flex items-center gap-1" style={{ fontFamily: "'JetBrains Mono',monospace" }}>
-                    <Calendar size={10} /> {new Date(m.tanggalLanjut).toLocaleDateString('id-ID')}
+                    <Calendar size={10} /> {formatTanggalWIB(new Date(m.tanggalLanjut))}
                   </span>
                 )}
               </div>
-              {canEdit && <HapusRecordButton id={m.id} action={hapusRekamMedis} label="rekam medis" />}
+              {canEdit && <div className="relative z-10"><HapusRecordButton id={m.id} action={hapusRekamMedis} label="rekam medis" /></div>}
             </div>
           ))}
         </div>
@@ -104,11 +105,8 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
                   {selectedRecord.diagnosis}
                 </div>
                 <div className="opacity-60 flex items-center gap-2 mt-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
-                  <Calendar size={12} /> {new Date(selectedRecord.tanggal).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                  <Calendar size={12} /> {formatTanggalWIB(new Date(selectedRecord.tanggal))}
                 </div>
-              </div>
-              <div>
-
               </div>
             </div>
 
@@ -137,7 +135,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
                   <Calendar size={12} /> JADWAL TINDAK LANJUT
                 </div>
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
-                  {new Date(selectedRecord.tanggalLanjut).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                  {formatTanggalWIB(new Date(selectedRecord.tanggalLanjut))}
                 </div>
               </div>
             )}

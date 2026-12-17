@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { CalendarDays, Mail, Phone, User } from 'lucide-react'
 import { Badge, KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: 'Super Admin',
@@ -62,11 +63,7 @@ function InfoRow({
 }
 
 export function ProfileInfoCard({ name, email, phone, role, createdAt }: ProfileInfoCardProps) {
-  const joinDate = new Date(createdAt).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+  const joinDate = formatTanggalWIB(new Date(createdAt))
 
   const initials = name
     .split(' ')
@@ -124,9 +121,9 @@ export function ProfileInfoCard({ name, email, phone, role, createdAt }: Profile
 
         {/* Info rows */}
         <div className="px-6 py-2">
-          <InfoRow icon={Mail} label="Email" value={email} />
-          <InfoRow icon={Phone} label="Nomor Telepon" value={phone} />
-          <InfoRow icon={User} label="Nama Lengkap" value={name} />
+          <InfoRow icon={Mail} label="EMAIL" value={email} />
+          <InfoRow icon={Phone} label="NOMOR TELEPON" value={phone} />
+          <InfoRow icon={User} label="NAMA LENGKAP" value={name} />
           <div className="flex items-start gap-3 py-3">
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"

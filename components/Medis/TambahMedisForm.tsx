@@ -2,16 +2,16 @@
 
 import { tambahRekamMedis } from '@/actions/medis'
 import Link from 'next/link'
-import { ArrowLeft, CalendarIcon, Check, ChevronsUpDown } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useActionState, useState } from 'react'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { BATAS } from '@/lib/batas-kolom'
-import { cn } from '@/lib/utils'
+import { hariIniWIB } from '@/lib/tanggal'
+import { KELAS_AREA, KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { bacaFormMedis, medisSchema } from '@/lib/validations/medis.schema'
 
@@ -26,13 +26,19 @@ const labelStyle: React.CSSProperties = {
   marginBottom: 8,
 }
 
+function enamBulanLagi() {
+  const d = new Date(hariIniWIB())
+  d.setUTCMonth(d.getUTCMonth() + 6)
+  return d.toISOString().slice(0, 10)
+}
+
 export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string; tag: string; nama: string | null }[]; defaultHewanId?: string }) {
   const [obatKategori, setObatKategori] = useState('')
   const [hewanId, setHewanId] = useState(defaultHewanId ?? '')
   const [butuhNotifikasi, setButuhNotifikasi] = useState(false)
 
   const [state, formAction, isPending] = useActionState(async (_: unknown, formData: FormData) => {
-    return await tambahRekamMedis(formData)
+    return await panggilAksi(() => tambahRekamMedis(formData))
   }, null)
 
   const validasi = useValidasi((d) => ({
@@ -66,15 +72,15 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
           </p>
         </div>
 
-        <form {...validasi.form} action={formAction} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5 sm:space-y-6">
-          {(state as any)?.error && (
-            <div className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
-              {(state as any).error}
+        <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5 sm:space-y-6">
+          {state?.error && (
+            <div role="alert" className="px-4 py-3 rounded-xl" style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+              {state.error}
             </div>
           )}
 
           <div>
-            <label style={labelStyle}>PILIH HEWAN *</label>
+            <label htmlFor="hewanId" style={labelStyle}>PILIH HEWAN *</label>
             <HewanSelector 
               name="hewanId" 
               hewanList={hewan} 
@@ -87,21 +93,21 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>TANGGAL *</label>
+              <label htmlFor="tanggal" style={labelStyle}>TANGGAL *</label>
               <DatePickerField
                 name="tanggal"
-                defaultValue={new Date()}
+                defaultValue={hariIniWIB()}
                 required
-                className="h-11 bg-white/60 hover:bg-white focus-visible:ring-[#3F5B3A]/40 shadow-sm"
+                disableFuture
               />
               <PesanKolom salah={validasi.salah} nama="tanggal" />
             </div>
             <div>
-              <label style={labelStyle}>PETUGAS PEMERIKSA</label>
-              <Input 
-                name="dokter" maxLength={BATAS.namaDokter} 
+              <label htmlFor="dokter" style={labelStyle}>PETUGAS PEMERIKSA</label>
+              <input
+                id="dokter" name="dokter" maxLength={BATAS.namaDokter} 
                 placeholder="Nama pemeriksa" 
-                className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
+                className={KELAS_KOLOM}
               />
               <PesanKolom salah={validasi.salah} nama="dokter" />
             </div>
@@ -109,9 +115,9 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>KATEGORI TINDAKAN *</label>
+              <label htmlFor="kategori" style={labelStyle}>KATEGORI TINDAKAN *</label>
               <Select name="kategori" required>
-                <SelectTrigger className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm">
+                <SelectTrigger id="kategori" className={KELAS_KOLOM}>
                   <SelectValue placeholder="— Pilih Kategori —">
                     {(val: string) => {
                       const labels: Record<string, string> = {
@@ -144,12 +150,13 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
               <PesanKolom salah={validasi.salah} nama="kategori" />
             </div>
             <div>
-              <label style={labelStyle}>DETAIL TINDAKAN / DIAGNOSIS *</label>
-              <Input 
+              <label htmlFor="diagnosis" style={labelStyle}>DETAIL TINDAKAN / DIAGNOSIS *</label>
+              <input
+                id="diagnosis"
                 required 
                 name="diagnosis" maxLength={BATAS.diagnosis} 
                 placeholder="cth: Vaksin PMK, Mastitis…" 
-                className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
+                className={KELAS_KOLOM}
               />
               <PesanKolom salah={validasi.salah} nama="diagnosis" />
             </div>
@@ -157,10 +164,14 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>OBAT DIBERIKAN</label>
+              <label htmlFor="obat_kategori" style={labelStyle}>OBAT DIBERIKAN</label>
               <Select name="obat_kategori" onValueChange={(val: string | null) => setObatKategori(val ?? '')}>
-                <SelectTrigger className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm">
-                  <SelectValue placeholder="— Tidak Ada / Pilih Obat —" />
+                <SelectTrigger id="obat_kategori" className={KELAS_KOLOM}>
+                  <SelectValue>
+                    {(val: string | null) =>
+                      !val || val === 'NONE' ? '— Tidak Ada / Pilih Obat —' : val === 'LAINNYA' ? 'Lainnya (Ketik Sendiri)' : val
+                    }
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-border shadow-lg">
                   <SelectItem value="NONE">— Tidak Ada / Pilih Obat —</SelectItem>
@@ -182,12 +193,13 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
             </div>
             {obatKategori === 'LAINNYA' && (
               <div className="animate-in fade-in zoom-in-95 duration-200">
-                <label style={labelStyle}>NAMA OBAT (LAINNYA) *</label>
-                <Input 
+                <label htmlFor="obat_custom" style={labelStyle}>NAMA OBAT (LAINNYA) *</label>
+                <input
+                  id="obat_custom"
                   required 
                   name="obat_custom" maxLength={BATAS.obat} 
                   placeholder="Ketik nama obat…" 
-                  className="h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
+                  className={KELAS_KOLOM}
                 />
                 <PesanKolom salah={validasi.salah} nama="obat_custom" />
               </div>
@@ -217,12 +229,12 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
 
             {butuhNotifikasi && (
               <div className="animate-in fade-in zoom-in-95 duration-200 pt-4 border-t border-border/50">
-                <label style={labelStyle}>TANGGAL KONTROL / TINDAK LANJUT *</label>
+                <label htmlFor="tanggalLanjut" style={labelStyle}>TANGGAL KONTROL / TINDAK LANJUT *</label>
                 <DatePickerField
                   name="tanggalLanjut"
-                  defaultValue={new Date(new Date().setMonth(new Date().getMonth() + 6))}
-                  required={butuhNotifikasi}
-                  className="h-11 bg-white hover:bg-gray-50 focus-visible:ring-[#3F5B3A]/40 shadow-sm"
+                  defaultValue={enamBulanLagi()}
+                  required
+                  disablePast
                 />
                 <PesanKolom salah={validasi.salah} nama="tanggalLanjut" />
               </div>
@@ -230,12 +242,12 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
           </div>
 
           <div>
-            <label style={labelStyle}>CATATAN TAMBAHAN</label>
-            <Textarea 
-              name="notes" maxLength={BATAS.catatanMedis} 
+            <label htmlFor="notes" style={labelStyle}>CATATAN TAMBAHAN</label>
+            <textarea
+              id="notes" name="notes" maxLength={BATAS.catatanMedis} 
               rows={3} 
               placeholder="Catatan kondisi…" 
-              className="min-h-[100px] w-full resize-vertical rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm" 
+              className={KELAS_AREA}
             />
             <PesanKolom salah={validasi.salah} nama="notes" />
           </div>

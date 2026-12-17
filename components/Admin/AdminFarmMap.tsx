@@ -12,6 +12,7 @@ import type { Farm } from '@/components/Map/MapPageClient'
 import { saveGeojsonAdmin } from '@/actions/admin/saveGeojsonAdmin'
 import { useToast } from '@/components/ToastProvider'
 import { escapeHtml } from '@/lib/utils'
+import { formatAngka } from '@/lib/format'
 import { switchFarm } from '@/actions/switchFarm'
 
 // Dynamically load GIS sub-components (no SSR)
@@ -60,10 +61,10 @@ function createAdminMarkerIcon(farm: AdminFarm, isSelected: boolean) {
       <path d="M28 2C15.8 2 6 11.8 6 24c0 18.2 22 46 22 46S50 42.2 50 24C50 11.8 40.2 2 28 2z"
         fill="${bgColor}" stroke="white" stroke-width="2.5"/>
       <circle cx="28" cy="24" r="16" fill="rgba(255,255,255,0.95)"/>
-      <text x="28" y="20" text-anchor="middle" font-size="10" font-weight="700"
+      <text x="28" y="23" text-anchor="middle" font-size="12" font-weight="700"
         fill="${bgColor}" font-family="'JetBrains Mono',monospace">${farm._count.hewan}</text>
-      <text x="28" y="30" text-anchor="middle" font-size="7.5"
-        fill="${bgColor}" font-family="'Inter',sans-serif" opacity="0.65">${initial}</text>
+      <text x="28" y="35" text-anchor="middle" font-size="11"
+        fill="${bgColor}" font-family="'Inter',sans-serif" opacity="0.8">${escapeHtml(initial)}</text>
       ${isSelected ? '<circle cx="28" cy="24" r="18" fill="none" stroke="white" stroke-width="2" opacity="0.5"/>' : ''}
     </svg>
   `
@@ -180,14 +181,14 @@ function FarmPopupContent({ farm }: { farm: AdminFarm }) {
           <span style={{
             fontFamily: "'JetBrains Mono', monospace",
             fontSize: 11,
-            color: isActive ? '#3F5B3A' : '#9ca3af',
+            color: isActive ? '#3F5B3A' : 'rgba(13,20,15,0.65)',
             padding: '2px 6px',
             borderRadius: 6,
             background: isActive ? 'rgba(63,91,58,0.1)' : 'rgba(13,20,15,0.05)',
             border: `1px solid ${isActive ? 'rgba(63,91,58,0.2)' : 'rgba(13,20,15,0.1)'}`,
             marginLeft: 4
           }}>
-            {farm.status}
+            {isActive ? 'Aktif' : 'Nonaktif'}
           </span>
         </div>
         <div style={{ fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>Owner: {farm.ownerName}</div>
@@ -217,21 +218,21 @@ function FarmPopupContent({ farm }: { farm: AdminFarm }) {
         <div style={{ padding: 10, borderRadius: 8, background: '#fff', border: '1px solid rgba(13,20,15,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>POPULASI AKTIF</div>
           <div style={{ fontFamily: "'Fraunces', serif", fontSize: 18, color: '#1B2A1F', lineHeight: 1 }}>
-            {farm.hewanAktif} <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.65)', fontWeight: 400 }}>ekor</span>
+            {formatAngka(farm.hewanAktif)} <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.65)', fontWeight: 400 }}>ekor</span>
           </div>
         </div>
       </div>
 
-      {/* Action */}
-      <form action={switchFarm.bind(null, farm.id)} className="w-full">
+      {/* Action — switchFarm hanya menerima farm AKTIF */}
+      {isActive && <form action={switchFarm.bind(null, farm.id)} className="w-full">
         <button
           type="submit"
           className="min-h-10 lg:min-h-0 w-full"
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px 12px', background: '#1B2A1F', color: '#F2EDE0', borderRadius: 8, fontSize: 12, fontWeight: 500, border: 'none', cursor: 'pointer', transition: 'opacity 0.2s' }}
         >
-          Buka Dasbor Farm
+          Buka Dashboard
         </button>
-      </form>
+      </form>}
     </div>
   )
 }
@@ -389,7 +390,7 @@ export default function AdminFarmMap({
             const color = POLY_COLORS[idx % POLY_COLORS.length]
             return (
               <GeoJSON
-                key={`geo-${farm.id}-${farm.geojson.length}`}
+                key={`geo-${farm.id}-${farm.geojson}`}
                 data={geoData}
                 style={{
                   color,

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { hariIniWIB } from '@/lib/tanggal'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -8,6 +8,10 @@ import { X, Baby, HeartCrack } from 'lucide-react'
 import { toast } from 'sonner'
 import { KostaButton, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { DatePickerField } from '@/components/ui/DatePickerField'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { panggilAksi } from '@/components/ui/kirim-form'
+import { useDialog } from '@/components/ui/useDialog'
 import { catatHasilReproduksi } from '@/actions/reproduksi'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { bacaFormHasil, hasilLahirSchema } from '@/lib/validations/reproduksi.schema'
@@ -24,27 +28,14 @@ const labelStyle = {
   color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 6,
 } as const
 
-const inputStyle = {
-  background: 'rgba(13,20,15,0.03)', border: '1px solid rgba(13,20,15,0.14)', borderRadius: 12,
-  padding: '10px 12px', width: '100%', outline: 'none', color: palette.ink,
-  fontFamily: "'Inter',sans-serif", fontSize: 14,
-} as const
-
 export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Props) {
   const [hasil, setHasil] = useState<'LAHIR' | 'GAGAL'>('LAHIR')
   const [jumlah, setJumlah] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !isPending) onClose() }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [onClose, isPending])
+  const tutup = () => { if (!isPending) onClose() }
+  const dialog = useDialog(true, tutup)
 
   const validasi = useValidasi((d) =>
     d.hasil === 'LAHIR'
@@ -55,7 +46,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
   const submit = (formData: FormData) => {
     startTransition(async () => {
       setError(null)
-      const res = await catatHasilReproduksi(reproduksiId, formData)
+      const res = await panggilAksi(() => catatHasilReproduksi(reproduksiId, formData))
       if ('error' in res) {
         setError(res.error)
         return
@@ -75,9 +66,11 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
         style={{ background: 'rgba(13,20,15,0.4)', backdropFilter: 'blur(4px)' }}
-        onClick={(e) => { if (e.target === e.currentTarget && !isPending) onClose() }}
+        onClick={(e) => { if (e.target === e.currentTarget) tutup() }}
       >
         <motion.div
+          ref={dialog}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="catat-hasil-judul"
@@ -85,7 +78,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
           transition={{ type: 'spring', stiffness: 400, damping: 35 }}
-          className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl"
+          className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto outline-none rounded-t-3xl sm:rounded-3xl shadow-2xl"
           style={{ background: '#fff' }}
         >
           <div className="px-6 pt-6 pb-5 flex items-start justify-between gap-3" style={{ background: palette.forest, color: palette.cream }}>
@@ -152,7 +145,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
             {hasil === 'LAHIR' ? (
               <>
                 <div>
-                  <label style={labelStyle}>TANGGAL LAHIR *</label>
+                  <label htmlFor="tanggalLahir" style={labelStyle}>TANGGAL LAHIR *</label>
                   <DatePickerField name="tanggalLahir" required defaultValue={hariIniWIB()} disableFuture placeholder="Pilih tanggal lahir" />
                   <PesanKolom salah={validasi.salah} nama="tanggalLahir" />
                 </div>
@@ -185,16 +178,20 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label htmlFor={`kelamin_${i}`} style={labelStyle}>KELAMIN *</label>
-                        <select id={`kelamin_${i}`} name={`kelamin_${i}`} required defaultValue="" style={inputStyle}>
-                          <option value="" disabled>Pilih</option>
-                          <option value="BETINA">Betina</option>
-                          <option value="JANTAN">Jantan</option>
-                        </select>
+                        <Select name={`kelamin_${i}`} required>
+                          <SelectTrigger id={`kelamin_${i}`} className={KELAS_KOLOM}>
+                            <SelectValue>{(v: string | null) => (v === 'BETINA' ? 'Betina' : v === 'JANTAN' ? 'Jantan' : 'Pilih')}</SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="BETINA">Betina</SelectItem>
+                            <SelectItem value="JANTAN">Jantan</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <PesanKolom salah={validasi.salah} nama={`kelamin_${i}`} />
                       </div>
                       <div>
                         <label htmlFor={`berat_${i}`} style={labelStyle}>BERAT LAHIR (KG)</label>
-                        <input id={`berat_${i}`} name={`berat_${i}`} inputMode="decimal" autoComplete="off" placeholder="mis. 2,5" style={inputStyle} />
+                        <input id={`berat_${i}`} name={`berat_${i}`} inputMode="decimal" autoComplete="off" placeholder="mis. 2,5" className={KELAS_KOLOM} />
                         <PesanKolom salah={validasi.salah} nama={`berat_${i}`} />
                       </div>
                     </div>

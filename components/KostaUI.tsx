@@ -5,6 +5,7 @@ import { ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { palette } from '@/lib/palette'
+import { useDialog } from '@/components/ui/useDialog'
 
 // Untuk client component saja; Server Component import dari '@/lib/palette'
 export { palette }
@@ -229,16 +230,7 @@ export function KostaDialog({
   const [mounted, setMounted] = useState(false)
   useEffect(() => { setMounted(true) }, [])
 
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen])
+  const dialog = useDialog(isOpen, onClose)
 
   if (!mounted) return null
 
@@ -267,15 +259,19 @@ export function KostaDialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
+            ref={dialog}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            className={`relative z-10 w-full ${maxWClass} bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh]`}
+            aria-label={title}
+            className={`relative outline-none z-10 w-full ${maxWClass} bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh]`}
             style={{ border: `1px solid ${palette.border}` }}
           >
         <div className="flex items-center justify-between gap-3 px-5 py-3 sm:py-4 border-b shrink-0" style={{ borderColor: palette.border }}>
           <h2 className="min-w-0" style={{ fontFamily: "'Fraunces',serif", fontSize: 20, color: palette.ink }}>{title}</h2>
-          <button 
-            onClick={onClose} 
+          <button
+            type="button"
+            onClick={onClose}
             aria-label="Tutup"
             className="cursor-pointer -mr-2 w-10 h-10 shrink-0 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-black/5 transition-colors"
           >

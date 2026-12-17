@@ -15,7 +15,7 @@ export default function DeleteUserButton({ user }: { user: { id: string; name: s
 
   const handleDelete = async () => {
     const ok = await confirm({
-      title: 'Hapus user?',
+      title: 'Hapus pengguna?',
       message: `Akun ${user.name} akan dinonaktifkan dan tidak bisa login lagi.`,
       confirmText: 'Ya, Hapus',
       variant: 'danger',
@@ -28,7 +28,7 @@ export default function DeleteUserButton({ user }: { user: { id: string; name: s
         showToast({ title: `${user.name} berhasil dihapus`, type: 'success' })
         router.refresh()
       } catch {
-        showToast({ title: 'Gagal menghapus user', type: 'error' })
+        showToast({ title: 'Gagal menghapus pengguna', type: 'error' })
       }
     })
   }
@@ -38,7 +38,7 @@ export default function DeleteUserButton({ user }: { user: { id: string; name: s
       type="button"
       onClick={handleDelete}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-black/[0.04] disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-lg min-h-9 px-2.5 py-1.5 hover:bg-black/[0.04] disabled:opacity-50"
       style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#B5443B' }}
     >
       <Trash2 size={13} /> {pending ? 'Menghapus...' : 'Hapus'}

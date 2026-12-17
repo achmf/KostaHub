@@ -14,12 +14,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
 
-import { palette as corePalette } from '@/components/KostaUI'
-
-const palette = {
-  ...corePalette,
-  muted: 'rgba(13,20,15,0.50)',
-}
+import { palette } from '@/components/KostaUI'
+import { formatAngka } from '@/lib/format'
 
 const FarmMap = dynamic(() => import('@/components/Map/FarmMap'), {
   ssr: false,
@@ -100,7 +96,7 @@ function FarmCard({ farm, selected, onSelect }: { farm: Farm; selected: boolean;
                 <MapPin size={9} className="inline mr-0.5" />GPS
               </span>
             ) : (
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: '#85561C' }}>No GPS</span>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? '#E2B883' : '#85561C' }}>Tanpa GPS</span>
             )}
             {farm.geojson && (
               <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? 'rgba(242,237,224,0.7)' : palette.moss }}>
@@ -135,7 +131,7 @@ function FarmCard({ farm, selected, onSelect }: { farm: Farm; selected: boolean;
               ].map(s => (
                 <div key={s.label} className="text-center rounded-lg py-1.5" style={{ background: 'rgba(242,237,224,0.08)' }}>
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16 }}>{s.val}</div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6 }}>{s.label}</div>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.7 }}>{s.label}</div>
                 </div>
               ))}
             </motion.div>
@@ -168,7 +164,7 @@ function RadiusPanel({
     >
       <div className="px-4 pt-3 pb-2">
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.ochreText, marginBottom: 8 }}>
-          RADIUS ANALYSIS
+          ANALISIS RADIUS
         </div>
         <div className="flex items-center justify-between mb-2">
           <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ink }}>
@@ -180,6 +176,7 @@ function RadiusPanel({
         </div>
         <input
           type="range"
+          aria-label="Radius dalam kilometer"
           min={5}
           max={200}
           step={5}
@@ -238,7 +235,11 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
   const [showRadius, setShowRadius] = useState(false)
   const [drawMode, setDrawMode] = useState(false)
   const [radiusKm, setRadiusKm] = useState(50)
-  const [radiusCenter, setRadiusCenter] = useState({ lat: -6.9175, lng: 107.6191 })
+  // Pusat awal = farm pertama yang punya GPS; Bandung hanya bila belum ada satu pun
+  const [radiusCenter, setRadiusCenter] = useState(() => {
+    const f = initialFarms.find((x) => x.lat && x.lng)
+    return { lat: f?.lat ?? -6.9175, lng: f?.lng ?? 107.6191 }
+  })
   const [farmsInRadius, setFarmsInRadius] = useState<Farm[]>([])
 
   const filteredFarms = useMemo(() => {
@@ -297,11 +298,16 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
     revealMap()
   }
 
+  function stopDraw() {
+    setDrawMode(false)
+    setSidebarOpen(true)
+  }
+
   const toolbarButtons = [
     {
       key: 'heatmap',
       icon: <Flame size={13} />,
-      label: 'Heatmap',
+      label: 'Peta Panas',
       active: showHeatmap,
       onClick: toggleHeatmap,
       color: '#C7873E',
@@ -319,14 +325,14 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
       icon: <PenLine size={13} />,
       label: selectedFarm ? 'Gambar Kandang' : 'Pilih Farm',
       active: drawMode,
-      onClick: selectedFarm ? startDraw : undefined,
-      disabled: !selectedFarm,
+      onClick: drawMode ? stopDraw : selectedFarm ? startDraw : undefined,
+      disabled: !selectedFarm && !drawMode,
       color: '#1B2A1F',
     }] : []),
   ]
 
   return (
-    <div className="flex flex-col lg:min-h-[calc(100vh-73px)]">
+    <div className="flex flex-col lg:min-h-[calc(100vh-153px)]">
       {/* Page header */}
       <div className="mb-5">
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 6 }}>
@@ -335,7 +341,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
             <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em', color: palette.ink }}>
-              Monitoring Lokasi Farm
+              Pemantauan Lokasi Farm
             </h1>
             <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.muted, marginTop: 4 }}>
               Visualisasi geografis lokasi, status, dan distribusi ternak per farm.
@@ -382,7 +388,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
                   }}
                 >
                   <Layers size={12} />
-                  {l === 'street' ? 'Street' : l === 'satellite' ? 'Satelit' : 'Terrain'}
+                  {l === 'street' ? 'Jalan' : l === 'satellite' ? 'Satelit' : 'Medan'}
                 </button>
               ))}
             </div>
@@ -394,7 +400,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
         <StatPill label="TOTAL FARM" value={farms.length} />
         <StatPill label="FARM AKTIF" value={farmAktif} color={palette.moss} />
-        <StatPill label="TOTAL TERNAK" value={totalHewan} color={palette.ochre} />
+        <StatPill label="TOTAL TERNAK" value={formatAngka(totalHewan)} color={palette.ochreText} />
         <StatPill label="TERPETAKAN" value={`${farmGPS}/${farms.length}`} color={farmNoGPS > 0 ? '#B5443B' : palette.moss} />
       </div>
 
@@ -523,20 +529,20 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
             <div className="absolute top-3 right-3 z-[1000] flex flex-wrap items-center justify-end gap-1.5 max-w-[calc(100%-7rem)] whitespace-nowrap pointer-events-none">
               {showHeatmap && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
-                  style={{ background: palette.ochre, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
-                  <Flame size={10} /> HEATMAP
+                  style={{ background: palette.ochre, color: palette.ink, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
+                  <Flame size={10} /> PETA PANAS
                 </div>
               )}
               {showRadius && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
                   style={{ background: palette.moss, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
-                  <CircleDot size={10} /> RADIUS {radiusKm}KM
+                  <CircleDot size={10} /> RADIUS {radiusKm} KM
                 </div>
               )}
               {drawMode && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
                   style={{ background: palette.forest, color: palette.cream, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
-                  <PenLine size={10} /> DRAW MODE
+                  <PenLine size={10} /> MODE GAMBAR
                 </div>
               )}
             </div>
@@ -552,7 +558,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
             showHeatmap={showHeatmap}
             showRadius={showRadius}
             drawMode={drawMode}
-            onDrawClose={() => { setDrawMode(false); setSidebarOpen(true) }}
+            onDrawClose={stopDraw}
             onDrawSaved={handleDrawSaved}
             radiusKm={radiusKm}
             radiusCenter={radiusCenter}
@@ -576,15 +582,15 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
         ))}
         <div className="flex items-center gap-2">
           <CheckCircle2 size={12} style={{ color: palette.moss }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Polygon area kandang</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Batas area kandang</span>
         </div>
         <div className="flex items-center gap-2">
           <Flame size={12} style={{ color: palette.ochre }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Heatmap kepadatan ternak</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Peta panas kepadatan ternak</span>
         </div>
         <div className="flex items-center gap-2">
           <CircleDot size={12} style={{ color: palette.moss }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Radius analysis</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted }}>Analisis radius</span>
         </div>
       </div>
     </div>

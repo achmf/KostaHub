@@ -14,24 +14,14 @@ import {
 } from '@/components/ui/select'
 import { HewanSelector } from '@/components/ui/HewanSelector'
 import { BATAS } from '@/lib/batas-kolom'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { DatePickerField } from '@/components/ui/DatePickerField'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { hewanSchema } from '@/lib/validations/hewan.schema'
 import { pembelianSchema } from '@/lib/validations/transaksi.schema'
 
 
-
-const inputStyle: React.CSSProperties = {
-  background: 'rgba(13,20,15,0.03)',
-  border: `1px solid ${palette.border}`,
-  fontFamily: "'Inter',sans-serif",
-  fontSize: 14,
-  borderRadius: 12,
-  padding: '12px 16px',
-  width: '100%',
-  outline: 'none',
-  color: palette.ink,
-}
 
 const labelStyle: React.CSSProperties = {
   fontFamily: "'JetBrains Mono',monospace",
@@ -42,8 +32,6 @@ const labelStyle: React.CSSProperties = {
   marginBottom: 8,
 }
 
-const triggerCls = 'h-11 w-full rounded-xl bg-white/60 border-border/60 hover:bg-white focus:bg-white transition-all shadow-sm'
-
 interface Props {
   isSuperAdmin: boolean
   farms: { id: string; nama: string }[]
@@ -53,7 +41,7 @@ interface Props {
 
 export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, semuaHewan = [] }: Props) {
   const [state, formAction, isPending] = useActionState(async (_: unknown, formData: FormData) => {
-    return await tambahHewan(formData)
+    return await panggilAksi(() => tambahHewan(formData))
   }, null)
 
   const validasi = useValidasi((d) => ({
@@ -106,10 +94,10 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
         </div>
 
         {/* Form body */}
-        {/* React resets the form DOM after an action; sync asal so the radio and purchase fields don't diverge */}
-        <form {...validasi.form} action={formAction} onReset={() => { setAsal('LAHIR'); validasi.form.onReset() }} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
+        <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="px-5 py-6 sm:px-8 sm:py-8 space-y-5">
           {state?.error && (
             <div
+              role="alert"
               className="px-4 py-3 rounded-xl"
               style={{ background: 'rgba(181,68,59,0.10)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}
             >
@@ -119,10 +107,10 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
 
           {isSuperAdmin && (
             <div>
-              <label style={labelStyle}>FARM *</label>
+              <label htmlFor="farmId" style={labelStyle}>FARM *</label>
               <input type="hidden" name="farmId" value={farmId} />
               <Select value={farmId} onValueChange={(v) => v && setFarmId(v)}>
-                <SelectTrigger className={triggerCls}>
+                <SelectTrigger id="farmId" className={KELAS_KOLOM}>
                   <span className="flex-1 text-left line-clamp-1">{farmId ? farms.find(f => f.id === farmId)?.nama : '— Pilih Farm —'}</span>
                 </SelectTrigger>
                 <SelectContent>
@@ -146,20 +134,20 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
               </p>
             </div>
             <div>
-              <label style={labelStyle}>NAMA (OPSIONAL)</label>
-              <input name="nama" maxLength={BATAS.namaHewan} placeholder="Nama panggilan" autoComplete="off" style={inputStyle} />
+              <label htmlFor="nama" style={labelStyle}>NAMA (OPSIONAL)</label>
+              <input id="nama" name="nama" maxLength={BATAS.namaHewan} placeholder="Nama panggilan" autoComplete="off" className={KELAS_KOLOM} />
               <PesanKolom salah={validasi.salah} nama="nama" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>JENIS KELAMIN *</label>
+              <label htmlFor="kelamin" style={labelStyle}>JENIS KELAMIN *</label>
               <input type="hidden" name="kelamin" value={kelamin} />
               {/* Note: we omit required prop on native input if using controlled Select, so handle validation in action, or just add required to a hidden text input if needed.
                   But since action already validates, it's fine. */}
               <Select value={kelamin} onValueChange={(v) => v && setKelamin(v as any)}>
-                <SelectTrigger className={triggerCls}>
+                <SelectTrigger id="kelamin" className={KELAS_KOLOM}>
                   <span className="flex-1 text-left line-clamp-1">{KELAMIN_LABELS[kelamin] || '— Pilih Kelamin —'}</span>
                 </SelectTrigger>
                 <SelectContent>
@@ -170,10 +158,10 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
               <PesanKolom salah={validasi.salah} nama="kelamin" />
             </div>
             <div>
-              <label style={labelStyle}>KATEGORI *</label>
+              <label htmlFor="kategori" style={labelStyle}>KATEGORI *</label>
               <input type="hidden" name="kategori" value={kategori} />
               <Select value={kategori} onValueChange={(v) => v && setKategori(v as any)}>
-                <SelectTrigger className={triggerCls}>
+                <SelectTrigger id="kategori" className={KELAS_KOLOM}>
                   <span className="flex-1 text-left line-clamp-1">{KATEGORI_LABELS[kategori] || '— Pilih Kategori —'}</span>
                 </SelectTrigger>
                 <SelectContent>
@@ -190,7 +178,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>TANGGAL LAHIR *</label>
+              <label htmlFor="tanggalLahir" style={labelStyle}>TANGGAL LAHIR *</label>
               <DatePickerField
                 name="tanggalLahir"
                 required
@@ -200,21 +188,21 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
               <PesanKolom salah={validasi.salah} nama="tanggalLahir" />
             </div>
             <div>
-              <label style={labelStyle}>BERAT BADAN (KG)</label>
-              <input name="berat" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Angka, contoh 32,5" placeholder="0,0" style={inputStyle} />
+              <label htmlFor="berat" style={labelStyle}>BERAT BADAN (KG)</label>
+              <input id="berat" name="berat" type="text" inputMode="decimal" pattern="[0-9]+([.,][0-9]+)?" title="Angka, contoh 32,5" placeholder="0,0" className={KELAS_KOLOM} />
               <PesanKolom salah={validasi.salah} nama="berat" />
             </div>
           </div>
 
           <div>
-            <label style={labelStyle}>HARGA TAKSIRAN (RP, OPSIONAL)</label>
-            <input name="hargaTaksiran" type="text" inputMode="numeric" placeholder="3.500.000" style={inputStyle} />
+            <label htmlFor="hargaTaksiran" style={labelStyle}>HARGA TAKSIRAN (RP, OPSIONAL)</label>
+            <input id="hargaTaksiran" name="hargaTaksiran" type="text" inputMode="numeric" placeholder="3.500.000" className={KELAS_KOLOM} />
             <PesanKolom salah={validasi.salah} nama="hargaTaksiran" />
           </div>
 
           <div className="space-y-4">
-            <label style={labelStyle}>ASAL HEWAN</label>
-            <div className="flex gap-6" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
+            <span id="asal-hewan" style={labelStyle}>ASAL HEWAN</span>
+            <div role="radiogroup" aria-labelledby="asal-hewan" className="flex gap-6" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
               <label className="flex items-center gap-2">
                 <input type="radio" name="asal" value="LAHIR" checked={asal === 'LAHIR'} onChange={() => setAsal('LAHIR')} /> Lahir di farm
               </label>
@@ -225,23 +213,23 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
             {asal === 'BELI' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label style={labelStyle}>TANGGAL BELI *</label>
+                  <label htmlFor="tanggalBeli" style={labelStyle}>TANGGAL BELI *</label>
                   <DatePickerField name="tanggalBeli" required disableFuture placeholder="Pilih tanggal beli" />
                   <PesanKolom salah={validasi.salah} nama="tanggalBeli" />
                 </div>
                 <div>
-                  <label style={labelStyle}>HARGA BELI (RP) *</label>
-                  <input required name="hargaBeli" type="text" inputMode="numeric" placeholder="3.500.000" style={inputStyle} />
+                  <label htmlFor="hargaBeli" style={labelStyle}>HARGA BELI (RP) *</label>
+                  <input id="hargaBeli" required name="hargaBeli" type="text" inputMode="numeric" placeholder="3.500.000" className={KELAS_KOLOM} />
                   <PesanKolom salah={validasi.salah} nama="hargaBeli" />
                 </div>
                 <div>
-                  <label style={labelStyle}>PENJUAL *</label>
-                  <input required name="penjual" maxLength={BATAS.pihak} autoComplete="off" style={inputStyle} />
+                  <label htmlFor="penjual" style={labelStyle}>PENJUAL *</label>
+                  <input id="penjual" required name="penjual" maxLength={BATAS.pihak} autoComplete="off" className={KELAS_KOLOM} />
                   <PesanKolom salah={validasi.salah} nama="penjual" />
                 </div>
                 <div>
-                  <label style={labelStyle}>CATATAN</label>
-                  <input name="catatanBeli" maxLength={BATAS.catatan} autoComplete="off" style={inputStyle} />
+                  <label htmlFor="catatanBeli" style={labelStyle}>CATATAN</label>
+                  <input id="catatanBeli" name="catatanBeli" maxLength={BATAS.catatan} autoComplete="off" className={KELAS_KOLOM} />
                   <PesanKolom salah={validasi.salah} nama="catatanBeli" />
                 </div>
               </div>
@@ -259,7 +247,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label style={labelStyle}>JANTAN ♂</label>
+                  <label htmlFor="bapakId" style={labelStyle}>JANTAN ♂</label>
                   <HewanSelector
                     name="bapakId"
                     value={bapakId}
@@ -269,7 +257,7 @@ export default function TambahHewanForm({ isSuperAdmin, farms, defaultFarmId, se
                   />
                 </div>
                 <div>
-                  <label style={labelStyle}>INDUK ♀</label>
+                  <label htmlFor="indukId" style={labelStyle}>INDUK ♀</label>
                   <HewanSelector
                     name="indukId"
                     value={indukId}

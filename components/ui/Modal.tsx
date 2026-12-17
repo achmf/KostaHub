@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import { Button } from './button'
+import { useDialog } from './useDialog'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -28,17 +29,7 @@ export function Modal({ open, onClose, title, description, maxWidth = 'md', chil
     setMounted(true)
   }, [])
 
-  // Kunci scroll halaman & tutup dengan Escape selama modal terbuka
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [open, onClose])
+  const dialog = useDialog(open, onClose)
 
   const content = (
     <AnimatePresence>
@@ -56,9 +47,12 @@ export function Modal({ open, onClose, title, description, maxWidth = 'md', chil
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.97, opacity: 0, y: 6 }}
             transition={{ type: 'spring' as const, stiffness: 420, damping: 32 }}
+            ref={dialog}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            className={`relative m-auto bg-[#FDFCF7] rounded-2xl shadow-[0_20px_40px_-15px_rgba(13,20,15,0.2)] border border-[rgba(13,20,15,0.06)] w-full overflow-hidden ${MAX_W[maxWidth]}`}
+            aria-label={title}
+            className={`relative outline-none m-auto bg-[#FDFCF7] rounded-2xl shadow-[0_20px_40px_-15px_rgba(13,20,15,0.2)] border border-[rgba(13,20,15,0.06)] w-full overflow-hidden ${MAX_W[maxWidth]}`}
           >
             {/* Header */}
             <div className="flex justify-between items-start px-5 sm:px-6 py-4 sm:py-5 border-b border-[rgba(13,20,15,0.06)] bg-[#FDFCF7]">

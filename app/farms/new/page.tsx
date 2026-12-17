@@ -13,6 +13,8 @@ import dynamic from 'next/dynamic'
 import AddressAutocomplete from '@/components/AddressAutocomplete'
 import { BATAS } from '@/lib/batas-kolom'
 import { reverseGeocode } from '@/lib/geocode'
+import { InputBerkas } from '@/components/ui/InputBerkas'
+import { KELAS_AREA, KELAS_KOLOM } from '@/components/ui/kelas-kolom'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { farmRegistrationSchema } from '@/lib/validations/farm.schema'
 
@@ -49,13 +51,15 @@ function WaveBg() {
   )
 }
 
-function FieldLabel({ icon: Icon, label, required }: {
+function FieldLabel({ htmlFor, icon: Icon, label, required }: {
+  htmlFor?: string
   icon: React.FC<{ size?: number; style?: React.CSSProperties }>
   label: string
   required?: boolean
 }) {
   return (
     <label
+      htmlFor={htmlFor}
       className="flex items-center gap-1.5 mb-2"
       style={{
         fontFamily: "'JetBrains Mono',monospace",
@@ -69,24 +73,6 @@ function FieldLabel({ icon: Icon, label, required }: {
       {required && <span style={{ color: palette.danger }}>*</span>}
     </label>
   )
-}
-
-const inputStyle = {
-  background: 'rgba(13,20,15,0.03)',
-  border: `1px solid ${palette.border}`,
-  fontFamily: "'Inter',sans-serif",
-  fontSize: 14,
-  color: palette.ink,
-  outline: 'none',
-} as React.CSSProperties
-
-function handleFocus(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = palette.ochre
-  e.currentTarget.style.background = '#fff'
-}
-function handleBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = palette.border
-  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
 }
 
 export default function NewFarmPage() {
@@ -165,7 +151,7 @@ export default function NewFarmPage() {
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5"
               style={{
                 background: 'rgba(199,135,62,0.2)',
-                color: palette.ochreText,
+                color: palette.ochre,
                 fontFamily: "'JetBrains Mono',monospace",
                 fontSize: 11,
                 letterSpacing: '0.08em',
@@ -179,7 +165,7 @@ export default function NewFarmPage() {
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Farm Anda sedang{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>ditinjau.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochre }}>ditinjau.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}>
               Permohonan pendaftaran farm Anda sudah diterima. Admin akan memverifikasi dalam{' '}
@@ -277,7 +263,7 @@ export default function NewFarmPage() {
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.6rem, 3.5vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Daftarkan{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>farm Anda.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochre }}>farm Anda.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}>
               Isi data farm dengan lengkap. Farm akan aktif setelah diverifikasi oleh admin.
@@ -308,17 +294,14 @@ export default function NewFarmPage() {
 
             {/* Nama Farm */}
             <div>
-              <FieldLabel icon={Building2} label="NAMA FARM" required />
+              <FieldLabel htmlFor="farm-nama" icon={Building2} label="NAMA FARM" required />
               <input
                 id="farm-nama"
                 type="text"
                 name="farmNama" maxLength={BATAS.namaFarm}
                 required
                 placeholder="Farm Kambing Sejahtera"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={inputStyle}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
+                className={KELAS_KOLOM}
               />
               <PesanKolom salah={validasi.salah} nama="farmNama" />
             </div>
@@ -352,31 +335,21 @@ export default function NewFarmPage() {
 
             {/* Deskripsi */}
             <div>
-              <FieldLabel icon={FileText} label="DESKRIPSI FARM" />
+              <FieldLabel htmlFor="farm-deskripsi" icon={FileText} label="DESKRIPSI FARM" />
               <textarea
                 id="farm-deskripsi"
                 name="farmDeskripsi" maxLength={BATAS.deskripsi}
                 rows={3}
                 placeholder="Deskripsi singkat tentang farm Anda…"
-                className="w-full px-4 py-3 rounded-xl transition-all resize-none"
-                style={inputStyle}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
+                className={KELAS_AREA}
               />
               <PesanKolom salah={validasi.salah} nama="farmDeskripsi" />
             </div>
 
             {/* Sertifikat */}
             <div>
-              <FieldLabel icon={FileText} label="SERTIFIKAT FARM (PDF/GAMBAR)" />
-              <input
-                id="farm-sertifikat"
-                type="file"
-                name="farmSertifikat"
-                accept="image/*,.pdf"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={{ ...inputStyle, fontSize: 13 }}
-              />
+              <FieldLabel htmlFor="farm-sertifikat" icon={FileText} label="SERTIFIKAT FARM (PDF/GAMBAR)" />
+              <InputBerkas id="farm-sertifikat" name="farmSertifikat" accept="image/*,.pdf" />
             </div>
 
             {/* Actions */}

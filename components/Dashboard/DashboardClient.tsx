@@ -7,11 +7,13 @@ import {
   XAxis, YAxis, Tooltip, AreaChart, Area, LineChart, Line,
 } from 'recharts'
 import {
-  TrendingUp, TrendingDown, AlertCircle, Calendar, Syringe,
+  TrendingDown, AlertCircle, Calendar, Syringe,
   Scale,
 } from 'lucide-react'
 import { KostaPageHeader, KostaCard, Badge, KostaSectionLabel, palette } from '@/components/KostaUI'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { formatKg } from '@/lib/format'
+import { formatTanggalWIB, hariIniWIB } from '@/lib/tanggal'
 
 
 
@@ -49,7 +51,9 @@ function getDateRange(filter: DateFilter): { from: Date; to: Date } {
     return { from, to }
   }
   const from = new Date()
-  from.setMonth(from.getMonth() - filter.months)
+  // Bulan berjalan ikut dihitung: "6 Bln" = 6 bulan kalender. Tanggal 1 dulu agar akhir bulan tidak meluap
+  from.setDate(1)
+  from.setMonth(from.getMonth() - filter.months + 1)
   from.setHours(0, 0, 0, 0)
   return { from, to: new Date() }
 }
@@ -124,7 +128,7 @@ function RangeCalendar({
         <div className="flex gap-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500, color: palette.ink }}>
           <Select value={String(month)} onValueChange={(val) => val && setViewDate(new Date(year, parseInt(val), 1))}>
             <SelectTrigger className="h-10 sm:h-7 border-none bg-transparent shadow-none px-1.5 py-0 w-auto hover:bg-black/5 rounded text-[13px] font-medium text-ink gap-1 [&_svg]:size-3.5 focus-visible:ring-0 focus-visible:ring-offset-0">
-              <SelectValue />
+              <SelectValue>{monthNames[month]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {monthNames.map((m, i) => (
@@ -247,10 +251,10 @@ function ChartFilter({
                 setShowCustom(false)
                 onChange({ type: 'preset', months: p.months })
               }}
-              className="cursor-pointer h-10 flex-1 px-1 whitespace-nowrap text-[12px] sm:h-auto sm:flex-initial sm:px-2.5 sm:py-1 sm:text-[11px] rounded-full transition-all hover:bg-black/5"
+              className="cursor-pointer h-10 flex-1 px-1 whitespace-nowrap text-[12px] sm:h-auto sm:flex-initial sm:px-2 sm:py-1 sm:text-[11px] rounded-full transition-all hover:bg-black/5"
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
-                letterSpacing: '0.08em',
+                letterSpacing: '0.02em',
                 border: `1px solid ${active ? palette.ink : palette.border}`,
                 background: active ? palette.ink : 'transparent',
                 color: active ? palette.cream : 'rgba(13,20,15,0.65)',
@@ -272,7 +276,7 @@ function ChartFilter({
           background: showCustom || value.type === 'custom' ? palette.ink : 'transparent',
           border: `1px solid ${showCustom || value.type === 'custom' ? palette.ink : 'rgba(13,20,15,0.1)'}`,
         }}
-        title="Custom Date"
+        title="Pilih rentang tanggal"
       >
         <Calendar 
           size={14} 
@@ -300,12 +304,12 @@ function ChartFilter({
             <div className="flex items-center gap-4 px-2 pt-1">
               <div className="flex-1 flex flex-col">
                 <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>MULAI</span>
-                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink, fontWeight: tempStart ? 500 : 400 }}>{tempStart || 'Pilih tanggal'}</span>
+                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink, fontWeight: tempStart ? 500 : 400 }}>{tempStart ? formatTanggalWIB(new Date(tempStart)) : 'Pilih tanggal'}</span>
               </div>
               <div className="w-4 border-t border-dashed border-ink opacity-30" />
               <div className="flex-1 flex flex-col text-right">
                 <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>SELESAI</span>
-                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink, fontWeight: tempEnd ? 500 : 400 }}>{tempEnd || 'Pilih tanggal'}</span>
+                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink, fontWeight: tempEnd ? 500 : 400 }}>{tempEnd ? formatTanggalWIB(new Date(tempEnd)) : 'Pilih tanggal'}</span>
               </div>
             </div>
 
@@ -478,7 +482,7 @@ function Count({ to, suffix = '', desimal = 0 }: { to: number; suffix?: string; 
     <span ref={ref}>
       {desimal > 0
         ? v.toLocaleString('id-ID', { minimumFractionDigits: desimal, maximumFractionDigits: desimal })
-        : Math.round(v).toLocaleString()}
+        : Math.round(v).toLocaleString('id-ID')}
       {suffix}
     </span>
   )
@@ -646,10 +650,10 @@ export default function DashboardClient({
                 style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}
               >
                 <span className="flex items-center gap-1" style={{ color: palette.ochreSoft }}>
-                  <TrendingUp size={14} /> ekor terdaftar aktif
+                  ekor terdaftar aktif
                 </span>
                 <span className="opacity-50">·</span>
-                <span className="opacity-70">{overviewData.mortalityRate}% mortality rate</span>
+                <span className="opacity-70">{overviewData.mortalityRate}% angka kematian</span>
               </div>
             </div>
           </div>
@@ -673,14 +677,14 @@ export default function DashboardClient({
         {[
           { l: 'Indukan Aktif', v: stats.indukan, t: 'betina dewasa', tone: palette.moss },
           { l: 'Pejantan', v: stats.pejantan, t: 'siap kawin', tone: palette.ink },
-          { l: 'Dalam Perawatan', v: perawatan, t: 'perlu perhatian', tone: palette.ochre, warn: true },
+          { l: 'Dalam Perawatan', v: perawatan, t: perawatan > 0 ? 'perlu kontrol lanjutan' : 'tidak ada jadwal kontrol', tone: perawatan > 0 ? palette.ochreText : palette.ink, warn: perawatan > 0, lebar: true },
         ].map((s, i) => (
           <motion.div
             key={s.l}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 + i * 0.07 }}
-            className={`${s.warn ? 'col-span-12' : 'col-span-6'} sm:col-span-4 xl:col-span-2 rounded-2xl p-4 sm:p-5`}
+            className={`${s.lebar ? 'col-span-12' : 'col-span-6'} sm:col-span-4 xl:col-span-2 rounded-2xl p-4 sm:p-5`}
             style={{ background: '#fff', border: `1px solid ${palette.border}` }}
           >
             <div className="flex items-center justify-between gap-2">
@@ -713,15 +717,15 @@ export default function DashboardClient({
       <KostaCard className="p-4 sm:p-5 mb-4 grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-5 sm:gap-6">
         {[
           {
-            l: 'Angka kematian',
+            l: 'Hewan mati',
             v: stats.mati,
-            hint: `${overviewData.mortalityRate}% dari total`,
+            hint: `${overviewData.mortalityRate}% dari hewan tercatat`,
             icon: <TrendingDown size={14} style={{ color: palette.ink }} />,
           },
           {
             l: 'Estimasi lahir 7 hari',
             v: overviewData.lahir7Hari,
-            hint: 'berdasarkan +150 hari',
+            hint: '150 hari dari tanggal kawin',
             icon: <Calendar size={14} style={{ color: palette.ink }} />,
           },
           {
@@ -734,7 +738,7 @@ export default function DashboardClient({
             l: 'Rata-rata Berat',
             v: overviewData.avgBerat,
             desimal: 1,
-            hint: 'kg populasi aktif',
+            hint: 'kg, populasi aktif',
             icon: <Scale size={14} style={{ color: palette.ink }} />,
           },
         ].map((s) => (
@@ -761,7 +765,7 @@ export default function DashboardClient({
       {/* ─── TREN POPULASI + DISTRIBUSI KATEGORI ─────────── */}
       <div className="grid grid-cols-12 gap-4 mb-4">
         {/* Tren Populasi — filter di dalam kartu */}
-        <KostaCard className="col-span-12 lg:col-span-8 p-4 sm:p-6">
+        <KostaCard className="col-span-12 lg:col-span-8 p-4 sm:p-6 flex flex-col">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <KostaSectionLabel>TREN POPULASI</KostaSectionLabel>
@@ -774,7 +778,7 @@ export default function DashboardClient({
               </div>
             </div>
           </div>
-          <div className="h-56">
+          <div className="h-56 lg:h-auto lg:flex-1 lg:min-h-56">
             {trendData.some((t) => t.masuk > 0 || t.keluar > 0) ? (
               <ResponsiveContainer>
                 <AreaChart data={trendData}>
@@ -806,9 +810,10 @@ export default function DashboardClient({
                       opacity: 0.4,
                     }}
                     width={30}
+                    allowDecimals={false}
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.65)' }}
+                    cursor={{ fill: 'rgba(13,20,15,0.05)', stroke: 'rgba(13,20,15,0.15)' }}
                     itemStyle={{ color: '#ffffff' }}
                     labelStyle={{ color: '#ffffff' }}
                     contentStyle={{
@@ -822,7 +827,7 @@ export default function DashboardClient({
                     }}
                   />
                   <Area
-                    type="monotone"
+                    type="linear"
                     dataKey="masuk"
                     stroke={chartGreen}
                     fill="url(#gradMasuk)"
@@ -830,7 +835,7 @@ export default function DashboardClient({
                     name="Masuk"
                   />
                   <Area
-                    type="monotone"
+                    type="linear"
                     dataKey="keluar"
                     stroke={chartRed}
                     fill="transparent"
@@ -902,7 +907,7 @@ export default function DashboardClient({
                       ))}
                     </Pie>
                     <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.65)' }}
+                      cursor={{ fill: 'rgba(13,20,15,0.05)', stroke: 'rgba(13,20,15,0.15)' }}
                       itemStyle={{ color: '#ffffff' }}
                       labelStyle={{ color: '#ffffff' }}
                       contentStyle={{
@@ -945,13 +950,13 @@ export default function DashboardClient({
       <div className="grid grid-cols-12 gap-4 mb-4">
         {/* Reproduksi Overview (tidak time-filtered) */}
         <KostaCard
-          className="col-span-12 md:col-span-6 xl:col-span-4 p-4 sm:p-6"
+          className="col-span-12 md:col-span-6 xl:col-span-4 p-4 sm:p-6 flex flex-col"
           style={{ background: palette.ink, color: palette.cream, border: 'none' }}
         >
           <KostaSectionLabel>
-            <span style={{ color: 'rgba(242,237,224,0.65)' }}>REPRODUKSI OVERVIEW</span>
+            <span style={{ color: 'rgba(242,237,224,0.65)' }}>RINGKASAN REPRODUKSI</span>
           </KostaSectionLabel>
-          <div className="flex items-center gap-4 sm:gap-6 mt-4">
+          <div className="flex flex-1 items-center gap-4 sm:gap-6 mt-4">
             <div className="relative w-28 h-28 flex-shrink-0">
               <svg viewBox="0 0 100 100" className="w-full h-full">
                 <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(242,237,224,0.12)" strokeWidth="8" />
@@ -976,10 +981,10 @@ export default function DashboardClient({
                     letterSpacing: '-0.02em',
                   }}
                 >
-                  {overviewData.birthSuccessRate}%
+                  {overviewData.totalLahir + overviewData.totalGagal > 0 ? `${overviewData.birthSuccessRate}%` : '—'}
                 </span>
                 <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.6 }}>
-                  Success
+                  berhasil
                 </span>
               </div>
             </div>
@@ -1012,7 +1017,7 @@ export default function DashboardClient({
         {/* Top Diagnosa — filter di dalam kartu */}
         <KostaCard className="col-span-12 md:col-span-6 xl:col-span-4 p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <KostaSectionLabel>TOP DIAGNOSA MEDIS</KostaSectionLabel>
+            <KostaSectionLabel>DIAGNOSA TERBANYAK</KostaSectionLabel>
             <ChartFilter value={diagnosisFilter} onChange={setDiagnosisFilter} />
           </div>
           {topDiagnosa.length > 0 ? (
@@ -1081,7 +1086,7 @@ export default function DashboardClient({
                     type="category"
                     axisLine={false}
                     tickLine={false}
-                    width={55}
+                    width={72}
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
                       fontSize: 11,
@@ -1091,7 +1096,7 @@ export default function DashboardClient({
                   />
                   <XAxis type="number" hide />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.65)' }}
+                    cursor={{ fill: 'rgba(13,20,15,0.05)', stroke: 'rgba(13,20,15,0.15)' }}
                     itemStyle={{ color: '#ffffff' }}
                     labelStyle={{ color: '#ffffff' }}
                     contentStyle={{
@@ -1126,14 +1131,14 @@ export default function DashboardClient({
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <KostaSectionLabel>TREN RATA-RATA BERAT BADAN</KostaSectionLabel>
-              <Badge variant="ochre">AVG {overviewData.avgBerat == null ? '—' : `${overviewData.avgBerat.toLocaleString('id-ID', { maximumFractionDigits: 1 })} kg`}</Badge>
+              <Badge variant="ochre">SAAT INI {formatKg(overviewData.avgBerat)}</Badge>
             </div>
             <ChartFilter value={beratFilter} onChange={setBeratFilter} />
           </div>
           <div className="h-48">
             {beratTrendData.some((b) => b.avgBerat !== null) ? (
               <ResponsiveContainer>
-                <LineChart data={beratTrendData.filter((b) => b.avgBerat !== null)}>
+                <LineChart data={beratTrendData}>
                   <XAxis
                     dataKey="label"
                     tickLine={false}
@@ -1155,11 +1160,11 @@ export default function DashboardClient({
                       fill: palette.ink,
                       opacity: 0.4,
                     }}
-                    width={40}
+                    width={54}
                     unit=" kg"
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.65)' }}
+                    cursor={{ fill: 'rgba(13,20,15,0.05)', stroke: 'rgba(13,20,15,0.15)' }}
                     itemStyle={{ color: '#ffffff' }}
                     labelStyle={{ color: '#ffffff' }}
                     contentStyle={{
@@ -1171,10 +1176,11 @@ export default function DashboardClient({
                       fontSize: 12,
                       opacity: 1,
                     }}
-                    formatter={(v) => [`${v as number} kg`, 'Rata-rata Berat']}
+                    formatter={(v) => [formatKg(v as number), 'Rata-rata Berat']}
                   />
                   <Line
-                    type="monotone"
+                    type="linear"
+                    connectNulls
                     dataKey="avgBerat"
                     stroke={palette.ochre}
                     strokeWidth={2.5}
@@ -1201,10 +1207,10 @@ export default function DashboardClient({
                 className="mt-1"
                 style={{ fontFamily: "'Fraunces',serif", fontSize: 22, letterSpacing: '-0.02em' }}
               >
-                5 terdekat
+                Kelahiran terdekat
               </div>
             </div>
-            <Badge variant="amber">HAMIL</Badge>
+            <Badge variant="amber">{overviewData.totalHamil} HAMIL</Badge>
           </div>
           <div className="divide-y" style={{ borderColor: palette.border }}>
             {reproduksiHamil.length === 0 && (
@@ -1216,8 +1222,8 @@ export default function DashboardClient({
               </div>
             )}
             {reproduksiHamil.slice(0, 5).map((r, i) => {
-              const days = Math.ceil(
-                (new Date(r.estimasiLahir).getTime() - Date.now()) / 86400000
+              const days = Math.round(
+                (new Date(hariIniWIB(new Date(r.estimasiLahir))).getTime() - new Date(hariIniWIB()).getTime()) / 86400000
               )
               return (
                 <motion.div
@@ -1258,7 +1264,7 @@ export default function DashboardClient({
                         letterSpacing: '-0.02em',
                       }}
                     >
-                      {days > 0 ? `${days}` : '—'}
+                      {days === 0 ? 'Hari ini' : Math.abs(days)}
                     </div>
                     <div
                       style={{
@@ -1267,7 +1273,7 @@ export default function DashboardClient({
                         opacity: 0.55,
                       }}
                     >
-                      HARI LAGI
+                      {days > 0 ? 'HARI LAGI' : days < 0 ? 'HARI LEWAT' : 'PERKIRAAN LAHIR'}
                     </div>
                   </div>
                 </motion.div>
@@ -1285,10 +1291,10 @@ export default function DashboardClient({
                 className="mt-1"
                 style={{ fontFamily: "'Fraunces',serif", fontSize: 22, letterSpacing: '-0.02em' }}
               >
-                Notifikasi
+                Jadwal kontrol
               </div>
             </div>
-            <Badge variant="ochre">{jumlahJadwalMedis} BARU</Badge>
+            <Badge variant="ochre">{jumlahJadwalMedis} JADWAL</Badge>
           </div>
           <div className="space-y-2.5">
             {notifikasiMedis.length === 0 && (
@@ -1296,7 +1302,7 @@ export default function DashboardClient({
                 className="py-8 text-center opacity-60"
                 style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}
               >
-                Tidak ada notifikasi.
+                Tidak ada jadwal kontrol.
               </div>
             )}
             {notifikasiMedis.slice(0, 5).map((n: NotifItem, i: number) => (
@@ -1314,13 +1320,13 @@ export default function DashboardClient({
                 <Syringe size={14} className="shrink-0" style={{ color: palette.ochre, marginTop: 3 }} />
                 <div className="flex-1 min-w-0">
                   <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
-                    {n.title ?? n.message ?? 'Notifikasi vaksin'}
+                    {n.title ?? n.message ?? 'Jadwal kontrol'}
                   </div>
                   <div
                     className="opacity-60 mt-0.5"
                     style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}
                   >
-                    {new Date(n.tanggal).toLocaleDateString('id-ID')}
+                    {formatTanggalWIB(new Date(n.tanggal))}
                   </div>
                 </div>
               </motion.div>

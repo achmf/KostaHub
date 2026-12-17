@@ -15,6 +15,7 @@ import {
 import Link from 'next/link'
 import PaginationControl from './PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 const palette = {
   ink: '#0D140F',
@@ -24,7 +25,7 @@ const palette = {
   danger: '#B5443B',
   info: '#2C5F8A',
   border: 'rgba(13,20,15,0.09)',
-  muted: 'rgba(13,20,15,0.45)',
+  muted: 'rgba(13,20,15,0.65)',
 }
 
 type ActivityType = 'hewan' | 'medis' | 'farm' | 'user' | 'reproduksi'
@@ -40,10 +41,10 @@ interface ActivityItem {
 }
 
 const TYPE_CONFIG: Record<ActivityType, { label: string; color: string; bg: string; icon: React.FC<{ size?: number; style?: React.CSSProperties; className?: string }> }> = {
-  hewan: { label: 'Hewan', color: palette.ochre, bg: 'rgba(199,135,62,0.12)', icon: Activity },
+  hewan: { label: 'Hewan', color: palette.ochreText, bg: 'rgba(199,135,62,0.12)', icon: Activity },
   medis: { label: 'Rekam Medis', color: palette.danger, bg: 'rgba(181,68,59,0.12)', icon: Stethoscope },
   farm: { label: 'Farm', color: palette.moss, bg: 'rgba(63,91,58,0.12)', icon: Building2 },
-  user: { label: 'User', color: palette.info, bg: 'rgba(44,95,138,0.12)', icon: Users },
+  user: { label: 'Pengguna', color: palette.info, bg: 'rgba(44,95,138,0.12)', icon: Users },
   reproduksi: { label: 'Reproduksi', color: '#7A5C2E', bg: 'rgba(122,92,46,0.12)', icon: Dna },
 }
 
@@ -58,7 +59,7 @@ function timeAgo(ts: string) {
   if (hrs < 1) return `${mins} menit lalu`
   if (days < 1) return `${hrs} jam lalu`
   if (days < 7) return `${days} hari lalu`
-  return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  return formatTanggalWIB(new Date(ts))
 }
 
 export default function AdminActivityClient({ activities }: { activities: ActivityItem[] }) {
@@ -69,7 +70,7 @@ export default function AdminActivityClient({ activities }: { activities: Activi
     : activities.filter((a) => a.type === activeFilter)
 
   const PER_PAGE = 20
-  const { paged, page, totalPages, onPrev, onNext } = usePagination(filtered, PER_PAGE)
+  const { paged, page, totalPages, onPrev, onNext } = usePagination(filtered, PER_PAGE, activeFilter)
 
   const counts = ALL_TYPES.reduce((acc, t) => {
     acc[t] = activities.filter((a) => a.type === t).length
@@ -81,7 +82,7 @@ export default function AdminActivityClient({ activities }: { activities: Activi
       {/* Header */}
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 6 }}>
-          BACKOFFICE
+          PANEL ADMIN
         </div>
         <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
           Activity <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Log</span>
@@ -207,7 +208,7 @@ export default function AdminActivityClient({ activities }: { activities: Activi
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.05em' }}>
                       <Clock size={9} />
-                      {timeAgo(item.timestamp)}
+                      <span suppressHydrationWarning>{timeAgo(item.timestamp)}</span>
                       {item.farmNama && (
                         <span className="min-w-0 break-words" style={{ color: 'rgba(13,20,15,0.65)' }}> · {item.farmNama}</span>
                       )}

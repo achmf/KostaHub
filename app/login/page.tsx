@@ -7,6 +7,9 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { GoatMark } from '@/components/GoatMark'
 import { KostaSpinner } from '@/components/KostaUI'
+import { InputPassword } from '@/components/ui/InputPassword'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 
 const palette = {
   cream: '#F2EDE0',
@@ -19,7 +22,10 @@ const palette = {
 
 export default function LoginPage() {
   const router = useRouter()
-  const [state, formAction, isPending] = useActionState(login, null)
+  const [state, formAction, isPending] = useActionState(
+    (lama: unknown, data: FormData) => panggilAksi(() => login(lama, data)),
+    null,
+  )
 
   // Handle server-side redirect signal (PENDING/REJECTED accounts)
   useEffect(() => {
@@ -99,21 +105,22 @@ export default function LoginPage() {
               }}
             >
               Selamat datang<br />
-              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>kembali.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochre }}>kembali.</span>
             </h1>
             <p
               className="mt-3 opacity-70"
               style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}
             >
-              Masuk ke dasbor multi-farm Anda.
+              Masuk ke dasbor peternakan Anda.
             </p>
           </div>
 
           {/* Form */}
-          <form action={formAction} className="p-6 sm:p-8 space-y-5">
+          <form onSubmit={kirimTanpaReset(formAction)} className="p-6 sm:p-8 space-y-5">
             {/* Error */}
             {state?.error && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="px-4 py-3 rounded-xl"
@@ -149,24 +156,8 @@ export default function LoginPage() {
                 name="email"
                 autoComplete="email"
                 required
-                placeholder="you@example.com"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={{
-                  background: 'rgba(13,20,15,0.03)',
-                  border: `1px solid ${palette.border}`,
-                  fontFamily: "'Inter',sans-serif",
-                  fontSize: 14,
-                  color: palette.ink,
-                  outline: 'none',
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = palette.ochre
-                  e.currentTarget.style.background = '#fff'
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = palette.border
-                  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
-                }}
+                placeholder="nama@email.com"
+                className={KELAS_KOLOM}
               />
             </div>
 
@@ -184,31 +175,7 @@ export default function LoginPage() {
               >
                 PASSWORD
               </label>
-              <input
-                id="login-password"
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={{
-                  background: 'rgba(13,20,15,0.03)',
-                  border: `1px solid ${palette.border}`,
-                  fontFamily: "'Inter',sans-serif",
-                  fontSize: 14,
-                  color: palette.ink,
-                  outline: 'none',
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = palette.ochre
-                  e.currentTarget.style.background = '#fff'
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = palette.border
-                  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
-                }}
-              />
+              <InputPassword id="login-password" name="password" placeholder="Password Anda" autoComplete="current-password" />
             </div>
 
             {/* Submit */}

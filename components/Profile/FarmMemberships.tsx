@@ -1,8 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Building2, CheckCircle2, Clock } from 'lucide-react'
+import { Building2, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { KostaCard, KostaSectionLabel, palette } from '@/components/KostaUI'
+import { formatTanggalWIB } from '@/lib/tanggal'
 import PaginationControl from '@/components/Admin/PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
 
@@ -12,6 +13,7 @@ interface Farm {
   id: string
   nama: string
   status: FarmStatus
+  rejectionReason: string | null
 }
 
 interface UserFarm {
@@ -23,7 +25,7 @@ interface FarmMembershipsProps {
   farms: UserFarm[]
 }
 
-const STATUS_CONFIG: Record<FarmStatus, { label: string; color: string; bg: string; Icon: React.FC<{ size?: number; style?: React.CSSProperties }> }> = {
+const STATUS_CONFIG: Record<FarmStatus | 'DITOLAK', { label: string; color: string; bg: string; Icon: React.FC<{ size?: number; style?: React.CSSProperties }> }> = {
   AKTIF: {
     label: 'Aktif',
     color: '#3F7A4E',
@@ -35,6 +37,12 @@ const STATUS_CONFIG: Record<FarmStatus, { label: string; color: string; bg: stri
     color: '#7A5118',
     bg: 'rgba(199,135,62,0.12)',
     Icon: Clock,
+  },
+  DITOLAK: {
+    label: 'Ditolak',
+    color: '#B5443B',
+    bg: 'rgba(181,68,59,0.10)',
+    Icon: XCircle,
   },
   DELETED: {
     label: 'Dihapus',
@@ -83,13 +91,9 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
           ) : (
             <div className="flex flex-col gap-2">
               {currentFarms.map(({ farm, assignedAt }) => {
-                const cfg = STATUS_CONFIG[farm.status] ?? STATUS_CONFIG.NONAKTIF
+                const cfg = STATUS_CONFIG[farm.status === 'NONAKTIF' && farm.rejectionReason ? 'DITOLAK' : farm.status] ?? STATUS_CONFIG.NONAKTIF
                 const StatusIcon = cfg.Icon
-                const assignedDate = new Date(assignedAt).toLocaleDateString('id-ID', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })
+                const assignedDate = formatTanggalWIB(new Date(assignedAt))
 
                 return (
                   <div
@@ -116,6 +120,11 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
                       <KostaSectionLabel className="mt-0.5">
                         Bergabung {assignedDate}
                       </KostaSectionLabel>
+                      {farm.status === 'NONAKTIF' && farm.rejectionReason && (
+                        <p className="mt-1 wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#B5443B' }}>
+                          Alasan: {farm.rejectionReason}
+                        </p>
+                      )}
                     </div>
                     <div
                       className="flex items-center gap-1.5 px-2.5 py-1 rounded-full shrink-0 ml-auto"

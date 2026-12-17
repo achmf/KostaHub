@@ -1,9 +1,11 @@
 import AdminDashboardClient from '@/components/Admin/AdminDashboardClient'
 import AdminAnalyticsClient from '@/components/Admin/AdminAnalyticsClient'
+import { getSession } from '@/lib/auth'
 import { getCachedAdminDashboard, getCachedAdminAnalytics } from '@/lib/cached-queries'
 
 export default async function AdminPage() {
-  const [dashboardData, analyticsData] = await Promise.all([
+  const [session, dashboardData, analyticsData] = await Promise.all([
+    getSession(),
     getCachedAdminDashboard(),
     getCachedAdminAnalytics(),
   ])
@@ -21,6 +23,7 @@ export default async function AdminPage() {
         inactiveFarms={dashboardData.inactiveFarms}
         highMortalityFarms={dashboardData.highMortalityFarms}
         recentPending={dashboardData.recentPending}
+        role={session?.role}
       />
       
       <div id="analytics" className="pt-6 border-t" style={{ borderColor: 'rgba(13,20,15,0.1)' }}>
@@ -28,7 +31,6 @@ export default async function AdminPage() {
           hewanPerFarm={analyticsData.hewanPerFarm}
           reproduksiPerFarm={analyticsData.reproduksiPerFarm}
           distribusiUmur={analyticsData.distribusiUmur}
-          topDiagnosa={analyticsData.topDiagnosa}
           kategoriMedisData={analyticsData.kategoriMedisData}
           hideHeader={true}
         />
