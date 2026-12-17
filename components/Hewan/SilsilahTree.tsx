@@ -76,8 +76,8 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
                 background: 'transparent',
                 border: 'none',
                 cursor: 'pointer',
-                padding: '4px',
-                margin: '-4px', // Increase hit area
+                padding: '12px',
+                margin: '-12px', // Increase hit area
                 borderRadius: '6px',
                 display: 'flex',
                 alignItems: 'center',

@@ -195,7 +195,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
                   </td>
                   <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{formatAngka(f.hewan)}</td>
                   <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{f.members}</td>
-                  <td style={{ padding: '8px 10px', opacity: 0.7, fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
+                  <td style={{ padding: '8px 10px', opacity: 0.7, whiteSpace: 'nowrap', fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                     {formatTanggalWIB(new Date(f.createdAt))}
                   </td>
                 </tr>

@@ -197,7 +197,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                         >
                           {user.name.charAt(0).toUpperCase()}
                         </div>
-                        <div>
+                        <div className="min-w-0 max-w-[260px] wrap-anywhere">
                           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500, color: palette.ink }}>
                             {user.name}
                           </div>
@@ -242,7 +242,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                     </td>
 
                     {/* Bergabung */}
-                    <td className="px-5 py-4">
+                    <td className="px-5 py-4 whitespace-nowrap">
                       <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                         {formatTanggalWIB(user.createdAt)}
                       </span>
@@ -250,7 +250,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
 
                     {/* Aksi */}
                     <td className="px-5 py-4">
-                      {user.id !== session?.id && <div className="flex flex-col items-start"><ResetPasswordButton user={user} />{(user.role === 'OWNER' || user.role === 'PETUGAS') && <ChangeRoleButton user={{ ...user, role: user.role }} />}{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
+                      {user.id !== session?.id && <div className="flex flex-col items-start whitespace-nowrap"><ResetPasswordButton user={user} />{(user.role === 'OWNER' || user.role === 'PETUGAS') && <ChangeRoleButton user={{ ...user, role: user.role }} />}{user.role !== 'SUPER_ADMIN' && <DeleteUserButton user={user} />}</div>}
                     </td>
                   </tr>
                 )

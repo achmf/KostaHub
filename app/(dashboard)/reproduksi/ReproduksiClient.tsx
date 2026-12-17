@@ -36,14 +36,16 @@ type ReproduksiRow = {
 function StatusCell({ r, canEdit, onCatat }: { r: ReproduksiRow; canEdit: boolean; onCatat: () => void }) {
   return (
     <div className="flex flex-col items-start gap-1.5">
-      <StatusBadge status={r.status} />
+      <div className="flex items-center gap-1">
+        <StatusBadge status={r.status} />
+        {r.status !== 'LAHIR' && canEdit && (
+          <HapusRecordButton id={r.id} action={hapusReproduksi} label="data kehamilan" />
+        )}
+      </div>
       {r.status === 'LAHIR' && r.anakTag && (
         <div className="opacity-60 break-all" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
           Anak: {r.anakTag}
         </div>
-      )}
-      {r.status !== 'LAHIR' && canEdit && (
-        <HapusRecordButton id={r.id} action={hapusReproduksi} label="data kehamilan" />
       )}
       {r.status === 'HAMIL' && canEdit && (
         <button
