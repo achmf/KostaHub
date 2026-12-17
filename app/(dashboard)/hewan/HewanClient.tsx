@@ -231,7 +231,7 @@ export function HewanClient({
                     )}
                     <div className="min-w-0">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5 }}>{h.nama || 'Tanpa Nama'}</div>
-                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                         {h.tag}
                       </div>
                     </div>
@@ -247,12 +247,12 @@ export function HewanClient({
                   <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }} className="bg-black/5 px-2 py-0.5 rounded">
                     {h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}
                   </div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }} className="bg-black/5 px-2 py-0.5 rounded">
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} className="bg-black/5 px-2 py-0.5 rounded">
                     {new Date(h.tanggalLahir).toLocaleDateString('id-ID')}
                   </div>
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>
                     {h.berat ?? '—'}
-                    <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+                    <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}> kg</span>
                   </div>
                   {isSuperAdmin && (
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }} className="text-gray-500">
@@ -288,9 +288,9 @@ export function HewanClient({
             background: 'rgba(13,20,15,0.03)',
             borderBottom: `1px solid ${palette.border}`,
             fontFamily: "'JetBrains Mono',monospace",
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            color: 'rgba(13,20,15,0.55)',
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: 'rgba(13,20,15,0.65)',
           }}
         >
           <div>HEWAN</div>
@@ -334,7 +334,7 @@ export function HewanClient({
                 )}
                 <div className="min-w-0">
                   <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5 }}>{h.nama || 'Tanpa Nama'}</div>
-                  <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                  <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                     {h.tag}
                   </div>
                 </div>
@@ -347,12 +347,12 @@ export function HewanClient({
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>
                 {h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}
               </div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
                 {new Date(h.tanggalLahir).toLocaleDateString('id-ID')}
               </div>
               <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>
                 {h.berat ?? '—'}
-                <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+                <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}> kg</span>
               </div>
               {isSuperAdmin && (
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>

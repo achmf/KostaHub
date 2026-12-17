@@ -112,7 +112,7 @@ export default function NotificationDropdown() {
             className="absolute top-0 right-0 flex items-center justify-center rounded-full text-white"
             style={{
               background: '#E25E3E', // a bit more poppy red/orange for alert
-              fontSize: 10,
+              fontSize: 11,
               fontFamily: "'JetBrains Mono', monospace",
               fontWeight: 600,
               minWidth: 16,
@@ -182,7 +182,7 @@ export default function NotificationDropdown() {
                           <span className="font-semibold truncate" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ochreSoft }}>
                             {notif.title}
                           </span>
-                          <span className="shrink-0" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5 }}>
+                          <span className="shrink-0" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5 }}>
                             {timeAgo(notif.tanggal)}
                           </span>
                         </div>

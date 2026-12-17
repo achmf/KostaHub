@@ -39,7 +39,7 @@ import { usePagination } from '@/hooks/usePagination'
 const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   ochreSoft: '#E2B883',
   ink: '#0D140F',
   border: 'rgba(13,20,15,0.09)',
@@ -108,7 +108,7 @@ const fadeUp = {
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div
-      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 4 }}
+      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 4 }}
     >
       {children}
     </div>
@@ -129,7 +129,7 @@ const tooltipStyle = {
   contentStyle: { backgroundColor: palette.ink, color: '#fff', fontFamily: "'Inter',sans-serif", fontSize: 12, borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' },
   itemStyle: { color: '#ffffff' },
   labelStyle: { color: 'rgba(255,255,255,0.6)', fontFamily: "'Inter',sans-serif", fontSize: 12, marginBottom: 4 },
-  cursor: { fill: 'rgba(13,20,15,0.03)' },
+  cursor: { fill: 'rgba(13,20,15,0.65)' },
 }
 
 // ChartLegend — unified legend outside scroll areas
@@ -157,7 +157,7 @@ function TrendBadge({ delta, invertedDanger = false }: { delta: number; inverted
   return (
     <span
       className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full"
-      style={{ background: bg, color, fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.05em' }}
+      style={{ background: bg, color, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}
     >
       <Icon size={9} />
       {delta > 0 ? '+' : ''}{delta}%
@@ -188,7 +188,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
           </div>
         ))}
         {isFarmComparison && (
-          <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.1)', fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(255,255,255,0.8)' }}>
+          <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.1)', fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(255,255,255,0.8)' }}>
             <span style={{ color: palette.ochreSoft, fontWeight: 500 }}>Beban:</span> {ratio > 0 ? `${ratio} ekor / staf` : 'Tidak ada staf aktif'}
           </div>
         )}
@@ -218,7 +218,7 @@ export default function AdminDashboardClient({
       value: stats.totalFarm,
       sub: `${stats.farmAktif} aktif`,
       icon: Building2,
-      color: palette.ochre,
+      color: palette.ochreText,
       bg: 'rgba(199,135,62,0.10)',
       href: '/admin/farms',
       trendKey: 'farm' as const,
@@ -262,7 +262,7 @@ export default function AdminDashboardClient({
       value: `${stats.birthSuccessRate}%`,
       sub: `${stats.totalHamil} sedang hamil`,
       icon: Dna,
-      color: palette.ochre,
+      color: palette.ochreText,
       bg: 'rgba(199,135,62,0.08)',
       href: '#analytics',
       trendKey: null,
@@ -290,13 +290,13 @@ export default function AdminDashboardClient({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
           KOSTAHUB — MONITORING REGIONAL
         </div>
         <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.6rem, 3vw, 2.2rem)', fontWeight: 400, letterSpacing: '-0.025em', lineHeight: 1.1 }}>
-          Dashboard <span style={{ fontStyle: 'italic', color: palette.ochre }}>Administrasi</span>
+          Dashboard <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Administrasi</span>
         </h1>
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.55)', marginTop: 6 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 6 }}>
           Ringkasan status seluruh peternakan di wilayah Anda.
         </p>
       </motion.div>
@@ -327,15 +327,15 @@ export default function AdminDashboardClient({
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(22px, 6vw, 28px)', fontWeight: 400, color: palette.ink, lineHeight: 1 }}>
                     {card.value}
                   </div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.5)', marginTop: 6 }}>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginTop: 6 }}>
                     {card.label.toUpperCase()}
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-2 mt-2">
-                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.45)' }}>
+                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                       {card.sub}
                     </div>
                     {trendData2 && (
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.35)' }}>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                         +{trendData2.curr} bln ini
                       </div>
                     )}
@@ -375,8 +375,8 @@ export default function AdminDashboardClient({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} vertical={true} />
-                  <XAxis dataKey="label" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} dy={10} />
-                  <YAxis tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} dx={-10} />
+                  <XAxis dataKey="label" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} dy={10} />
+                  <YAxis tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} dx={-10} />
                   <Tooltip
                     content={<CustomTooltip />}
                     cursor={{ stroke: 'rgba(13,20,15,0.1)', strokeWidth: 1, strokeDasharray: '3 3' }}
@@ -413,7 +413,7 @@ export default function AdminDashboardClient({
                       <Flame size={11} style={{ color: palette.danger, flexShrink: 0 }} />
                       <span className="min-w-0 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }}>{f.nama}</span>
                     </div>
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: palette.danger, fontWeight: 600 }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.danger, fontWeight: 600 }}>
                       {f.mortalityRate}%
                     </span>
                   </Link>
@@ -441,7 +441,7 @@ export default function AdminDashboardClient({
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 600, color: palette.ink, marginBottom: 2 }}>
                       Status Regional Normal
                     </div>
-                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.6)', lineHeight: 1.4 }}>
+                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', lineHeight: 1.4 }}>
                       Tidak ada farm yang memerlukan perhatian khusus saat ini. Semua parameter terpantau aman.
                     </div>
                   </div>
@@ -461,7 +461,7 @@ export default function AdminDashboardClient({
                       <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }}>
                         {alert.nama}
                       </div>
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: palette.danger, letterSpacing: '0.05em' }}>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.danger, letterSpacing: '0.05em' }}>
                         {alert.reason}
                       </div>
                     </div>
@@ -480,7 +480,7 @@ export default function AdminDashboardClient({
                   <div key={u.id} className="flex items-center gap-2.5">
                     <div
                       className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                      style={{ background: 'rgba(199,135,62,0.15)', color: palette.ochre, fontFamily: "'Fraunces',serif", fontSize: 12 }}
+                      style={{ background: 'rgba(199,135,62,0.15)', color: palette.ochreText, fontFamily: "'Fraunces',serif", fontSize: 12 }}
                     >
                       {u.name.charAt(0).toUpperCase()}
                     </div>
@@ -488,7 +488,7 @@ export default function AdminDashboardClient({
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }} className="truncate">
                         {u.name}
                       </div>
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.5)' }} className="truncate">
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }} className="truncate">
                         {u.email}
                       </div>
                     </div>
@@ -498,7 +498,7 @@ export default function AdminDashboardClient({
               <Link
                 href="/admin/approvals"
                 className="mt-3.5 flex items-center justify-center gap-1.5 py-2.5 sm:py-2 rounded-lg w-full text-center transition-colors hover:bg-black/5"
-                style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochre, border: `1px solid rgba(199,135,62,0.3)` }}
+                style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochreText, border: `1px solid rgba(199,135,62,0.3)` }}
               >
                 Lihat semua <ArrowUpRight size={12} />
               </Link>
@@ -533,7 +533,7 @@ export default function AdminDashboardClient({
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500, color: palette.ink }} className="truncate">
                       {f.nama}
                     </div>
-                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: palette.ochre }}>
+                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.ochreText }}>
                       {f.reason}
                     </div>
                   </div>
@@ -593,13 +593,13 @@ export default function AdminDashboardClient({
                     <ResponsiveContainer width="100%" height={chartHeight}>
                       <BarChart data={sorted} layout="vertical" margin={{ top: 0, right: 40, left: 0, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} vertical={true} />
-                        <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} />
-                        <YAxis dataKey="shortName" type="category" width={100} tick={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, fill: 'rgba(13,20,15,0.7)' }} axisLine={false} tickLine={false} />
+                        <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
+                        <YAxis dataKey="shortName" type="category" width={100} tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} axisLine={false} tickLine={false} />
                         <Tooltip
                           content={<CustomTooltip />}
-                          cursor={{ fill: 'rgba(13,20,15,0.03)' }}
+                          cursor={{ fill: 'rgba(13,20,15,0.65)' }}
                         />
-                        <Bar dataKey="hewan" name="Hewan" fill={palette.ochre} radius={[0, 4, 4, 0]} barSize={14} label={{ position: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.5)' }} />
+                        <Bar dataKey="hewan" name="Hewan" fill={palette.ochre} radius={[0, 4, 4, 0]} barSize={14} label={{ position: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} />
                         <Bar dataKey="user" name="Staf" fill="rgba(199,135,62,0.3)" radius={[0, 4, 4, 0]} barSize={14} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -609,7 +609,7 @@ export default function AdminDashboardClient({
                   )}
                 </div>
                 {needsScroll && (
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.3)', textAlign: 'center', marginTop: 4 }}>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', textAlign: 'center', marginTop: 4 }}>
                     ↕ scroll · {sorted.length} farm
                   </div>
                 )}
@@ -662,7 +662,7 @@ export default function AdminDashboardClient({
                             <div className="w-2.5 h-2.5 rounded-full" style={{ background: CHART_COLORS[idx % CHART_COLORS.length] }} />
                             <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.7)' }}>{k.name}</span>
                           </div>
-                          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.ink, fontWeight: 500 }}>
+                          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: palette.ink, fontWeight: 500 }}>
                             {k.value}
                           </span>
                         </div>
@@ -672,7 +672,7 @@ export default function AdminDashboardClient({
                 )
               })()
             ) : (
-              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
+              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>
                 Belum ada data
               </div>
             )}
@@ -690,7 +690,7 @@ export default function AdminDashboardClient({
               Penyakit paling umum di seluruh wilayah
             </div>
             {topDiagnosa.length === 0 ? (
-              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>Belum ada rekam medis.</div>
+              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>Belum ada rekam medis.</div>
             ) : (
               <ResponsiveContainer width="100%" height={Math.max(260, topDiagnosa.length * 44)}>
                 <BarChart
@@ -699,12 +699,12 @@ export default function AdminDashboardClient({
                   margin={{ top: 0, right: 40, left: 0, bottom: 0 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} />
-                  <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} />
+                  <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={140}
-                    tick={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, fill: 'rgba(13,20,15,0.7)' }}
+                    tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -712,7 +712,7 @@ export default function AdminDashboardClient({
                     {...tooltipStyle}
                     formatter={(val) => [`${val} kasus`, 'Frekuensi']}
                   />
-                  <Bar dataKey="count" name="Kasus" fill={palette.ochre} radius={[0, 4, 4, 0]} barSize={14} label={{ position: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.5)' }}>
+                  <Bar dataKey="count" name="Kasus" fill={palette.ochre} radius={[0, 4, 4, 0]} barSize={14} label={{ position: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }}>
                     {topDiagnosa.map((_, idx) => (
                       <Cell 
                         key={idx} 
@@ -737,7 +737,7 @@ export default function AdminDashboardClient({
                   Semua farm di sistem
                 </div>
               </div>
-              <Link href="/admin/farms" className="shrink-0 flex items-center min-h-10" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochre }}>
+              <Link href="/admin/farms" className="shrink-0 flex items-center min-h-10" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochreText }}>
                 Lihat semua →
               </Link>
             </div>
@@ -763,7 +763,7 @@ export default function AdminDashboardClient({
                         <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500, color: palette.ink }}>
                           {f.namaPanjang}
                         </div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: f.status === 'AKTIF' ? palette.moss : palette.danger, letterSpacing: '0.08em' }}>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: f.status === 'AKTIF' ? palette.moss : palette.danger, letterSpacing: '0.08em' }}>
                           {f.status}
                         </div>
                       </div>
@@ -772,11 +772,11 @@ export default function AdminDashboardClient({
                       {/* Health Score */}
                       <div className="text-right">
                         <div style={{ fontFamily: "'Fraunces',serif", fontSize: 14, color: scoreColor }}>{score}%</div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: 'rgba(13,20,15,0.4)' }}>health</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>health</div>
                       </div>
                       <div className="text-right">
                         <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{f.hewan}</div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: 'rgba(13,20,15,0.4)' }}>hewan</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>hewan</div>
                       </div>
                       <ArrowUpRight size={13} style={{ color: 'rgba(13,20,15,0.2)', transition: 'color 0.2s' }} className="group-hover:text-ochre" />
                     </div>

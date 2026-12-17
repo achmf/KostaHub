@@ -13,7 +13,7 @@ const palette = {
   cream: '#F2EDE0',
   border: 'rgba(13,20,15,0.10)',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   forest: '#1B2A1F',
 }
 
@@ -53,7 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <GoatMark className="w-6 h-6 shrink-0" />
               <div className="min-w-0 leading-tight">
                 <div style={{ fontFamily: "'Fraunces',serif", fontWeight: 600 }}>KostaHub</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.ochre }}>ADMIN</div>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.ochreText }}>ADMIN</div>
               </div>
             </div>
             {/* Desktop breadcrumb */}
@@ -61,19 +61,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <span
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.15em',
-                  color: 'rgba(13,20,15,0.4)',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
+                  color: 'rgba(13,20,15,0.65)',
                 }}
               >
                 ADMIN
               </span>
-              <span style={{ color: 'rgba(13,20,15,0.3)', fontSize: 12 }}>/</span>
+              <span style={{ color: 'rgba(13,20,15,0.65)', fontSize: 12 }}>/</span>
               <span
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.15em',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
                   color: 'rgba(13,20,15,0.7)',
                 }}
               >
@@ -98,7 +98,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                     background: '#B5443B',
                     color: '#fff',
                     fontFamily: "'JetBrains Mono',monospace",
-                    fontSize: 8,
+                    fontSize: 11,
                     width: 16,
                     height: 16,
                     fontWeight: 700,

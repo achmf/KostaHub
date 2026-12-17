@@ -10,7 +10,7 @@ import { usePagination } from '@/hooks/usePagination'
 
 const palette = {
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   forest: '#1B2A1F',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -68,13 +68,13 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
     <div>
       {/* Header */}
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: palette.muted, marginBottom: 6 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 6 }}>
           BACKOFFICE
         </div>
         <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
-          Pengumuman <span style={{ fontStyle: 'italic', color: palette.ochre }}>Sistem</span>
+          Pengumuman <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Sistem</span>
         </h1>
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.6)', marginTop: 4 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
           Kirim pengumuman ke seluruh farm aktif. Pesan akan muncul di notifikasi owner.
         </p>
       </motion.div>
@@ -94,7 +94,7 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
                 <Megaphone size={15} style={{ color: palette.ochre }} />
               </div>
               <div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.muted }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted }}>
                   BUAT PENGUMUMAN
                 </div>
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500, color: palette.ink }}>
@@ -107,7 +107,7 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
               <div>
                 <label
                   htmlFor="ann-title"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.muted, display: 'block', marginBottom: 6 }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, display: 'block', marginBottom: 6 }}
                 >
                   JUDUL PENGUMUMAN
                 </label>
@@ -135,7 +135,7 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
               <div>
                 <label
                   htmlFor="ann-message"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.muted, display: 'block', marginBottom: 6 }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, display: 'block', marginBottom: 6 }}
                 >
                   ISI PENGUMUMAN
                 </label>
@@ -159,7 +159,7 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
                   onFocus={(e) => { e.currentTarget.style.borderColor = palette.ochre; e.currentTarget.style.background = '#fff' }}
                   onBlur={(e) => { e.currentTarget.style.borderColor = palette.border; e.currentTarget.style.background = 'rgba(13,20,15,0.03)' }}
                 />
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: palette.muted, textAlign: 'right', marginTop: 4 }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.muted, textAlign: 'right', marginTop: 4 }}>
                   {message.length}/500
                 </div>
               </div>
@@ -193,7 +193,7 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
           transition={{ delay: 0.15 }}
         >
           <div className="rounded-2xl p-6" style={{ background: '#fff', border: `1px solid ${palette.border}` }}>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: palette.muted, marginBottom: 16 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 16 }}>
               RIWAYAT PENGUMUMAN ({history.length})
             </div>
             {history.length === 0 ? (
@@ -224,7 +224,7 @@ export default function AdminAnnouncementsClient({ history, userRole }: { histor
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-3" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.35)', letterSpacing: '0.05em' }}>
+                    <div className="flex items-center gap-1.5 mt-3" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.05em' }}>
                       <Clock size={9} />
                       {timeAgo(item.createdAt)}
                     </div>

@@ -18,13 +18,13 @@ export default function AdminFarmsHeader({
     <>
       <div className="mb-8 flex items-start sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
             MANAJEMEN FARM
           </div>
           <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
-            Semua <span style={{ fontStyle: 'italic', color: palette.ochre }}>Farm</span>
+            Semua <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Farm</span>
           </h1>
-          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Daftar semua peternakan yang terdaftar di sistem.
           </p>
         </div>

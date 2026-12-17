@@ -12,7 +12,7 @@ import { DatePickerField } from '@/components/ui/DatePickerField'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { penjualanSchema } from '@/lib/validations/transaksi.schema'
 
-const labelStyle = { fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8 } as const
+const labelStyle = { fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 } as const
 const inputStyle = {
   background: 'rgba(13,20,15,0.03)',
   border: '1px solid rgba(13,20,15,0.12)',
@@ -84,7 +84,7 @@ export function CatatPenjualanModal({ hewanId, hewanNama, hewanTag, onClose }: P
                 <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, lineHeight: 1.1, marginTop: 4 }}>
                   {hewanNama}
                 </div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.65, marginTop: 4 }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.65, marginTop: 4 }}>
                   {hewanTag}
                 </div>
               </div>

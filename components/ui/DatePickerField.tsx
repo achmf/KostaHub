@@ -147,7 +147,7 @@ function SingleCalendar({
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center mb-1">
         {['M', 'S', 'S', 'R', 'K', 'J', 'S'].map((d, i) => (
-          <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.4 }}>
+          <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>
             {d}
           </div>
         ))}
@@ -173,7 +173,7 @@ function SingleCalendar({
                 )}
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 11,
+                  fontSize: 12,
                   background: isSel ? palette.ink : 'transparent',
                   color: isSel ? palette.cream : palette.ink,
                   fontWeight: isSel ? 500 : 400,

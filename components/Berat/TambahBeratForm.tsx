@@ -19,8 +19,8 @@ const inputStyle: React.CSSProperties = {
   padding: '12px 16px', width: '100%', outline: 'none', color: palette.ink,
 }
 const labelStyle: React.CSSProperties = {
-  fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em',
-  color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8,
+  fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em',
+  color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8,
 }
 
 type HewanOption = { id: string; tag: string; nama: string | null }
@@ -41,7 +41,7 @@ export function TambahBeratForm({ hewanList, defaultHewanId }: { hewanList: Hewa
       <div className="rounded-3xl overflow-hidden" style={{ background: '#fff', border: `1px solid ${palette.border}` }}>
         <div className="px-5 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-6" style={{ background: palette.forest, color: palette.cream }}>
           <KostaSectionLabel>
-            <span style={{ color: 'rgba(242,237,224,0.55)' }}>BERAT BADAN · CATAT</span>
+            <span style={{ color: 'rgba(242,237,224,0.65)' }}>BERAT BADAN · CATAT</span>
           </KostaSectionLabel>
           <h1 className="mt-2" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(26px, 7vw, 32px)', letterSpacing: '-0.025em', lineHeight: 1.05 }}>
             Catat Penimbangan

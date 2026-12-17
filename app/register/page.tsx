@@ -18,7 +18,7 @@ const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -33,9 +33,9 @@ function LabelKolom({ id, label, icon: Icon, required }: { id: string; label: st
       className="flex items-center gap-1.5 mb-2"
       style={{
         fontFamily: "'JetBrains Mono',monospace",
-        fontSize: 10,
-        letterSpacing: '0.15em',
-        color: 'rgba(13,20,15,0.55)',
+        fontSize: 11,
+        letterSpacing: '0.08em',
+        color: 'rgba(13,20,15,0.65)',
       }}
     >
       <Icon size={12} style={{ opacity: 0.6 }} />
@@ -159,7 +159,7 @@ export default function RegisterPage() {
         >
           {/* Header */}
           <div className="p-6 sm:p-8" style={{ background: palette.forest, color: palette.cream }}>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.2em', opacity: 0.6 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6 }}>
               BUAT AKUN OWNER
             </div>
             <h1
@@ -167,7 +167,7 @@ export default function RegisterPage() {
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.6rem, 3.5vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Mulai kelola{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochre }}>farm Anda.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>farm Anda.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}>
               Daftarkan akun, lalu tambahkan farm Anda. Setiap farm akan diverifikasi oleh admin sebelum aktif.
@@ -244,7 +244,7 @@ export default function RegisterPage() {
                 border: `1px solid rgba(27,42,31,0.1)`,
                 fontFamily: "'Inter',sans-serif",
                 fontSize: 13,
-                color: 'rgba(13,20,15,0.6)',
+                color: 'rgba(13,20,15,0.65)',
                 lineHeight: 1.6,
               }}
             >
@@ -277,9 +277,9 @@ export default function RegisterPage() {
             </button>
 
             {/* Login link */}
-            <div className="text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+            <div className="text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
               Sudah punya akun?{' '}
-              <Link href="/login" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochre, fontWeight: 500 }}>
+              <Link href="/login" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochreText, fontWeight: 500 }}>
                 Masuk
               </Link>
             </div>

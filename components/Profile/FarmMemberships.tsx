@@ -62,7 +62,7 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
               Farm Terhubung
             </div>
           </div>
-          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Daftar farm yang terhubung dengan akun Anda.
           </div>
         </div>
@@ -75,7 +75,7 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
                 fontFamily: "'Fraunces',serif",
                 fontSize: 16,
                 fontStyle: 'italic',
-                color: 'rgba(13,20,15,0.35)',
+                color: 'rgba(13,20,15,0.65)',
               }}
             >
               Belum ada farm yang terhubung.
@@ -125,7 +125,7 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
                       <span
                         style={{
                           fontFamily: "'JetBrains Mono',monospace",
-                          fontSize: 10,
+                          fontSize: 11,
                           letterSpacing: '0.06em',
                           color: cfg.color,
                         }}

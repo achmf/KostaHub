@@ -6,7 +6,7 @@ import Link from 'next/link'
 
 const palette = {
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.09)',
   forest: '#1B2A1F',
   moss: '#3F5B3A',
@@ -87,13 +87,13 @@ export default async function AdminLaporanPage() {
       {/* Header */}
       <div className="mb-8 flex items-start justify-between flex-wrap gap-4">
         <div>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
             LAPORAN RESMI
           </div>
           <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
-            Laporan <span style={{ fontStyle: 'italic', color: palette.ochre }}>Regional</span>
+            Laporan <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Regional</span>
           </h1>
-          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Data diperbarui otomatis dari sistem. Terakhir: {tanggalLaporan}
           </p>
         </div>
@@ -111,7 +111,7 @@ export default async function AdminLaporanPage() {
 
       {/* Ringkasan Eksekutif */}
       <div className="rounded-2xl p-6 mb-6" style={{ background: palette.forest, color: '#F2EDE0' }}>
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', opacity: 0.6, marginBottom: 8 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6, marginBottom: 8 }}>
           RINGKASAN EKSEKUTIF
         </div>
         <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, fontWeight: 400, marginBottom: 16 }}>
@@ -130,7 +130,7 @@ export default async function AdminLaporanPage() {
             return (
               <div key={s.label}>
                 <div style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 400 }}>{s.value}</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', opacity: 0.55, marginTop: 4 }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55, marginTop: 4 }}>
                   {s.label.toUpperCase()}
                 </div>
               </div>
@@ -142,7 +142,7 @@ export default async function AdminLaporanPage() {
       {/* Table Laporan per Farm */}
       <div className="rounded-2xl overflow-hidden mb-6" style={{ border: `1px solid ${palette.border}`, background: '#fff' }}>
         <div className="px-6 py-4" style={{ borderBottom: `1px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.45)' }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
             DATA DETAIL PER FARM
           </div>
         </div>
@@ -154,7 +154,7 @@ export default async function AdminLaporanPage() {
                   <th
                     key={col}
                     className="text-left px-4 py-3"
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', color: 'rgba(13,20,15,0.45)', fontWeight: 400, whiteSpace: 'nowrap' }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', fontWeight: 400, whiteSpace: 'nowrap' }}
                   >
                     {col.toUpperCase()}
                   </th>
@@ -169,7 +169,7 @@ export default async function AdminLaporanPage() {
                   className="hover:bg-black/[0.015] transition-colors"
                 >
                   <td className="px-4 py-3.5">
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.4)' }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                       {String(i + 1).padStart(2, '0')}
                     </span>
                   </td>
@@ -178,7 +178,7 @@ export default async function AdminLaporanPage() {
                       {farm.nama}
                     </div>
                     {farm.alamat && (
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.45)' }}>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                         {farm.alamat}
                       </div>
                     )}
@@ -190,7 +190,7 @@ export default async function AdminLaporanPage() {
                         background: farm.status === 'AKTIF' ? 'rgba(63,91,58,0.10)' : 'rgba(181,68,59,0.08)',
                         color: farm.status === 'AKTIF' ? palette.moss : palette.danger,
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 8,
+                        fontSize: 11,
                         letterSpacing: '0.08em',
                       }}
                     >
@@ -201,7 +201,7 @@ export default async function AdminLaporanPage() {
                     <span style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{farm.aktif}</span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
-                    <span style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: farm.mati > 0 ? palette.danger : 'rgba(13,20,15,0.4)' }}>
+                    <span style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: farm.mati > 0 ? palette.danger : 'rgba(13,20,15,0.65)' }}>
                       {farm.mati}
                     </span>
                   </td>
@@ -216,13 +216,13 @@ export default async function AdminLaporanPage() {
                       fontFamily: "'JetBrains Mono',monospace",
                       fontSize: 12,
                       fontWeight: 600,
-                      color: farm.mortalityRate > 15 ? palette.danger : farm.mortalityRate > 7 ? palette.ochre : palette.moss,
+                      color: farm.mortalityRate > 15 ? palette.danger : farm.mortalityRate > 7 ? palette.ochreText : palette.moss,
                     }}>
                       {farm.mortalityRate}%
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: 'rgba(13,20,15,0.6)' }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                       {farm._count.members}
                     </span>
                   </td>
@@ -233,7 +233,7 @@ export default async function AdminLaporanPage() {
             <tfoot>
               <tr style={{ borderTop: `2px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
                 <td className="px-4 py-3.5" colSpan={3}>
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: 'rgba(13,20,15,0.5)' }}>
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     TOTAL — {farmDetailList.length} FARM
                   </span>
                 </td>
@@ -259,7 +259,7 @@ export default async function AdminLaporanPage() {
                 </td>
                 <td className="px-4 py-3.5" />
                 <td className="px-4 py-3.5 text-center">
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, fontWeight: 500, color: 'rgba(13,20,15,0.6)' }}>
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, fontWeight: 500, color: 'rgba(13,20,15,0.65)' }}>
                     {farmDetailList.reduce((s, f) => s + f._count.members, 0)}
                   </span>
                 </td>

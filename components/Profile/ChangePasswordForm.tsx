@@ -32,7 +32,7 @@ export function ChangePasswordForm({ identitas }: { identitas: { name: string; e
               Ganti Password
             </div>
           </div>
-          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Masukkan password saat ini untuk mengubah password baru.
           </div>
         </div>

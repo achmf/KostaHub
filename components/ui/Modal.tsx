@@ -67,7 +67,7 @@ export function Modal({ open, onClose, title, description, maxWidth = 'md', chil
                   {title}
                 </h2>
                 {description && (
-                  <p className="text-[13px] mt-1" style={{ fontFamily: "'Inter',sans-serif", color: 'rgba(13,20,15,0.55)' }}>
+                  <p className="text-[13px] mt-1" style={{ fontFamily: "'Inter',sans-serif", color: 'rgba(13,20,15,0.65)' }}>
                     {description}
                   </p>
                 )}

@@ -125,9 +125,9 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
               <div
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.2em',
-                  color: 'rgba(13,20,15,0.4)',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
+                  color: 'rgba(13,20,15,0.65)',
                 }}
               >
                 TAMBAH STAFF BARU
@@ -150,7 +150,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     <User size={12} style={{ opacity: 0.6 }} />NAMA <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <input
@@ -164,7 +164,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                   <PesanKolom salah={validasi.salah} nama="name" />
                 </div>
                 <div>
-                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     <Mail size={12} style={{ opacity: 0.6 }} />EMAIL <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <input
@@ -179,7 +179,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                   <PesanKolom salah={validasi.salah} nama="email" />
                 </div>
                 <div>
-                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     <Lock size={12} style={{ opacity: 0.6 }} />PASSWORD <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <InputPassword id="staff-password" name="password" placeholder="Password sementara" syarat onLengkap={setLengkap} />
@@ -189,7 +189,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                   </p>
                 </div>
                 <div>
-                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                  <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     ROLE <span style={{ color: '#B5443B' }}>*</span>
                   </label>
                   <Select name="role" required defaultValue="PETUGAS">
@@ -211,7 +211,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                <label className="flex items-center gap-1.5 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                   <Phone size={12} style={{ opacity: 0.6 }} />NO. TELEPON
                 </label>
                 <input
@@ -293,12 +293,12 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     <span className="min-w-0 wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>{s.name}</span>
                     <span
                       className="px-2 py-0.5 rounded-full"
-                      style={{ background: roleInfo.bg, color: roleInfo.color, fontSize: 10, fontWeight: 500 }}
+                      style={{ background: roleInfo.bg, color: roleInfo.color, fontSize: 11, fontWeight: 500 }}
                     >
                       {roleInfo.label}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)' }}>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                     <span className="flex items-center gap-1 min-w-0"><Mail size={10} className="shrink-0" /><span className="truncate">{s.email}</span></span>
                     {s.phone && <span className="flex items-center gap-1"><Phone size={10} />{s.phone}</span>}
                   </div>
@@ -320,7 +320,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                     </button>
                     <div
                       className="p-2 rounded-lg transition-all hover:bg-gray-100"
-                      style={{ color: 'rgba(13,20,15,0.5)' }}
+                      style={{ color: 'rgba(13,20,15,0.65)' }}
                       title="Lihat Profil"
                     >
                       <ChevronRight size={16} />

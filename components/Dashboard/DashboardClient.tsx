@@ -150,7 +150,7 @@ function RangeCalendar({
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center mb-1">
         {['M', 'S', 'S', 'R', 'K', 'J', 'S'].map((d, i) => (
-          <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.4 }}>
+          <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>
             {d}
           </div>
         ))}
@@ -177,7 +177,7 @@ function RangeCalendar({
               )}
               <button
                 onClick={() => selectDate(d)}
-                className="relative z-10 w-full aspect-square sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer hover:bg-black/5 text-[13px] sm:text-[11px]"
+                className="relative z-10 w-full aspect-square sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer hover:bg-black/5 text-[13px] sm:text-[12px]"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
                   background: active ? palette.ink : 'transparent',
@@ -247,13 +247,13 @@ function ChartFilter({
                 setShowCustom(false)
                 onChange({ type: 'preset', months: p.months })
               }}
-              className="cursor-pointer h-10 flex-1 px-1 whitespace-nowrap text-[11px] sm:h-auto sm:flex-initial sm:px-2.5 sm:py-1 sm:text-[9.5px] rounded-full transition-all hover:bg-black/5"
+              className="cursor-pointer h-10 flex-1 px-1 whitespace-nowrap text-[12px] sm:h-auto sm:flex-initial sm:px-2.5 sm:py-1 sm:text-[11px] rounded-full transition-all hover:bg-black/5"
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
                 letterSpacing: '0.08em',
                 border: `1px solid ${active ? palette.ink : palette.border}`,
                 background: active ? palette.ink : 'transparent',
-                color: active ? palette.cream : 'rgba(13,20,15,0.5)',
+                color: active ? palette.cream : 'rgba(13,20,15,0.65)',
               }}
             >
               {p.label}
@@ -299,12 +299,12 @@ function ChartFilter({
           >
             <div className="flex items-center gap-4 px-2 pt-1">
               <div className="flex-1 flex flex-col">
-                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.5, marginBottom: 2 }}>MULAI</span>
+                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>MULAI</span>
                 <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink, fontWeight: tempStart ? 500 : 400 }}>{tempStart || 'Pilih tanggal'}</span>
               </div>
               <div className="w-4 border-t border-dashed border-ink opacity-30" />
               <div className="flex-1 flex flex-col text-right">
-                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.5, marginBottom: 2 }}>SELESAI</span>
+                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>SELESAI</span>
                 <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink, fontWeight: tempEnd ? 500 : 400 }}>{tempEnd || 'Pilih tanggal'}</span>
               </div>
             </div>
@@ -321,7 +321,7 @@ function ChartFilter({
             <div className="pt-3 flex items-center justify-end gap-2" style={{ borderTop: `1px solid ${palette.border}` }}>
               <button 
                 onClick={() => setShowCustom(false)}
-                className="h-10 flex-1 sm:h-auto sm:flex-initial px-3 py-1.5 rounded-lg transition-colors hover:bg-black/5 cursor-pointer text-[13px] sm:text-[11px]"
+                className="h-10 flex-1 sm:h-auto sm:flex-initial px-3 py-1.5 rounded-lg transition-colors hover:bg-black/5 cursor-pointer text-[13px] sm:text-[12px]"
                 style={{ fontFamily: "'Inter',sans-serif", fontWeight: 500, color: palette.ink }}
               >
                 Batal
@@ -334,7 +334,7 @@ function ChartFilter({
                     setShowCustom(false)
                   }
                 }}
-                className="h-10 flex-1 sm:h-auto sm:flex-initial px-4 py-1.5 rounded-lg transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-[13px] sm:text-[11px]"
+                className="h-10 flex-1 sm:h-auto sm:flex-initial px-4 py-1.5 rounded-lg transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-[13px] sm:text-[12px]"
                 style={{ 
                   background: palette.ink, 
                   color: palette.cream,
@@ -505,7 +505,7 @@ function LegendDot({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-1.5">
       <span className="w-2 h-2 rounded-full" style={{ background: color }} />
-      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 10.5, opacity: 0.6 }}>
+      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.6 }}>
         {label}
       </span>
     </div>
@@ -628,7 +628,7 @@ export default function DashboardClient({
           <div className="flex items-start justify-between">
             <div>
               <KostaSectionLabel>
-                <span style={{ color: 'rgba(242,237,224,0.55)' }}>TOTAL POPULASI</span>
+                <span style={{ color: 'rgba(242,237,224,0.65)' }}>TOTAL POPULASI</span>
               </KostaSectionLabel>
               <div
                 className="mt-3"
@@ -701,7 +701,7 @@ export default function DashboardClient({
             </div>
             <div
               className="mt-2"
-              style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.55)' }}
+              style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}
             >
               {s.t}
             </div>
@@ -750,7 +750,7 @@ export default function DashboardClient({
               {s.v == null ? '—' : <Count to={s.v} desimal={s.desimal} />}
             </div>
             <div
-              style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.55)' }}
+              style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}
             >
               {s.hint}
             </div>
@@ -791,7 +791,7 @@ export default function DashboardClient({
                     interval="preserveStartEnd"
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
+                      fontSize: 11,
                       fill: palette.ink,
                       opacity: 0.6,
                     }}
@@ -801,14 +801,14 @@ export default function DashboardClient({
                     axisLine={false}
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
+                      fontSize: 11,
                       fill: palette.ink,
                       opacity: 0.4,
                     }}
                     width={30}
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    cursor={{ fill: 'rgba(255,255,255,0.65)' }}
                     itemStyle={{ color: '#ffffff' }}
                     labelStyle={{ color: '#ffffff' }}
                     contentStyle={{
@@ -852,7 +852,7 @@ export default function DashboardClient({
             <KostaSectionLabel>DISTRIBUSI KATEGORI</KostaSectionLabel>
             <span
               className="shrink-0"
-              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5 }}
+              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5 }}
             >
               {stats.totalHewan} EKOR
             </span>
@@ -874,8 +874,8 @@ export default function DashboardClient({
                 <div
                   style={{
                     fontFamily: "'JetBrains Mono',monospace",
-                    fontSize: 9,
-                    letterSpacing: '0.15em',
+                    fontSize: 11,
+                    letterSpacing: '0.08em',
                     opacity: 0.6,
                   }}
                 >
@@ -902,7 +902,7 @@ export default function DashboardClient({
                       ))}
                     </Pie>
                     <Tooltip
-                      cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                      cursor={{ fill: 'rgba(255,255,255,0.65)' }}
                       itemStyle={{ color: '#ffffff' }}
                       labelStyle={{ color: '#ffffff' }}
                       contentStyle={{
@@ -930,7 +930,7 @@ export default function DashboardClient({
                     {p.name}
                   </span>
                   <span
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.65 }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.65 }}
                   >
                     {p.value}
                   </span>
@@ -949,7 +949,7 @@ export default function DashboardClient({
           style={{ background: palette.ink, color: palette.cream, border: 'none' }}
         >
           <KostaSectionLabel>
-            <span style={{ color: 'rgba(242,237,224,0.55)' }}>REPRODUKSI OVERVIEW</span>
+            <span style={{ color: 'rgba(242,237,224,0.65)' }}>REPRODUKSI OVERVIEW</span>
           </KostaSectionLabel>
           <div className="flex items-center gap-4 sm:gap-6 mt-4">
             <div className="relative w-28 h-28 flex-shrink-0">
@@ -978,7 +978,7 @@ export default function DashboardClient({
                 >
                   {overviewData.birthSuccessRate}%
                 </span>
-                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 9, opacity: 0.6 }}>
+                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.6 }}>
                   Success
                 </span>
               </div>
@@ -1000,7 +1000,7 @@ export default function DashboardClient({
                   >
                     {s.value}
                   </span>
-                  <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.6 }}>
+                  <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.6 }}>
                     {s.label}
                   </span>
                 </div>
@@ -1037,7 +1037,7 @@ export default function DashboardClient({
                         className="shrink-0 ml-3"
                         style={{
                           fontFamily: "'JetBrains Mono',monospace",
-                          fontSize: 11,
+                          fontSize: 12,
                           opacity: 0.6,
                         }}
                       >
@@ -1084,14 +1084,14 @@ export default function DashboardClient({
                     width={55}
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
+                      fontSize: 11,
                       fill: palette.ink,
                       opacity: 0.6,
                     }}
                   />
                   <XAxis type="number" hide />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    cursor={{ fill: 'rgba(255,255,255,0.65)' }}
                     itemStyle={{ color: '#ffffff' }}
                     labelStyle={{ color: '#ffffff' }}
                     contentStyle={{
@@ -1141,7 +1141,7 @@ export default function DashboardClient({
                     interval="preserveStartEnd"
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
+                      fontSize: 11,
                       fill: palette.ink,
                       opacity: 0.6,
                     }}
@@ -1151,7 +1151,7 @@ export default function DashboardClient({
                     axisLine={false}
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
+                      fontSize: 11,
                       fill: palette.ink,
                       opacity: 0.4,
                     }}
@@ -1159,7 +1159,7 @@ export default function DashboardClient({
                     unit=" kg"
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                    cursor={{ fill: 'rgba(255,255,255,0.65)' }}
                     itemStyle={{ color: '#ffffff' }}
                     labelStyle={{ color: '#ffffff' }}
                     contentStyle={{
@@ -1245,7 +1245,7 @@ export default function DashboardClient({
                     </div>
                     <div
                       className="opacity-60 break-all"
-                      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}
+                      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}
                     >
                       {r.induk.tag}
                     </div>
@@ -1263,7 +1263,7 @@ export default function DashboardClient({
                     <div
                       style={{
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 10,
+                        fontSize: 11,
                         opacity: 0.55,
                       }}
                     >
@@ -1318,7 +1318,7 @@ export default function DashboardClient({
                   </div>
                   <div
                     className="opacity-60 mt-0.5"
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}
                   >
                     {new Date(n.tanggal).toLocaleDateString('id-ID')}
                   </div>

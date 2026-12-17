@@ -126,8 +126,8 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
               <div
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 8,
-                  letterSpacing: '0.2em',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
                   opacity: 0.5,
                   marginTop: 2,
                 }}
@@ -164,8 +164,8 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
                   className="px-3 mb-1.5"
                   style={{
                     fontFamily: "'JetBrains Mono',monospace",
-                    fontSize: 10,
-                    letterSpacing: '0.2em',
+                    fontSize: 11,
+                    letterSpacing: '0.08em',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -180,7 +180,7 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
                   className="mb-1.5 text-center"
                   style={{
                     fontFamily: "'JetBrains Mono',monospace",
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: '0.1em',
                   }}
                 >
@@ -241,7 +241,7 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
                           background: '#B5443B',
                           color: '#fff',
                           fontFamily: "'JetBrains Mono',monospace",
-                          fontSize: 9,
+                          fontSize: 11,
                           minWidth: 18,
                         }}
                       >
@@ -280,7 +280,7 @@ export default function AdminSidebar({ name, email, role, pendingCount: initialP
             style={{ background: 'rgba(181,68,59,0.15)', border: '1px solid rgba(181,68,59,0.25)' }}
           >
             <Bell size={12} style={{ color: '#E07B74', flexShrink: 0 }} />
-            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: '#E07B74' }}>
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#E07B74' }}>
               {pendingCount} permohonan menunggu
             </span>
           </motion.div>

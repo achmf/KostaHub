@@ -137,7 +137,7 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
               onMouseDown={(e) => { e.preventDefault(); handleClear() }}
               aria-label="Hapus alamat"
               className="cursor-pointer w-10 h-10 sm:w-5 sm:h-5 flex items-center justify-center rounded-full transition-colors"
-              style={{ color: 'rgba(13,20,15,0.35)' }}
+              style={{ color: 'rgba(13,20,15,0.65)' }}
               onMouseEnter={(e) => { e.currentTarget.style.color = 'rgba(13,20,15,0.7)' }}
               onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(13,20,15,0.35)' }}
             >
@@ -165,9 +165,9 @@ export default function AddressAutocomplete({ value, onChange, onSelect, placeho
             style={{
               padding: '7px 14px 5px',
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 9,
-              letterSpacing: '0.15em',
-              color: 'rgba(13,20,15,0.35)',
+              fontSize: 11,
+              letterSpacing: '0.08em',
+              color: 'rgba(13,20,15,0.65)',
               borderBottom: `1px solid ${palette.border}`,
             }}
           >

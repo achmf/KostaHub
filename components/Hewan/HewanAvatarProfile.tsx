@@ -102,7 +102,7 @@ export function HewanAvatarProfile({ hewanId, fotoUrl, nama, tag }: HewanAvatarP
             <span style={{ fontFamily: "'Fraunces',serif", fontSize: 56, color: palette.cream, lineHeight: 1 }}>
               {nama ? nama.charAt(0).toUpperCase() : tag ? tag.charAt(0).toUpperCase() : 'H'}
             </span>
-            <span className="absolute bottom-3 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity duration-300" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: palette.cream, fontWeight: 500 }}>
+            <span className="absolute bottom-3 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 transition-opacity duration-300" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.cream, fontWeight: 500 }}>
               Tambah Foto
             </span>
           </div>
@@ -111,13 +111,13 @@ export function HewanAvatarProfile({ hewanId, fotoUrl, nama, tag }: HewanAvatarP
         {isPending && (
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex flex-col items-center justify-center z-10">
             <Loader2 className="animate-spin mb-2" size={24} style={{ color: palette.cream }} />
-            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 10, color: palette.cream }}>Mengunggah…</span>
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: palette.cream }}>Mengunggah…</span>
           </div>
         )}
       </div>
       
       {error && (
-        <div className="mt-3 text-center sm:text-left text-rose-300 max-w-[140px] leading-tight" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>
+        <div className="mt-3 text-center sm:text-left text-rose-300 max-w-[140px] leading-tight" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
           {error}
         </div>
       )}

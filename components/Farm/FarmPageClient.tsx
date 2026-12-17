@@ -153,7 +153,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <KostaSectionLabel>
-                      <span style={{ color: accent ? 'rgba(242,237,224,0.55)' : undefined }}>
+                      <span style={{ color: accent ? 'rgba(242,237,224,0.65)' : undefined }}>
                         KODE {String(farm.kode).padStart(2, '0')}
                       </span>
                     </KostaSectionLabel>
@@ -184,7 +184,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                 {farm.lat && (
                   <div
                     className="mt-1 opacity-50"
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}
                   >
                     {farm.lat.toFixed(4)}, {farm.lng?.toFixed(4)}
                   </div>
@@ -196,7 +196,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 30, letterSpacing: '-0.025em' }}>
                     {farm._count.hewan}
                   </div>
-                  <div className="opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>Hewan</div>
+                  <div className="opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>Hewan</div>
                 </div>
                 <div>
                   <div
@@ -204,12 +204,12 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                       fontFamily: "'Fraunces',serif",
                       fontSize: 30,
                       letterSpacing: '-0.025em',
-                      color: accent ? palette.ochreSoft : palette.ochre,
+                      color: accent ? palette.ochreSoft : palette.ochreText,
                     }}
                   >
                     {farm._count.members}
                   </div>
-                  <div className="opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>Pengguna</div>
+                  <div className="opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>Pengguna</div>
                 </div>
               </div>
 
@@ -221,7 +221,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                   <Badge variant={farm.status === 'AKTIF' ? 'emerald' : 'default'} surface={accent ? 'dark' : 'light'}>{farm.status}</Badge>
                   <span
                     className="flex items-center gap-1 opacity-60"
-                    style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5 }}
+                    style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}
                   >
                     <Users size={11} /> {farm._count.members} pengguna
                   </span>
@@ -271,7 +271,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
           >
             <div className="px-5 py-5 sm:px-7 sm:py-6" style={{ background: palette.forest, color: palette.cream }}>
               <KostaSectionLabel>
-                <span style={{ color: 'rgba(242,237,224,0.55)' }}>SUPER ADMIN</span>
+                <span style={{ color: 'rgba(242,237,224,0.65)' }}>SUPER ADMIN</span>
               </KostaSectionLabel>
               <div className="mt-2" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(22px, 6vw, 28px)', letterSpacing: '-0.025em' }}>
                 Tambah Farm Baru
@@ -288,7 +288,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                 { name: 'alamat', label: 'ALAMAT', placeholder: 'Jl. Peternakan No.1…' },
               ].map((f) => (
                 <div key={f.name}>
-                  <label className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                  <label className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     {f.label}
                   </label>
                   <input
@@ -307,7 +307,7 @@ export default function FarmPageClient({ farms: initialFarms }: { farms: Farm[] 
                   { name: 'lng', label: 'LONGITUDE', placeholder: '107.6191' },
                 ].map((f) => (
                   <div key={f.name}>
-                    <label className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}>
+                    <label className="block mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                       {f.label}
                     </label>
                     <input

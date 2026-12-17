@@ -22,7 +22,7 @@ const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   danger: '#B5443B',
   dangerBg: 'rgba(181,68,59,0.06)',
@@ -126,7 +126,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
             </div>
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5"
-              style={{ background: 'rgba(199,135,62,0.2)', color: palette.ochre, fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em' }}
+              style={{ background: 'rgba(199,135,62,0.2)', color: palette.ochreText, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em' }}
             >
               <CheckCircle size={12} />
               PENGAJUAN ULANG TERKIRIM
@@ -136,7 +136,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Revisi farm berhasil{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochre }}>dikirim.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>dikirim.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.6 }}>
               Permohonan Anda sudah kami terima dan akan segera ditinjau kembali oleh admin.
@@ -185,7 +185,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
             <div className="flex items-center gap-3 mb-4">
               <div
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full"
-                style={{ background: 'rgba(181,68,59,0.25)', color: '#FF9B94', fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em' }}
+                style={{ background: 'rgba(181,68,59,0.25)', color: '#FF9B94', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em' }}
               >
                 <AlertTriangle size={11} />
                 FARM DITOLAK
@@ -196,7 +196,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3.5vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Revisi &amp; ajukan{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochre }}>ulang.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>ulang.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.6 }}>
               Perbaiki data farm berdasarkan alasan penolakan di bawah, lalu kirim ulang untuk ditinjau admin.
@@ -210,7 +210,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               style={{ background: palette.dangerBg, border: `1px solid ${palette.dangerBorder}` }}
             >
               <div
-                style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: palette.danger, marginBottom: 6 }}
+                style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.danger, marginBottom: 6 }}
               >
                 ALASAN PENOLAKAN
               </div>
@@ -241,7 +241,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                 <label
                   htmlFor="revisi-farm-nama"
                   className="flex items-center gap-1.5 mb-2"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}
                 >
                   <Building2 size={11} style={{ opacity: 0.6 }} />
                   NAMA FARM <span style={{ color: palette.danger }}>*</span>
@@ -265,7 +265,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               <div>
                 <label
                   className="flex items-center gap-1.5 mb-2"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}
                 >
                   <MapPin size={11} style={{ opacity: 0.6 }} />
                   ALAMAT FARM
@@ -277,7 +277,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                   placeholder="Cari nama jalan, desa, atau kota…"
                 />
                 <PesanKolom salah={validasi.salah} nama="farmAlamat" />
-                <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.4)' }}>
+                <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                   Pilih dari saran atau klik peta untuk mengisi otomatis.
                 </p>
               </div>
@@ -286,12 +286,12 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
               <div>
                 <label
                   className="flex items-center gap-1.5 mb-2"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}
                 >
                   <MapPin size={11} style={{ opacity: 0.6 }} />
                   LOKASI FARM (GPS)
                 </label>
-                <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+                <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
                   Klik peta untuk memperbarui titik lokasi — alamat akan terisi otomatis.
                 </p>
                 <LocationPicker
@@ -307,7 +307,7 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                 <label
                   htmlFor="revisi-farm-deskripsi"
                   className="flex items-center gap-1.5 mb-2"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}
                 >
                   <FileText size={11} style={{ opacity: 0.6 }} />
                   DESKRIPSI FARM
@@ -331,13 +331,13 @@ export default function FarmRevisiClient({ farmId, initialData, rejectionReason 
                 <label
                   htmlFor="revisi-farm-sertifikat"
                   className="flex items-center gap-1.5 mb-2"
-                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)' }}
+                  style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}
                 >
                   <FileText size={11} style={{ opacity: 0.6 }} />
                   SERTIFIKAT FARM (PDF/GAMBAR)
                 </label>
                 {initialData.sertifikatUrl && (
-                  <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)' }}>
+                  <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                     Sertifikat sebelumnya sudah ada. Upload baru untuk mengganti.
                   </p>
                 )}

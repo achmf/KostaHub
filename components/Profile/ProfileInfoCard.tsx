@@ -50,7 +50,7 @@ function InfoRow({
           style={{
             fontFamily: "'Inter',sans-serif",
             fontSize: 14,
-            color: value ? palette.ink : 'rgba(13,20,15,0.35)',
+            color: value ? palette.ink : 'rgba(13,20,15,0.65)',
             fontStyle: value ? 'normal' : 'italic',
           }}
         >

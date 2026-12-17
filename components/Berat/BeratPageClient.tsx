@@ -178,11 +178,11 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                         className="cursor-pointer flex-1 sm:flex-none min-h-10 sm:min-h-0 px-2.5 py-1 rounded-full transition-all hover:bg-black/5"
                         style={{ 
                           fontFamily: "'JetBrains Mono', monospace", 
-                          fontSize: 9.5, 
+                          fontSize: 11, 
                           letterSpacing: '0.08em', 
                           border: timeRange === opt.val ? '1px solid rgb(13, 20, 15)' : '1px solid rgba(13, 20, 15, 0.1)', 
                           background: timeRange === opt.val ? 'rgb(13, 20, 15)' : 'transparent', 
-                          color: timeRange === opt.val ? 'rgb(242, 237, 224)' : 'rgba(13, 20, 15, 0.5)' 
+                          color: timeRange === opt.val ? 'rgb(242, 237, 224)' : 'rgba(13,20,15,0.65)' 
                         }}
                       >
                         {opt.label}
@@ -220,10 +220,10 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                           style={{ 
                             background: 'rgba(13,20,15,0.03)', 
                             borderColor: 'rgba(13,20,15,0.1)',
-                            fontFamily: "'Inter', sans-serif", fontSize: 11
+                            fontFamily: "'Inter', sans-serif", fontSize: 12
                           }}
                         />
-                        <span className="hidden sm:inline" style={{ fontSize: 10, opacity: 0.5 }}>-</span>
+                        <span className="hidden sm:inline" style={{ fontSize: 11, opacity: 0.5 }}>-</span>
                         <input
                           type="date"
                           aria-label="Tanggal akhir"
@@ -233,7 +233,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                           style={{ 
                             background: 'rgba(13,20,15,0.03)', 
                             borderColor: 'rgba(13,20,15,0.1)',
-                            fontFamily: "'Inter', sans-serif", fontSize: 11
+                            fontFamily: "'Inter', sans-serif", fontSize: 12
                           }}
                         />
                       </div>
@@ -257,10 +257,10 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                     dataKey="name"
                     tickLine={false}
                     axisLine={false}
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: palette.ink, opacity: 0.6 }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: palette.ink, opacity: 0.6 }}
                   />
                 <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                  cursor={{ fill: 'rgba(255,255,255,0.65)' }}
                   itemStyle={{ color: '#ffffff' }}
                   labelStyle={{ color: '#ffffff' }}
                   contentStyle={{
@@ -308,12 +308,12 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
               }}
             >
               <KostaSectionLabel>
-                <span style={{ color: i === 1 ? 'rgba(242,237,224,0.55)' : undefined }}>{s.l}</span>
+                <span style={{ color: i === 1 ? 'rgba(242,237,224,0.65)' : undefined }}>{s.l}</span>
               </KostaSectionLabel>
               <div className="mt-2" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(26px, 7vw, 30px)', lineHeight: 1, letterSpacing: '-0.02em' }}>
                 {s.v}
               </div>
-              <div className="mt-1 opacity-60 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5 }}>
+              <div className="mt-1 opacity-60 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
                 {s.sub}
               </div>
             </motion.div>
@@ -345,9 +345,9 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
             background: 'rgba(13,20,15,0.03)',
             borderBottom: `1px solid ${palette.border}`,
             fontFamily: "'JetBrains Mono',monospace",
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            color: 'rgba(13,20,15,0.55)',
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: 'rgba(13,20,15,0.65)',
           }}
         >
           <div>HEWAN</div>
@@ -387,7 +387,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
               </div>
               <div className="min-w-0">
                 <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{h.nama || 'Tanpa Nama'}</div>
-                <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>{h.tag}</div>
+                <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{h.tag}</div>
               </div>
             </div>
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>
@@ -395,7 +395,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
             </div>
             <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, letterSpacing: '-0.02em' }}>
               {h.berat ?? '—'}
-              <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+              <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}> kg</span>
             </div>
             <div className="flex items-end gap-0.5 h-7">
               {h.beratHistory.slice(-5).map((bh, k, arr) => (
@@ -481,7 +481,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500 }}>
                       {h.nama || 'Tanpa Nama'}
                     </div>
-                    <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                    <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                       {h.tag}{' '}
                       <span className="opacity-70">· {KATEGORI_LABEL[h.kategori] ?? h.kategori}</span>
                     </div>
@@ -491,7 +491,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                 <div className="flex items-center gap-3 shrink-0">
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, letterSpacing: '-0.02em', lineHeight: 1 }}>
                     {h.berat ?? '—'}
-                    <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+                    <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}> kg</span>
                   </div>
                   {canEdit && (
                     <Link href={`/berat/tambah?hewanId=${h.id}`}>

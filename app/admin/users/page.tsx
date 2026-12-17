@@ -80,7 +80,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
               <div style={{ fontFamily: "'Fraunces',serif", fontSize: 22, fontWeight: 400, color: palette.ink }}>
                 {stat.value}
               </div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', color: 'rgba(13,20,15,0.45)', marginTop: 4 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
                 {stat.label.toUpperCase()}
               </div>
             </div>
@@ -116,13 +116,13 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                       <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500, color: palette.ink }}>
                         {user.name}
                       </div>
-                      <div className="break-all" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.5)' }}>
+                      <div className="break-all" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                         {user.email}
                       </div>
                     </div>
                     <span
                       className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full"
-                      style={{ background: rb.bg, color: rb.color, fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.10em' }}
+                      style={{ background: rb.bg, color: rb.color, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.10em' }}
                     >
                       {rb.label}
                     </span>
@@ -132,17 +132,17 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                       <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ink }}>
                         {user.farms[0].farm.nama}
                         {user.farms.length > 1 && (
-                          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.4)', marginLeft: 4 }}>
+                          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginLeft: 4 }}>
                             +{user.farms.length - 1} lagi
                           </span>
                         )}
                       </span>
                     ) : (
-                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.35)' }}>
+                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                         {user.role === 'SUPER_ADMIN' || user.role === 'DINAS' ? '— semua farm' : '— belum ada farm'}
                       </span>
                     )}
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.45)' }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                       Bergabung {new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
@@ -161,7 +161,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                   <th
                     key={col}
                     className="text-left px-5 py-3.5"
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.45)', fontWeight: 400 }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', fontWeight: 400 }}
                   >
                     {col.toUpperCase()}
                   </th>
@@ -192,7 +192,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500, color: palette.ink }}>
                             {user.name}
                           </div>
-                          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.5)' }}>
+                          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                             {user.email}
                           </div>
                         </div>
@@ -203,7 +203,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                     <td className="px-5 py-4">
                       <span
                         className="px-2.5 py-1 rounded-full"
-                        style={{ background: rb.bg, color: rb.color, fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.10em' }}
+                        style={{ background: rb.bg, color: rb.color, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.10em' }}
                       >
                         {rb.label}
                       </span>
@@ -215,13 +215,13 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
                         <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }}>
                           {user.farms[0].farm.nama}
                           {user.farms.length > 1 && (
-                            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.4)', marginLeft: 4 }}>
+                            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginLeft: 4 }}>
                               +{user.farms.length - 1} lagi
                             </span>
                           )}
                         </span>
                       ) : (
-                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.35)' }}>
+                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                           {user.role === 'SUPER_ADMIN' || user.role === 'DINAS' ? '— semua farm' : '— belum ada farm'}
                         </span>
                       )}
@@ -229,7 +229,7 @@ export default async function AdminUsersPage(props: { searchParams: Promise<{ q?
 
                     {/* Bergabung */}
                     <td className="px-5 py-4">
-                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.45)' }}>
+                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                         {new Date(user.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </span>
                     </td>

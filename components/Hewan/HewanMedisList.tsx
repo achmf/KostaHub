@@ -133,7 +133,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                         {h.nama || 'Tanpa Nama'}{' '}
                         <span className="opacity-50 text-xs font-normal">({h.kelamin})</span>
                       </div>
-                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                         {h.tag}
                       </div>
                     </div>
@@ -160,12 +160,12 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                         >
                           {lastMedis.diagnosis}
                         </div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.5)', marginTop: 2 }}>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginTop: 2 }}>
                           {new Date(lastMedis.tanggal).toLocaleDateString('id-ID')}
                         </div>
                       </>
                     ) : (
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.4)', fontStyle: 'italic' }}>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', fontStyle: 'italic' }}>
                         Belum ada riwayat
                       </div>
                     )}
@@ -188,9 +188,9 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
               background: 'rgba(13,20,15,0.03)',
               borderBottom: `1px solid ${palette.border}`,
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 10,
-              letterSpacing: '0.12em',
-              color: 'rgba(13,20,15,0.55)',
+              fontSize: 11,
+              letterSpacing: '0.08em',
+              color: 'rgba(13,20,15,0.65)',
             }}
           >
             <div>HEWAN</div>
@@ -213,7 +213,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                       </div>
                       <div
                         className="opacity-60 flex items-center gap-1.5 mt-0.5"
-                        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}
+                        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}
                       >
                         {h.tag}
                       </div>
@@ -236,12 +236,12 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                         <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }} className="truncate">
                           {lastMedis.diagnosis}
                         </div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.5)' }} className="mt-1">
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }} className="mt-1">
                           {new Date(lastMedis.tanggal).toLocaleDateString('id-ID')}
                         </div>
                       </>
                     ) : (
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.4)', fontStyle: 'italic' }}>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', fontStyle: 'italic' }}>
                         Belum ada riwayat
                       </div>
                     )}

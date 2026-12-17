@@ -32,11 +32,11 @@ export function BatalkanPenjualanButton({ hewanId, hewanNama }: Props) {
   if (showConfirm) {
     return (
       <div className="flex flex-col gap-2 items-end shrink-0">
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.6)', textAlign: 'right', maxWidth: 180 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', textAlign: 'right', maxWidth: 180 }}>
           Batalkan penjualan {hewanNama}?
         </p>
         {error && (
-          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: '#B5443B' }}>{error}</p>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#B5443B' }}>{error}</p>
         )}
         <div className="flex gap-2">
           <KostaButton variant="outline" onClick={() => setShowConfirm(false)} disabled={isPending} className="text-xs py-1.5 px-3">

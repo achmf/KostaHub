@@ -13,8 +13,8 @@ import { perkawinanSchema } from '@/lib/validations/reproduksi.schema'
 
 
 const labelStyle: React.CSSProperties = {
-  fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em',
-  color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8,
+  fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em',
+  color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8,
 }
 
 type HewanOption = { id: string; tag: string; nama: string | null }
@@ -97,7 +97,7 @@ export function TambahReproduksiForm({
         {/* Header */}
         <div className="px-5 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-6" style={{ background: palette.forest, color: palette.cream }}>
           <KostaSectionLabel>
-            <span style={{ color: 'rgba(242,237,224,0.55)' }}>REPRODUKSI · CATAT</span>
+            <span style={{ color: 'rgba(242,237,224,0.65)' }}>REPRODUKSI · CATAT</span>
           </KostaSectionLabel>
           <h1 className="mt-2" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(26px, 7vw, 32px)', letterSpacing: '-0.025em', lineHeight: 1.05 }}>
             Catat Perkawinan
@@ -157,7 +157,7 @@ export function TambahReproduksiForm({
 
           {/* Checking indicator */}
           {isCheckingInbreeding && (
-            <div className="flex items-center gap-2 py-2" style={{ color: 'rgba(13,20,15,0.5)', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+            <div className="flex items-center gap-2 py-2" style={{ color: 'rgba(13,20,15,0.65)', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
               <div className="animate-spin w-4 h-4 rounded-full border-2" style={{ borderColor: 'rgba(13,20,15,0.15)', borderTopColor: palette.moss }} />
               Memeriksa silsilah…
             </div>
@@ -185,7 +185,7 @@ export function TambahReproduksiForm({
               {/* Shared ancestors list */}
               {sharedAncestors.length > 0 && (
                 <div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.rose, marginBottom: 8 }}>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.rose, marginBottom: 8 }}>
                     LELUHUR YANG SAMA ({sharedAncestors.length})
                   </div>
                   <div className="space-y-1.5">
@@ -195,10 +195,10 @@ export function TambahReproduksiForm({
                         className="flex items-center gap-2 px-3 py-2 rounded-lg"
                         style={{ background: 'rgba(181,68,59,0.08)', border: '1px solid rgba(181,68,59,0.15)' }}
                       >
-                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.rose }}>
+                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: palette.rose }}>
                           {a.kelamin === 'JANTAN' ? '♂' : '♀'}
                         </span>
-                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, color: palette.rose }}>
+                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.rose }}>
                           {a.tag}
                         </span>
                         {a.nama && (
@@ -230,7 +230,7 @@ export function TambahReproduksiForm({
                   </label>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 pt-1" style={{ color: 'rgba(13,20,15,0.6)', fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
+                <div className="flex items-center gap-2 pt-1" style={{ color: 'rgba(13,20,15,0.65)', fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
                   <ShieldAlert size={14} style={{ color: palette.rose }} />
                   Hanya Super Admin atau Owner yang dapat melanjutkan perkawinan dengan risiko kawin sedarah.
                 </div>

@@ -12,7 +12,7 @@ const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   moss: '#3F5B3A',
 }
@@ -82,8 +82,8 @@ export default function LoginPage() {
             <div
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 10,
-                letterSpacing: '0.2em',
+                fontSize: 11,
+                letterSpacing: '0.08em',
                 opacity: 0.6,
               }}
             >
@@ -99,7 +99,7 @@ export default function LoginPage() {
               }}
             >
               Selamat datang<br />
-              <span style={{ fontStyle: 'italic', color: palette.ochre }}>kembali.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>kembali.</span>
             </h1>
             <p
               className="mt-3 opacity-70"
@@ -136,9 +136,9 @@ export default function LoginPage() {
                 className="block mb-2"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.15em',
-                  color: 'rgba(13,20,15,0.55)',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
+                  color: 'rgba(13,20,15,0.65)',
                 }}
               >
                 EMAIL
@@ -177,9 +177,9 @@ export default function LoginPage() {
                 className="block mb-2"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.15em',
-                  color: 'rgba(13,20,15,0.55)',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
+                  color: 'rgba(13,20,15,0.65)',
                 }}
               >
                 PASSWORD
@@ -238,9 +238,9 @@ export default function LoginPage() {
           </form>
 
           {/* Register link */}
-          <div className="px-6 sm:px-8 pb-6 text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+          <div className="px-6 sm:px-8 pb-6 text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
             Belum punya akun?{' '}
-            <a href="/register" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochre, fontWeight: 500 }}>
+            <a href="/register" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochreText, fontWeight: 500 }}>
               Daftar sebagai Owner
             </a>
           </div>

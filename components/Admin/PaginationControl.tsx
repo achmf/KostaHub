@@ -32,7 +32,7 @@ export default function PaginationControl({
   return (
     <div className="flex items-center gap-1 sm:gap-3 mt-4 justify-between sm:justify-end">
       {start !== null && (
-        <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)' }}>
+        <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
           {start}–{end} dari {totalItems}
         </span>
       )}
@@ -44,7 +44,7 @@ export default function PaginationControl({
       >
         <ChevronLeft size={16} style={{ color: palette.ink }} />
       </button>
-      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.6)' }}>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
         {page + 1} / {totalPages}
       </span>
       <button 

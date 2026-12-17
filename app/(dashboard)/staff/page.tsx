@@ -31,9 +31,9 @@ export default async function StaffPage() {
         <div
           style={{
             fontFamily: "'JetBrains Mono',monospace",
-            fontSize: 10,
-            letterSpacing: '0.2em',
-            color: 'rgba(13,20,15,0.5)',
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: 'rgba(13,20,15,0.65)',
             marginBottom: 6,
           }}
         >
@@ -49,7 +49,7 @@ export default async function StaffPage() {
         >
           Kelola Staff
         </h1>
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.6)', marginTop: 4 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
           Tambah atau hapus petugas dan dokter untuk farm Anda.
         </p>
       </div>

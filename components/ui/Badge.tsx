@@ -40,7 +40,7 @@ const SHAPE_CLASSES: Record<Shape, string> = {
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-2   py-0.5 text-[11px] gap-1',
+  sm: 'px-2   py-0.5 text-[12px] gap-1',
   md: 'px-3   py-1   text-xs     gap-1.5',
 }
 

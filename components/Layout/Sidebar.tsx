@@ -153,8 +153,8 @@ export default function Sidebar({ role, name, email, farmName }: SidebarProps) {
                     className="px-3 mb-2"
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
-                      letterSpacing: '0.2em',
+                      fontSize: 11,
+                      letterSpacing: '0.08em',
                       whiteSpace: 'nowrap',
                     }}
                   >
@@ -169,7 +169,7 @@ export default function Sidebar({ role, name, email, farmName }: SidebarProps) {
                     className="mb-2 text-center"
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: '0.1em',
                     }}
                   >

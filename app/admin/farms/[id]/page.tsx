@@ -44,7 +44,7 @@ const kategoriLabel: Record<string, string> = {
 const kategoriColor: Record<string, { color: string; bg: string }> = {
   INDUKAN: { color: '#B5443B', bg: 'rgba(181,68,59,0.10)' },
   PEJANTAN: { color: '#2C5F8A', bg: 'rgba(44,95,138,0.10)' },
-  ANAKAN: { color: '#C7873E', bg: 'rgba(199,135,62,0.12)' },
+  ANAKAN: { color: '#85561C', bg: 'rgba(199,135,62,0.12)' },
   DARA: { color: '#5A7A4E', bg: 'rgba(90,122,78,0.12)' },
   JANTAN_MUDA: { color: '#7A6C4E', bg: 'rgba(122,108,78,0.12)' },
 }
@@ -74,7 +74,7 @@ function StatTile({ label, value, icon: Icon, color, bg }: {
       <div style={{ fontFamily: "'Fraunces',serif", fontSize: 22, fontWeight: 400, color: palette.ink }}>
         {value}
       </div>
-      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', color: extra.muted, marginTop: 4 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: extra.muted, marginTop: 4 }}>
         {label.toUpperCase()}
       </div>
     </div>
@@ -188,11 +188,11 @@ export default async function AdminFarmDetailPage({
         <Link
           href="/admin/farms"
           className="inline-flex items-center gap-1.5 min-h-10 sm:min-h-0 mb-3 sm:mb-5 transition-opacity hover:opacity-70"
-          style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.55)' }}
+          style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}
         >
           <ArrowLeft size={13} /> Kembali ke Semua Farm
         </Link>
-        <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>
+        <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>
           DETAIL FARM · KODE {String(farm.kode).padStart(2, '0')}
         </KostaSectionLabel>
         {/* Title row: nama + status badge inline */}
@@ -250,7 +250,7 @@ export default async function AdminFarmDetailPage({
       <KostaCard className="p-5 sm:p-8 mb-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>KOMPOSISI POPULASI</KostaSectionLabel>
+            <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>KOMPOSISI POPULASI</KostaSectionLabel>
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Breakdown per Kategori</div>
           </div>
           <Activity size={16} style={{ color: palette.ochre, opacity: 0.7 }} />
@@ -270,31 +270,31 @@ export default async function AdminFarmDetailPage({
 
       {/* Info Farm */}
       <KostaCard className="p-4 sm:p-6 mb-6">
-        <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>INFO FARM</KostaSectionLabel>
+        <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>INFO FARM</KostaSectionLabel>
         <div className="flex flex-col gap-4 mt-1">
           {farm.deskripsi && (
             <div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>DESKRIPSI</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>DESKRIPSI</div>
               <p className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.7)', lineHeight: 1.55 }}>{farm.deskripsi}</p>
             </div>
           )}
           <div className="grid grid-cols-2 gap-4">
             {farm.lat && farm.lng && (
               <div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>KOORDINAT GPS</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.ink, lineHeight: 1.4 }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>KOORDINAT GPS</div>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: palette.ink, lineHeight: 1.4 }}>
                   {farm.lat.toFixed(6)},<br />{farm.lng.toFixed(6)}
                 </div>
               </div>
             )}
             <div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>HISTORY TRANSFER</div>
-              <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: palette.ink, lineHeight: 1 }}>{transferCount} <span style={{ fontSize: 11, fontFamily: "'Inter',sans-serif" }}>transaksi</span></div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>HISTORY TRANSFER</div>
+              <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: palette.ink, lineHeight: 1 }}>{transferCount} <span style={{ fontSize: 12, fontFamily: "'Inter',sans-serif" }}>transaksi</span></div>
             </div>
           </div>
           {farm.sertifikatUrl && (
             <div style={{ paddingTop: 4 }}>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: extra.muted, letterSpacing: '0.1em', marginBottom: 6 }}>SERTIFIKAT</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 6 }}>SERTIFIKAT</div>
               {farm.sertifikatUrl.match(/\.(jpg|jpeg|png|webp|gif)$/i) ? (
                 <a href={farm.sertifikatUrl} target="_blank" rel="noopener noreferrer" className="block hover:opacity-80 transition-opacity">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -323,7 +323,7 @@ export default async function AdminFarmDetailPage({
         <KostaCard className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>KESEHATAN</KostaSectionLabel>
+              <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>KESEHATAN</KostaSectionLabel>
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Rekam Medis Terbaru</div>
             </div>
             <Stethoscope size={16} style={{ color: extra.info, opacity: 0.7 }} />
@@ -340,14 +340,14 @@ export default async function AdminFarmDetailPage({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500 }}>
-                        {rm.hewan.nama || rm.hewan.tag}<span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: extra.muted, marginLeft: 6 }}>#{rm.hewan.tag}</span>
+                        {rm.hewan.nama || rm.hewan.tag}<span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginLeft: 6 }}>#{rm.hewan.tag}</span>
                       </div>
                       <Badge variant="moss">
                         {kategoriMedisLabel[rm.kategori] || rm.kategori}
                       </Badge>
                     </div>
-                    <div className="break-words mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.6)' }}>{rm.diagnosis}</div>
-                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: extra.muted, marginTop: 2 }}>{new Date(rm.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                    <div className="break-words mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{rm.diagnosis}</div>
+                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 2 }}>{new Date(rm.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                   </div>
                 </div>
               ))}
@@ -361,7 +361,7 @@ export default async function AdminFarmDetailPage({
         <KostaCard className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>REPRODUKSI</KostaSectionLabel>
+              <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>REPRODUKSI</KostaSectionLabel>
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Riwayat Perkawinan</div>
             </div>
             <Dna size={16} style={{ color: palette.ochre, opacity: 0.7 }} />
@@ -371,7 +371,7 @@ export default async function AdminFarmDetailPage({
           ) : (
             <div className="space-y-2.5">
               {reproduksiList.map((rp) => {
-                const sc = rp.status === 'HAMIL' ? { bg: 'rgba(199,135,62,0.10)', color: palette.ochre } : rp.status === 'LAHIR' ? { bg: 'rgba(63,91,58,0.10)', color: palette.moss } : { bg: 'rgba(181,68,59,0.08)', color: extra.danger }
+                const sc = rp.status === 'HAMIL' ? { bg: 'rgba(199,135,62,0.10)', color: palette.ochreText } : rp.status === 'LAHIR' ? { bg: 'rgba(63,91,58,0.10)', color: palette.moss } : { bg: 'rgba(181,68,59,0.08)', color: extra.danger }
                 return (
                   <div key={rp.id} className="flex items-start gap-3 py-2.5 px-3 rounded-xl" style={{ border: `1px solid ${palette.border}` }}>
                     <div className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center mt-0.5" style={{ background: sc.bg }}>
@@ -388,10 +388,10 @@ export default async function AdminFarmDetailPage({
                           {rp.status}
                         </Badge>
                       </div>
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: extra.muted, marginTop: 2 }}>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 2 }}>
                         Kawin: {new Date(rp.tanggalKawin).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}{rp.status === 'HAMIL' && <> · Est. Lahir: {new Date(rp.estimasiLahir).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</>}
                       </div>
-                      {rp.inbreedingWarning && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 10, color: extra.danger, marginTop: 2 }}>⚠ Peringatan inbreeding</div>}
+                      {rp.inbreedingWarning && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: extra.danger, marginTop: 2 }}>⚠ Peringatan inbreeding</div>}
                     </div>
                   </div>
                 )
@@ -406,7 +406,7 @@ export default async function AdminFarmDetailPage({
         <KostaCard className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>MOBILITAS</KostaSectionLabel>
+              <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>MOBILITAS</KostaSectionLabel>
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Riwayat Transfer Hewan</div>
             </div>
             <ArrowRightLeft size={16} style={{ color: palette.ochre, opacity: 0.7 }} />
@@ -425,14 +425,14 @@ export default async function AdminFarmDetailPage({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500 }}>
-                          {tr.hewan.nama || tr.hewan.tag}<span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: extra.muted, marginLeft: 6 }}>#{tr.hewan.tag}</span>
+                          {tr.hewan.nama || tr.hewan.tag}<span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginLeft: 6 }}>#{tr.hewan.tag}</span>
                         </div>
                         <Badge variant={masuk ? 'emerald' : 'amber'}>
                           {masuk ? 'MASUK' : 'KELUAR'}
                         </Badge>
                       </div>
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: extra.muted, marginTop: 2 }}>{masuk ? `dari ${tr.fromFarm.nama}` : `ke ${tr.toFarm.nama}`}</div>
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: extra.muted, marginTop: 1 }}>{new Date(tr.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: extra.muted, marginTop: 2 }}>{masuk ? `dari ${tr.fromFarm.nama}` : `ke ${tr.toFarm.nama}`}</div>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 1 }}>{new Date(tr.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
                     </div>
                   </div>
                 )
@@ -445,7 +445,7 @@ export default async function AdminFarmDetailPage({
         <KostaCard className="p-4 sm:p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>TIM</KostaSectionLabel>
+              <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>TIM</KostaSectionLabel>
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>Staf Terdaftar ({farm._count.members})</div>
             </div>
             <Users size={16} style={{ color: palette.ochre, opacity: 0.7 }} />
@@ -466,7 +466,7 @@ export default async function AdminFarmDetailPage({
                       </div>
                       <div className="min-w-0">
                         <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500 }}>{u.name}</div>
-                        <div className="break-all" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: extra.muted }}>{u.email}</div>
+                        <div className="break-all" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: extra.muted }}>{u.email}</div>
                       </div>
                     </div>
                     <Badge variant={roleBadgeVariant[u.role] ?? 'default'}>

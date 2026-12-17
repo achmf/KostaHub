@@ -117,7 +117,7 @@ export function FilterSheet({ filters }: FilterSheetProps) {
               background: palette.rose,
               color: '#fff',
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 700,
             }}
           >
@@ -153,7 +153,7 @@ export function FilterSheet({ filters }: FilterSheetProps) {
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                   {filters.map((group) => (
                     <div key={group.paramName}>
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.50)', marginBottom: 12 }}>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.65)', marginBottom: 12 }}>
                         {group.title.toUpperCase()}
                       </div>
                       <div className="flex flex-wrap gap-2">

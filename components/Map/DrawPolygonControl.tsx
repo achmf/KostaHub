@@ -64,7 +64,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
     // Line / polygon preview
     if (pts.length >= 3) {
       previewLayerRef.current = L.polygon(pts, {
-        color: '#C7873E',
+        color: '#85561C',
         fillColor: '#C7873E',
         fillOpacity: 0.12,
         weight: 2,
@@ -72,7 +72,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
       }).addTo(map)
     } else if (pts.length === 2) {
       previewLayerRef.current = L.polyline(pts, {
-        color: '#C7873E',
+        color: '#85561C',
         weight: 2,
         dashArray: '8, 5',
       }).addTo(map)
@@ -84,7 +84,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
       map.removeLayer(finalPolygonRef.current)
     }
     finalPolygonRef.current = L.polygon(pts, {
-      color: '#C7873E',
+      color: '#85561C',
       fillColor: '#C7873E',
       fillOpacity: 0.25,
       weight: 2.5,
@@ -104,7 +104,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
     if (farm.geojson) {
       try {
         existingLayerRef.current = L.geoJSON(JSON.parse(farm.geojson), {
-          style: { color: '#C7873E', fillColor: '#C7873E', fillOpacity: 0.2, weight: 2.5 },
+          style: { color: '#85561C', fillColor: '#C7873E', fillOpacity: 0.2, weight: 2.5 },
         }).addTo(map)
       } catch { /* invalid geojson */ }
     }
@@ -238,7 +238,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-3 pb-2" style={{ borderBottom: '1px solid rgba(242,237,224,0.1)' }}>
         <div>
-          <div style={{ fontSize: 10, letterSpacing: '0.15em', color: 'rgba(242,237,224,0.45)', fontFamily: "'JetBrains Mono',monospace" }}>
+          <div style={{ fontSize: 11, letterSpacing: '0.08em', color: 'rgba(242,237,224,0.65)', fontFamily: "'JetBrains Mono',monospace" }}>
             GAMBAR KANDANG
           </div>
           <div style={{ fontSize: 13, color: '#E2B883', fontWeight: 600 }}>{farm.nama}</div>
@@ -247,7 +247,7 @@ export default function DrawPolygonControl({ farm, onSave, onClose }: Props) {
           onClick={handleClose}
           aria-label="Tutup mode gambar"
           className="min-w-10 lg:min-w-0"
-          style={{ background: 'none', border: 'none', color: 'rgba(242,237,224,0.4)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 4 }}
+          style={{ background: 'none', border: 'none', color: 'rgba(242,237,224,0.65)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 4 }}
         >
           <X size={16} />
         </button>

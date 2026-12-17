@@ -20,8 +20,8 @@ type Props = {
 }
 
 const labelStyle = {
-  fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em',
-  color: 'rgba(13,20,15,0.6)', display: 'block', marginBottom: 6,
+  fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em',
+  color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 6,
 } as const
 
 const inputStyle = {
@@ -94,7 +94,7 @@ export function CatatHasilModal({ reproduksiId, induk, pejantan, onClose }: Prop
               <div id="catat-hasil-judul" style={{ fontFamily: "'Fraunces',serif", fontSize: 20, lineHeight: 1.15, marginTop: 4 }}>
                 ♀ {induk.nama || induk.tag} × ♂ {pejantan.nama || pejantan.tag}
               </div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.75, marginTop: 4 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.75, marginTop: 4 }}>
                 {induk.tag} · {pejantan.tag}
               </div>
             </div>

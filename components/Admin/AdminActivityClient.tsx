@@ -18,7 +18,7 @@ import { usePagination } from '@/hooks/usePagination'
 
 const palette = {
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   forest: '#1B2A1F',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -80,13 +80,13 @@ export default function AdminActivityClient({ activities }: { activities: Activi
     <div>
       {/* Header */}
       <motion.div className="mb-8" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: palette.muted, marginBottom: 6 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 6 }}>
           BACKOFFICE
         </div>
         <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
-          Activity <span style={{ fontStyle: 'italic', color: palette.ochre }}>Log</span>
+          Activity <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Log</span>
         </h1>
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.6)', marginTop: 4 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
           Riwayat aktivitas sistem terbaru dari seluruh wilayah. {activities.length} entri terakhir.
         </p>
       </motion.div>
@@ -189,7 +189,7 @@ export default function AdminActivityClient({ activities }: { activities: Activi
                       <div className="flex items-center gap-2 shrink-0">
                         <span
                           className="px-2 py-0.5 rounded-full"
-                          style={{ background: cfg.bg, color: cfg.color, fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.1em' }}
+                          style={{ background: cfg.bg, color: cfg.color, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}
                         >
                           {cfg.label.toUpperCase()}
                         </span>
@@ -205,11 +205,11 @@ export default function AdminActivityClient({ activities }: { activities: Activi
                         )}
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.35)', letterSpacing: '0.05em' }}>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.05em' }}>
                       <Clock size={9} />
                       {timeAgo(item.timestamp)}
                       {item.farmNama && (
-                        <span className="min-w-0 break-words" style={{ color: 'rgba(13,20,15,0.25)' }}> · {item.farmNama}</span>
+                        <span className="min-w-0 break-words" style={{ color: 'rgba(13,20,15,0.65)' }}> · {item.farmNama}</span>
                       )}
                     </div>
                   </div>

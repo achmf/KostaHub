@@ -57,7 +57,7 @@ function StatPill({ label, value, color }: { label: string; value: number | stri
     <div className="flex flex-col items-center justify-center px-5 py-3 rounded-xl"
       style={{ background: '#fff', border: `1px solid ${palette.border}` }}>
       <span style={{ fontFamily: "'Fraunces',serif", fontSize: 22, fontWeight: 400, color: color || palette.ink }}>{value}</span>
-      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.muted, marginTop: 2 }}>{label}</span>
+      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginTop: 2 }}>{label}</span>
     </div>
   )
 }
@@ -91,19 +91,19 @@ function FarmCard({ farm, selected, onSelect }: { farm: Farm; selected: boolean;
           )}
           <div className="flex items-center gap-3 mt-2">
             <span className="flex items-center gap-1"
-              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: selected ? 'rgba(242,237,224,0.7)' : palette.muted }}>
+              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? 'rgba(242,237,224,0.7)' : palette.muted }}>
               <Activity size={10} />
               {farm._count.hewan} hewan
             </span>
             {farm.lat ? (
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: selected ? 'rgba(242,237,224,0.7)' : palette.muted }}>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? 'rgba(242,237,224,0.7)' : palette.muted }}>
                 <MapPin size={9} className="inline mr-0.5" />GPS
               </span>
             ) : (
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: '#C7873E' }}>No GPS</span>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: '#85561C' }}>No GPS</span>
             )}
             {farm.geojson && (
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: selected ? 'rgba(242,237,224,0.7)' : palette.moss }}>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: selected ? 'rgba(242,237,224,0.7)' : palette.moss }}>
                 ◆ Area
               </span>
             )}
@@ -135,7 +135,7 @@ function FarmCard({ farm, selected, onSelect }: { farm: Farm; selected: boolean;
               ].map(s => (
                 <div key={s.label} className="text-center rounded-lg py-1.5" style={{ background: 'rgba(242,237,224,0.08)' }}>
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 16 }}>{s.val}</div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.15em', opacity: 0.6 }}>{s.label}</div>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6 }}>{s.label}</div>
                 </div>
               ))}
             </motion.div>
@@ -167,14 +167,14 @@ function RadiusPanel({
       style={{ border: `1px solid rgba(199,135,62,0.3)`, background: 'rgba(199,135,62,0.06)' }}
     >
       <div className="px-4 pt-3 pb-2">
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em', color: palette.ochre, marginBottom: 8 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.ochreText, marginBottom: 8 }}>
           RADIUS ANALYSIS
         </div>
         <div className="flex items-center justify-between mb-2">
           <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ink }}>
             Radius: <strong>{radiusKm} km</strong>
           </span>
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: palette.ochre }}>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.ochreText }}>
             {farmsInRadius.length} farm
           </span>
         </div>
@@ -189,14 +189,14 @@ function RadiusPanel({
           style={{ accentColor: palette.ochre }}
         />
         <div className="flex justify-between mt-1">
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: palette.muted }}>5 km</span>
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: palette.muted }}>200 km</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.muted }}>5 km</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.muted }}>200 km</span>
         </div>
       </div>
 
       {farmsInRadius.length > 0 && (
         <div className="px-3 pb-3 space-y-1.5 max-h-36 overflow-y-auto">
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.15em', color: palette.muted, padding: '4px 4px 2px' }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, padding: '4px 4px 2px' }}>
             FARM DALAM RADIUS
           </div>
           {farmsInRadius.map(f => (
@@ -207,7 +207,7 @@ function RadiusPanel({
               style={{ background: 'rgba(255,255,255,0.6)', border: `1px solid ${palette.border}` }}
             >
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 600, color: palette.ink }}>{f.nama}</div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: palette.muted }}>{f._count.hewan} hewan</div>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.muted }}>{f._count.hewan} hewan</div>
             </button>
           ))}
         </div>
@@ -329,7 +329,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
     <div className="flex flex-col lg:min-h-[calc(100vh-73px)]">
       {/* Page header */}
       <div className="mb-5">
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.2em', color: palette.muted, marginBottom: 6 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 6 }}>
           PETA FARM
         </div>
         <div className="flex items-end justify-between gap-4 flex-wrap">
@@ -485,7 +485,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
                 <div className="mx-3 mb-3 flex items-start gap-2 p-3 rounded-xl"
                   style={{ background: 'rgba(199,135,62,0.10)', border: '1px solid rgba(199,135,62,0.25)' }}>
                   <AlertCircle size={13} style={{ color: palette.ochre, marginTop: 1, flexShrink: 0 }} />
-                  <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochre, lineHeight: 1.5 }}>
+                  <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochreText, lineHeight: 1.5 }}>
                     {farmNoGPS} farm belum memiliki koordinat GPS.
                   </p>
                 </div>
@@ -509,7 +509,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
               background: '#fff',
               border: `1px solid ${palette.border}`,
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 10,
+              fontSize: 11,
               letterSpacing: '0.1em',
               color: palette.ink,
             }}
@@ -523,19 +523,19 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
             <div className="absolute top-3 right-3 z-[1000] flex flex-wrap items-center justify-end gap-1.5 max-w-[calc(100%-7rem)] whitespace-nowrap pointer-events-none">
               {showHeatmap && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
-                  style={{ background: palette.ochre, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.1em' }}>
+                  style={{ background: palette.ochre, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
                   <Flame size={10} /> HEATMAP
                 </div>
               )}
               {showRadius && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
-                  style={{ background: palette.moss, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.1em' }}>
+                  style={{ background: palette.moss, color: '#fff', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
                   <CircleDot size={10} /> RADIUS {radiusKm}KM
                 </div>
               )}
               {drawMode && (
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl"
-                  style={{ background: palette.forest, color: palette.cream, fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.1em' }}>
+                  style={{ background: palette.forest, color: palette.cream, fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em' }}>
                   <PenLine size={10} /> DRAW MODE
                 </div>
               )}
@@ -566,7 +566,7 @@ export default function MapPageClient({ farms: initialFarms, role }: { farms: Fa
       <div className="mt-4 flex items-center gap-x-4 gap-y-2 sm:gap-6 flex-wrap">
         {[
           { color: '#4ade80', label: 'Farm Aktif' },
-          { color: 'rgba(13,20,15,0.3)', label: 'Farm Nonaktif' },
+          { color: 'rgba(13,20,15,0.65)', label: 'Farm Nonaktif' },
           { color: palette.ochre, label: 'Tidak ada GPS' },
         ].map(l => (
           <div key={l.label} className="flex items-center gap-2">

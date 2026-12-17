@@ -122,7 +122,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
 
           <div className="min-w-0">
             <div
-              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.18em', opacity: 0.55 }}
+              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55 }}
             >
               {hewan.tag}
             </div>
@@ -158,11 +158,11 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
               { icon: <Stethoscope size={12} />, l: 'REKAM MEDIS', v: `${hewan.rekamMedis.length}`, sub: 'catatan tersimpan' },
             ].map((c) => (
               <div key={c.l} className="p-3 rounded-xl transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-black/10 bg-white" style={{ border: `1px solid ${LOCAL_PALETTE.border}` }}>
-                <div className="flex items-center gap-1.5 opacity-60" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em' }}>
+                <div className="flex items-center gap-1.5 opacity-60" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em' }}>
                   {c.icon} {c.l}
                 </div>
                 <div className="mt-1.5" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(17px, 5vw, 20px)', letterSpacing: '-0.02em' }}>{c.v}</div>
-                <div className="opacity-55" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>{c.sub}</div>
+                <div className="opacity-55" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{c.sub}</div>
               </div>
             ))}
           </div>
@@ -254,7 +254,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
                 </div>
                 <div className="shrink-0" style={{ fontFamily: "'Fraunces',serif", fontSize: 22, letterSpacing: '-0.02em', color: LOCAL_PALETTE.moss }}>
                   {h.berat}
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6 }}> kg</span>
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.6 }}> kg</span>
                 </div>
                 {canEdit && <HapusRecordButton id={h.id} action={hapusBeratBadan} label="penimbangan" />}
               </div>
@@ -272,7 +272,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
           <GitBranch size={13} style={{ color: LOCAL_PALETTE.moss }} />
           <KostaSectionLabel>SILSILAH KETURUNAN</KostaSectionLabel>
         </div>
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)', marginBottom: 20 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', marginBottom: 20 }}>
           Pohon silsilah dihitung dari semua leluhur yang tercatat di sistem.
         </p>
         <Suspense fallback={<SilsilahSkeleton />}>

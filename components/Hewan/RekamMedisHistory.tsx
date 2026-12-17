@@ -52,13 +52,13 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
             >
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-300"
-                style={{ background: 'rgba(199,135,62,0.12)', color: palette.ochre }}
+                style={{ background: 'rgba(199,135,62,0.12)', color: palette.ochreText }}
               >
                 <Stethoscope size={16} />
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{m.diagnosis}</div>
-                <div className="opacity-60 mt-1 flex items-center gap-2 flex-wrap" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
+                <div className="opacity-60 mt-1 flex items-center gap-2 flex-wrap" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
                   <span>{new Date(m.tanggal).toLocaleDateString('id-ID')}</span>
                   <span>·</span>
                   <span>{m.namaDokter ?? 'Tanpa dokter'}</span>
@@ -67,7 +67,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
               <div className="flex flex-col items-end gap-1.5 shrink-0">
 
                 {m.tanggalLanjut && (
-                  <span className="text-[10px] opacity-50 flex items-center gap-1" style={{ fontFamily: "'JetBrains Mono',monospace" }}>
+                  <span className="text-[11px] opacity-50 flex items-center gap-1" style={{ fontFamily: "'JetBrains Mono',monospace" }}>
                     <Calendar size={10} /> {new Date(m.tanggalLanjut).toLocaleDateString('id-ID')}
                   </span>
                 )}
@@ -114,7 +114,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl" style={{ background: 'rgba(13,20,15,0.03)' }}>
-                <div className="flex items-center gap-2 opacity-50 mb-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.05em' }}>
+                <div className="flex items-center gap-2 opacity-50 mb-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}>
                   <User size={12} /> PETUGAS
                 </div>
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
@@ -122,7 +122,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
                 </div>
               </div>
               <div className="p-4 rounded-xl" style={{ background: 'rgba(13,20,15,0.03)' }}>
-                <div className="flex items-center gap-2 opacity-50 mb-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.05em' }}>
+                <div className="flex items-center gap-2 opacity-50 mb-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}>
                   <Pill size={12} /> OBAT / TINDAKAN
                 </div>
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
@@ -133,7 +133,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
 
             {selectedRecord.tanggalLanjut && (
               <div className="p-4 rounded-xl border" style={{ borderColor: palette.border, background: 'rgba(199,135,62,0.05)' }}>
-                <div className="flex items-center gap-2 text-ochre mb-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.05em', color: palette.ochre }}>
+                <div className="flex items-center gap-2 text-ochre mb-1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em', color: palette.ochreText }}>
                   <Calendar size={12} /> JADWAL TINDAK LANJUT
                 </div>
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
@@ -144,7 +144,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
 
             {selectedRecord.notes && (
               <div>
-                <div className="flex items-center gap-2 opacity-50 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.05em' }}>
+                <div className="flex items-center gap-2 opacity-50 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}>
                   <FileText size={12} /> CATATAN MEDIS
                 </div>
                 <div className="p-4 rounded-xl border leading-relaxed break-words" style={{ borderColor: palette.border, fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
@@ -155,7 +155,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
 
             {selectedRecord.fotoUrl && (
               <div>
-                <div className="flex items-center gap-2 opacity-50 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.05em' }}>
+                <div className="flex items-center gap-2 opacity-50 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}>
                   <ImageIcon size={12} /> LAMPIRAN FOTO
                 </div>
                 <div className="rounded-xl overflow-hidden border" style={{ borderColor: palette.border }}>

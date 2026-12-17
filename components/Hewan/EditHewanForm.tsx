@@ -36,9 +36,9 @@ const inputStyle: React.CSSProperties = {
 
 const labelStyle: React.CSSProperties = {
   fontFamily: "'JetBrains Mono',monospace",
-  fontSize: 10,
-  letterSpacing: '0.15em',
-  color: 'rgba(13,20,15,0.55)',
+  fontSize: 11,
+  letterSpacing: '0.08em',
+  color: 'rgba(13,20,15,0.65)',
   display: 'block',
   marginBottom: 8,
 }
@@ -83,7 +83,7 @@ export default function EditHewanForm({
         {/* Header */}
         <div className="px-5 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-6" style={{ background: palette.forest, color: palette.cream }}>
           <KostaSectionLabel>
-            <span style={{ color: 'rgba(242,237,224,0.55)' }}>POPULASI · EDIT</span>
+            <span style={{ color: 'rgba(242,237,224,0.65)' }}>POPULASI · EDIT</span>
           </KostaSectionLabel>
           <h1
             className="mt-2"
@@ -181,7 +181,7 @@ export default function EditHewanForm({
               className="space-y-4 pt-2 pb-1"
               style={{ borderTop: `1px solid ${palette.border}` }}
             >
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.4)', paddingTop: 12 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', paddingTop: 12 }}>
                 ASAL USUL (OPSIONAL)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -206,7 +206,7 @@ export default function EditHewanForm({
                   />
                 </div>
               </div>
-              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.45)', marginTop: -8 }}>
+              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', marginTop: -8 }}>
                 Data silsilah digunakan untuk deteksi potensi kawin sedarah di fitur reproduksi.
               </p>
             </div>
@@ -230,7 +230,7 @@ export default function EditHewanForm({
             className="mx-5 mb-6 sm:mx-8 sm:mb-8 px-5 py-5 rounded-2xl"
             style={{ border: '1px solid rgba(181,68,59,0.25)', background: 'rgba(181,68,59,0.03)' }}
           >
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: '#B5443B', marginBottom: 8 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: '#B5443B', marginBottom: 8 }}>
               CATAT KEMATIAN
             </div>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -238,7 +238,7 @@ export default function EditHewanForm({
                 <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.8)' }}>
                   Hewan Telah Mati
                 </p>
-                <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)', marginTop: 2 }}>
+                <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', marginTop: 2 }}>
                   Catat kematian dengan tanggal dan penyebabnya.
                 </p>
               </div>

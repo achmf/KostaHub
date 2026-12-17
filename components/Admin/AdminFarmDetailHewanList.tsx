@@ -91,7 +91,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>
+          <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>
             POPULASI FARM
           </KostaSectionLabel>
           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>
@@ -213,7 +213,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                     <span
                       style={{
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 9,
+                        fontSize: 11,
                         color: palette.muted,
                       }}
                     >
@@ -238,7 +238,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                   <span
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 9,
+                      fontSize: 11,
                       color: palette.muted,
                     }}
                   >
@@ -248,7 +248,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                     <span
                       style={{
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 9,
+                        fontSize: 11,
                         color: palette.muted,
                       }}
                     >
@@ -271,7 +271,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
           <span
             style={{
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 9,
+              fontSize: 11,
               color: palette.muted,
             }}
           >
@@ -297,9 +297,9 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                 onClick={() => setPage(p)}
                 aria-label={`Halaman ${p}`}
                 aria-current={p === page ? 'page' : undefined}
-                style={p === page ? { color: palette.ochre } : { color: palette.muted }}
+                style={p === page ? { color: palette.ochreText } : { color: palette.muted }}
               >
-                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}>{p}</span>
+                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{p}</span>
               </Button>
             ))}
 

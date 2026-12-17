@@ -35,7 +35,7 @@ const palette = {
   cream: "#F2EDE0",
   forest: "#1B2A1F",
   ink: "#0D140F",
-  ochre: "#C7873E",
+  ochre: "#C7873E", ochreText: '#85561C',
   border: "rgba(13,20,15,0.10)",
   danger: "#B5443B",
   dangerBg: "rgba(181,68,59,0.08)",
@@ -134,7 +134,7 @@ function RejectModal({
                 style={{
                   fontFamily: "'Inter',sans-serif",
                   fontSize: 12,
-                  color: "rgba(13,20,15,0.5)",
+                  color: "rgba(13,20,15,0.65)",
                 }}
               >
                 {subtitle}
@@ -164,9 +164,9 @@ function RejectModal({
               htmlFor="reject-reason"
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 10,
-                letterSpacing: "0.15em",
-                color: "rgba(13,20,15,0.5)",
+                fontSize: 11,
+                letterSpacing: "0.08em",
+                color: "rgba(13,20,15,0.65)",
                 display: "block",
                 marginBottom: 8,
               }}
@@ -454,7 +454,7 @@ export default function ApprovalList({
                 className="cursor-pointer flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
+                  fontSize: 11,
                   background: "rgba(13,20,15,0.06)",
                   color: palette.ink,
                   border: "1px solid rgba(13,20,15,0.1)",
@@ -595,9 +595,9 @@ export default function ApprovalList({
                       className="px-2 py-0.5 rounded-full"
                       style={{
                         background: "rgba(199,135,62,0.15)",
-                        color: palette.ochre,
+                        color: palette.ochreText,
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 9,
+                        fontSize: 11,
                         letterSpacing: "0.1em",
                       }}
                     >
@@ -606,7 +606,7 @@ export default function ApprovalList({
                   </div>
                   <div
                     className="flex items-center gap-3 mt-1"
-                    style={{ fontSize: 12, color: "rgba(13,20,15,0.5)" }}
+                    style={{ fontSize: 12, color: "rgba(13,20,15,0.65)" }}
                   >
                     <span className="flex items-center gap-1">
                       <Building2 size={11} />
@@ -620,8 +620,8 @@ export default function ApprovalList({
                 </div>
                 <div
                   style={{
-                    fontSize: 11,
-                    color: "rgba(13,20,15,0.4)",
+                    fontSize: 12,
+                    color: "rgba(13,20,15,0.65)",
                     fontFamily: "'JetBrains Mono',monospace",
                   }}
                 >
@@ -651,9 +651,9 @@ export default function ApprovalList({
                           className="mb-3"
                           style={{
                             fontFamily: "'JetBrains Mono',monospace",
-                            fontSize: 9,
-                            letterSpacing: "0.2em",
-                            color: "rgba(13,20,15,0.4)",
+                            fontSize: 11,
+                            letterSpacing: "0.08em",
+                            color: "rgba(13,20,15,0.65)",
                           }}
                         >
                           DATA OWNER
@@ -688,9 +688,9 @@ export default function ApprovalList({
                           className="mb-3"
                           style={{
                             fontFamily: "'JetBrains Mono',monospace",
-                            fontSize: 9,
-                            letterSpacing: "0.2em",
-                            color: "rgba(13,20,15,0.4)",
+                            fontSize: 11,
+                            letterSpacing: "0.08em",
+                            color: "rgba(13,20,15,0.65)",
                           }}
                         >
                           DATA FARM
@@ -715,7 +715,7 @@ export default function ApprovalList({
                           {user.farm?.lat && user.farm?.lng && (
                             <div
                               className="flex items-center gap-2"
-                              style={{ color: "rgba(13,20,15,0.6)" }}
+                              style={{ color: "rgba(13,20,15,0.65)" }}
                             >
                               <MapPin size={13} style={{ opacity: 0.5 }} />
                               {user.farm.lat.toFixed(6)},{" "}
@@ -737,7 +737,7 @@ export default function ApprovalList({
                               target="_blank"
                               rel="noopener noreferrer"
                               className="flex items-center gap-2"
-                              style={{ color: palette.ochre }}
+                              style={{ color: palette.ochreText }}
                             >
                               <ExternalLink size={13} />
                               Lihat Sertifikat
@@ -757,9 +757,9 @@ export default function ApprovalList({
                                 background: "rgba(13,20,15,0.03)",
                                 borderBottom: `1px solid ${palette.border}`,
                                 fontFamily: "'JetBrains Mono',monospace",
-                                fontSize: 9,
-                                letterSpacing: "0.15em",
-                                color: "rgba(13,20,15,0.4)",
+                                fontSize: 11,
+                                letterSpacing: "0.08em",
+                                color: "rgba(13,20,15,0.65)",
                               }}
                             >
                               <MapPin size={9} />
@@ -780,8 +780,8 @@ export default function ApprovalList({
                               className="flex items-center justify-center gap-1.5 py-2 transition-opacity hover:opacity-70"
                               style={{
                                 fontFamily: "'Inter',sans-serif",
-                                fontSize: 11,
-                                color: palette.ochre,
+                                fontSize: 12,
+                                color: palette.ochreText,
                                 borderTop: `1px solid ${palette.border}`,
                               }}
                             >

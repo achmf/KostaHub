@@ -53,9 +53,9 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4, position: 'relative', zIndex: 20 }}>
           <span style={{
             fontFamily: "'JetBrains Mono',monospace",
-            fontSize: 9,
-            letterSpacing: '0.12em',
-            color: depth === 0 ? 'rgba(242,237,224,0.55)' : accentColor,
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: depth === 0 ? 'rgba(242,237,224,0.65)' : accentColor,
             textTransform: 'uppercase',
           }}>
             {node.kelamin === 'JANTAN' ? '♂ Jantan' : '♀ Induk'}
@@ -69,7 +69,7 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
                 setIsIndukOpen((v) => !v)
               }}
               style={{
-                color: depth === 0 ? 'rgba(242,237,224,0.55)' : accentColor,
+                color: depth === 0 ? 'rgba(242,237,224,0.65)' : accentColor,
                 lineHeight: 1,
                 background: 'transparent',
                 border: 'none',
@@ -93,9 +93,9 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
         {/* Tag */}
         <div style={{
           fontFamily: "'JetBrains Mono',monospace",
-          fontSize: 10.5,
+          fontSize: 11,
           letterSpacing: '0.08em',
-          color: depth === 0 ? 'rgba(242,237,224,0.75)' : 'rgba(13,20,15,0.55)',
+          color: depth === 0 ? 'rgba(242,237,224,0.75)' : 'rgba(13,20,15,0.65)',
           marginBottom: 3,
           overflowWrap: 'anywhere',
           position: 'relative', 
@@ -123,8 +123,8 @@ function SilsilahNodeCard({ node, side = 'root', depth = 0 }: NodeProps) {
         {/* Lahir */}
         <div style={{
           fontFamily: "'Inter',sans-serif",
-          fontSize: 10,
-          color: depth === 0 ? 'rgba(242,237,224,0.45)' : 'rgba(13,20,15,0.4)',
+          fontSize: 11,
+          color: depth === 0 ? 'rgba(242,237,224,0.65)' : 'rgba(13,20,15,0.65)',
           marginTop: 4,
           position: 'relative', 
           zIndex: 5
@@ -200,7 +200,7 @@ export function SilsilahTree({ tree }: { tree: SilsilahNode | null }) {
         color: palette.moss,
       }}>
         Silsilah belum tercatat.
-        <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontStyle: 'normal', color: 'rgba(13,20,15,0.5)', marginTop: 8 }}>
+        <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontStyle: 'normal', color: 'rgba(13,20,15,0.65)', marginTop: 8 }}>
           Edit data kambing untuk menautkan bapak dan induknya.
         </div>
       </div>
@@ -216,18 +216,18 @@ export function SilsilahTree({ tree }: { tree: SilsilahNode | null }) {
       <div style={{ display: 'flex', gap: 16, marginBottom: 20, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{ width: 12, height: 12, borderRadius: 3, background: palette.moss }} />
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.55)' }}>JALUR JANTAN ♂</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.65)' }}>JALUR JANTAN ♂</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{ width: 12, height: 12, borderRadius: 3, background: palette.ochre }} />
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.55)' }}>JALUR INDUK ♀</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.65)' }}>JALUR INDUK ♀</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <div style={{ width: 12, height: 12, borderRadius: 3, background: palette.forest }} />
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.55)' }}>HEWAN INI</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em', color: 'rgba(13,20,15,0.65)' }}>HEWAN INI</span>
         </div>
         {!hasBapak && !hasInduk && (
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.45)', marginLeft: 'auto' }}>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', marginLeft: 'auto' }}>
             Klik node untuk expand generasi
           </span>
         )}

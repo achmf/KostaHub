@@ -19,9 +19,9 @@ import { bacaFormMedis, medisSchema } from '@/lib/validations/medis.schema'
 
 const labelStyle: React.CSSProperties = {
   fontFamily: "'JetBrains Mono',monospace",
-  fontSize: 10,
-  letterSpacing: '0.15em',
-  color: 'rgba(13,20,15,0.55)',
+  fontSize: 11,
+  letterSpacing: '0.08em',
+  color: 'rgba(13,20,15,0.65)',
   display: 'block',
   marginBottom: 8,
 }
@@ -53,7 +53,7 @@ export function TambahMedisForm({ hewan, defaultHewanId }: { hewan: { id: string
       <div className="rounded-3xl overflow-hidden shadow-sm" style={{ background: '#fff', border: `1px solid ${palette.border}` }}>
         <div className="px-5 pt-6 pb-5 sm:px-8 sm:pt-8 sm:pb-6" style={{ background: palette.forest, color: palette.cream }}>
           <KostaSectionLabel>
-            <span style={{ color: 'rgba(242,237,224,0.55)' }}>REKAM MEDIS · TAMBAH</span>
+            <span style={{ color: 'rgba(242,237,224,0.65)' }}>REKAM MEDIS · TAMBAH</span>
           </KostaSectionLabel>
           <h1
             className="mt-2"

@@ -31,7 +31,7 @@ interface FarmPickerClientProps {
 const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   ochreSoft: '#E2B883',
   ink: '#0D140F',
   inkMuted: 'rgba(13,20,15,0.5)',
@@ -122,9 +122,9 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
               className="mb-2"
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 11,
-                letterSpacing: '0.2em',
-                color: palette.ochre,
+                fontSize: 12,
+                letterSpacing: '0.08em',
+                color: palette.ochreText,
               }}
             >
               PILIH FARM
@@ -241,7 +241,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                           className="px-2 py-0.5 rounded-full text-xs"
                           style={{
                             background: 'rgba(199,135,62,0.12)',
-                            color: palette.ochre,
+                            color: palette.ochreText,
                             fontFamily: "'JetBrains Mono',monospace",
                           }}
                         >
@@ -270,8 +270,8 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                       <span
                         style={{
                           fontFamily: "'JetBrains Mono',monospace",
-                          fontSize: 11,
-                          color: isSelected ? palette.ochreSoft : palette.ochre,
+                          fontSize: 12,
+                          color: isSelected ? palette.ochreSoft : palette.ochreText,
                         }}
                       >
                         {farm.hewanAktif} hewan aktif
@@ -357,14 +357,14 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                     </span>
                   </div>
                   {farm.rejectionReason && (
-                    <div className="mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.5)', lineHeight: 1.4 }}>
+                    <div className="mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', lineHeight: 1.4 }}>
                       Alasan: {farm.rejectionReason}
                     </div>
                   )}
                   <Link
                     href={`/farms/revisi/${farm.id}`}
-                    className="inline-block py-3 text-[13px] sm:py-0 sm:mt-2 sm:text-[11px]"
-                    style={{ fontFamily: "'Inter',sans-serif", color: '#C7873E', textDecoration: 'underline' }}
+                    className="inline-block py-3 text-[13px] sm:py-0 sm:mt-2 sm:text-[12px]"
+                    style={{ fontFamily: "'Inter',sans-serif", color: '#85561C', textDecoration: 'underline' }}
                   >
                     Revisi &amp; ajukan ulang →
                   </Link>

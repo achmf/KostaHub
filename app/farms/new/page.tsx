@@ -22,7 +22,7 @@ const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -59,9 +59,9 @@ function FieldLabel({ icon: Icon, label, required }: {
       className="flex items-center gap-1.5 mb-2"
       style={{
         fontFamily: "'JetBrains Mono',monospace",
-        fontSize: 10,
-        letterSpacing: '0.15em',
-        color: 'rgba(13,20,15,0.55)',
+        fontSize: 11,
+        letterSpacing: '0.08em',
+        color: 'rgba(13,20,15,0.65)',
       }}
     >
       <Icon size={12} style={{ opacity: 0.6 }} />
@@ -165,10 +165,10 @@ export default function NewFarmPage() {
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5"
               style={{
                 background: 'rgba(199,135,62,0.2)',
-                color: palette.ochre,
+                color: palette.ochreText,
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 10,
-                letterSpacing: '0.15em',
+                fontSize: 11,
+                letterSpacing: '0.08em',
               }}
             >
               <Clock size={12} />
@@ -179,7 +179,7 @@ export default function NewFarmPage() {
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Farm Anda sedang{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochre }}>ditinjau.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>ditinjau.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}>
               Permohonan pendaftaran farm Anda sudah diterima. Admin akan memverifikasi dalam{' '}
@@ -192,7 +192,7 @@ export default function NewFarmPage() {
               className="p-4 rounded-xl"
               style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}` }}
             >
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
                 YANG SEDANG DIPERIKSA
               </div>
               <ul className="space-y-2" style={{ fontSize: 13, color: 'rgba(13,20,15,0.7)' }}>
@@ -224,7 +224,7 @@ export default function NewFarmPage() {
                 className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-full cursor-pointer"
                 style={{
                   background: 'rgba(13,20,15,0.05)',
-                  color: 'rgba(13,20,15,0.6)',
+                  color: 'rgba(13,20,15,0.65)',
                   fontSize: 13,
                   border: `1px solid ${palette.border}`,
                 }}
@@ -269,7 +269,7 @@ export default function NewFarmPage() {
         >
           {/* Header */}
           <div className="p-6 sm:p-8" style={{ background: palette.forest, color: palette.cream }}>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.2em', opacity: 0.6 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6 }}>
               PENDAFTARAN FARM
             </div>
             <h1
@@ -277,7 +277,7 @@ export default function NewFarmPage() {
               style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.6rem, 3.5vw, 2rem)', lineHeight: 1.1, fontWeight: 400 }}
             >
               Daftarkan{' '}
-              <span style={{ fontStyle: 'italic', color: palette.ochre }}>farm Anda.</span>
+              <span style={{ fontStyle: 'italic', color: palette.ochreText }}>farm Anda.</span>
             </h1>
             <p className="mt-3 opacity-70" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}>
               Isi data farm dengan lengkap. Farm akan aktif setelah diverifikasi oleh admin.
@@ -333,7 +333,7 @@ export default function NewFarmPage() {
                 placeholder="Cari nama jalan, desa, atau kota…"
               />
               <PesanKolom salah={validasi.salah} nama="farmAlamat" />
-              <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.4)' }}>
+              <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                 Pilih dari saran atau klik peta untuk mengisi otomatis.
               </p>
             </div>
@@ -341,7 +341,7 @@ export default function NewFarmPage() {
             {/* Lokasi GPS — Bidirectional map */}
             <div>
               <FieldLabel icon={MapPin} label="LOKASI FARM (GPS)" />
-              <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+              <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
                 Klik peta untuk menentukan titik lokasi — alamat akan terisi otomatis.
               </p>
               <LocationPicker

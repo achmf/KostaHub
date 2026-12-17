@@ -59,7 +59,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
           <Printer size={14} />
           Cetak / Simpan PDF
         </button>
-        <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)' }}>
+        <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
           Gunakan Ctrl+P atau tombol di atas untuk mencetak
         </span>
       </div>
@@ -77,7 +77,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
       >
         {/* Header */}
         <div style={{ borderBottom: '2px solid #0D140F', paddingBottom: 16, marginBottom: 24 }}>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', opacity: 0.5, marginBottom: 4 }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 4 }}>
             KOSTAHUB — LAPORAN ADMINISTRASI
           </div>
           <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 400, margin: 0 }}>
@@ -90,7 +90,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
 
         {/* KPI Summary */}
         <div style={{ marginBottom: 28 }}>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', opacity: 0.5, marginBottom: 12 }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 12 }}>
             RINGKASAN UTAMA
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4" style={{ gap: 12 }}>
@@ -109,10 +109,10 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
                 style={{ border: '1px solid rgba(13,20,15,0.1)', borderRadius: 10, padding: '12px 14px' }}
               >
                 <div style={{ fontSize: 22, fontFamily: "'Fraunces',serif", fontWeight: 400 }}>{kpi.value}</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.15em', opacity: 0.5, marginTop: 4 }}>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginTop: 4 }}>
                   {kpi.label.toUpperCase()}
                 </div>
-                <div style={{ fontSize: 11, opacity: 0.55, marginTop: 2 }}>{kpi.sub}</div>
+                <div style={{ fontSize: 12, opacity: 0.55, marginTop: 2 }}>{kpi.sub}</div>
               </div>
             ))}
           </div>
@@ -121,7 +121,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
         {/* Kategori Hewan */}
         {kategoriData.length > 0 && (
           <div style={{ marginBottom: 28 }}>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', opacity: 0.5, marginBottom: 12 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 12 }}>
               DISTRIBUSI KATEGORI HEWAN
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -131,7 +131,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
                   style={{ border: '1px solid rgba(13,20,15,0.1)', borderRadius: 8, padding: '8px 14px', display: 'flex', gap: 8, alignItems: 'center' }}
                 >
                   <span style={{ fontSize: 16, fontFamily: "'Fraunces',serif" }}>{k.value}</span>
-                  <span style={{ fontSize: 11, opacity: 0.6 }}>{KATEGORI_LABELS[k.name] ?? k.name}</span>
+                  <span style={{ fontSize: 12, opacity: 0.6 }}>{KATEGORI_LABELS[k.name] ?? k.name}</span>
                 </div>
               ))}
             </div>
@@ -140,7 +140,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
 
         {/* Farm Table */}
         <div>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', opacity: 0.5, marginBottom: 12 }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 12 }}>
             DAFTAR FARM ({farms.length})
           </div>
           <div className="overflow-x-auto print:overflow-visible">
@@ -154,7 +154,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
                       textAlign: 'left',
                       padding: '8px 10px',
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: '0.1em',
                       opacity: 0.5,
                       fontWeight: 500,
@@ -168,11 +168,11 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
             <tbody>
               {farms.map((f, i) => (
                 <tr key={f.id} style={{ borderBottom: '1px solid rgba(13,20,15,0.06)' }}>
-                  <td style={{ padding: '8px 10px', opacity: 0.4, fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}>{i + 1}</td>
+                  <td style={{ padding: '8px 10px', opacity: 0.4, fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{i + 1}</td>
                   <td style={{ padding: '8px 10px', fontWeight: 500 }}>{f.nama}</td>
                   <td style={{ padding: '8px 10px' }}>
                     <span style={{
-                      padding: '2px 8px', borderRadius: 20, fontSize: 10, fontFamily: "'JetBrains Mono',monospace",
+                      padding: '2px 8px', borderRadius: 20, fontSize: 11, fontFamily: "'JetBrains Mono',monospace",
                       background: f.status === 'AKTIF' ? 'rgba(63,91,58,0.12)' : 'rgba(181,68,59,0.1)',
                       color: f.status === 'AKTIF' ? '#3F5B3A' : '#B5443B',
                     }}>
@@ -182,9 +182,9 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
                   <td style={{ padding: '8px 10px', opacity: 0.6, maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {f.alamat || '—'}
                   </td>
-                  <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{f.hewan}</td>
-                  <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{f.members}</td>
-                  <td style={{ padding: '8px 10px', opacity: 0.5, fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{f.hewan}</td>
+                  <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{f.members}</td>
+                  <td style={{ padding: '8px 10px', opacity: 0.5, fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                     {new Date(f.createdAt).toLocaleDateString('id-ID')}
                   </td>
                 </tr>
@@ -195,7 +195,7 @@ export default function AdminPrintClient({ reportDate, stats, farms, kategoriDat
         </div>
 
         {/* Footer */}
-        <div style={{ marginTop: 32, paddingTop: 16, borderTop: '1px solid rgba(13,20,15,0.1)', opacity: 0.4, fontSize: 10, fontFamily: "'JetBrains Mono',monospace", letterSpacing: '0.05em' }}>
+        <div style={{ marginTop: 32, paddingTop: 16, borderTop: '1px solid rgba(13,20,15,0.1)', opacity: 0.4, fontSize: 11, fontFamily: "'JetBrains Mono',monospace", letterSpacing: '0.05em' }}>
           KostaHub — Sistem Manajemen Peternakan Regional · Dokumen ini dibuat secara otomatis
         </div>
       </div>

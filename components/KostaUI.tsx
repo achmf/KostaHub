@@ -48,7 +48,7 @@ export function Badge({
         background: c.bg,
         color: c.fg,
         fontFamily: "'JetBrains Mono',monospace",
-        fontSize: 10,
+        fontSize: 11,
         letterSpacing: '0.06em',
         textTransform: 'uppercase',
       }}
@@ -186,7 +186,7 @@ export function KostaEmptyState({ title, hint }: { title: string; hint?: string 
       {hint && (
         <div
           className="mt-2"
-          style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.6)' }}
+          style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}
         >
           {hint}
         </div>
@@ -201,9 +201,9 @@ export function KostaSectionLabel({ children, className = '', style }: { childre
       className={className}
       style={{
         fontFamily: "'JetBrains Mono',monospace",
-        fontSize: 10,
-        letterSpacing: '0.18em',
-        color: 'rgba(13,20,15,0.55)',
+        fontSize: 11,
+        letterSpacing: '0.08em',
+        color: 'rgba(13,20,15,0.65)',
         ...style,
       }}
     >
@@ -332,7 +332,7 @@ export function KostaSpinner({
             fontFamily: "'JetBrains Mono',monospace",
             fontSize: size === 'sm' ? 10 : 12,
             letterSpacing: '0.1em',
-            color: 'rgba(13,20,15,0.5)',
+            color: 'rgba(13,20,15,0.65)',
             textTransform: 'uppercase',
           }}
         >

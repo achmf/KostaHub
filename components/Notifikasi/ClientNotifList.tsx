@@ -89,7 +89,7 @@ export function ClientNotifList() {
                   className="cursor-pointer w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors disabled:opacity-50"
                   style={{
                     border: `1px solid ${palette.border}`,
-                    color: pushOn ? palette.moss : 'rgba(13,20,15,0.6)',
+                    color: pushOn ? palette.moss : 'rgba(13,20,15,0.65)',
                   }}
                   title={pushOn ? 'Matikan push notification di perangkat ini' : 'Aktifkan push notification'}
                   aria-label={pushOn ? 'Matikan push notification di perangkat ini' : 'Aktifkan push notification'}
@@ -156,7 +156,7 @@ export function ClientNotifList() {
                 className="cursor-pointer relative shrink-0 whitespace-nowrap min-h-10 sm:min-h-0 px-4 py-2 rounded-full flex items-center gap-2"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10.5,
+                  fontSize: 11,
                   letterSpacing: '0.1em',
                   border: `1px solid ${palette.border}`,
                 }}
@@ -172,8 +172,8 @@ export function ClientNotifList() {
                   {f === 'ALL' ? 'SEMUA' : f}
                 </span>
                 <span className="relative" style={{
-                  color: filter === f ? 'rgba(242,237,224,0.55)' : 'rgba(13,20,15,0.45)',
-                  fontSize: 9.5,
+                  color: filter === f ? 'rgba(242,237,224,0.65)' : 'rgba(13,20,15,0.65)',
+                  fontSize: 11,
                 }}>
                   {count}
                 </span>
@@ -272,7 +272,7 @@ export function ClientNotifList() {
                     </div>
                     <div
                       className="mt-1"
-                      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.45 }}
+                      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.45 }}
                     >
                       {new Date(n.tanggal).toLocaleDateString('id-ID', {
                         day: '2-digit', month: 'long', year: 'numeric',
@@ -290,7 +290,7 @@ export function ClientNotifList() {
                     style={{
                       border: `1px solid ${n.isRead ? palette.border : 'rgba(63,122,78,0.3)'}`,
                       background: n.isRead ? 'transparent' : 'rgba(63,122,78,0.08)',
-                      color: n.isRead ? 'rgba(13,20,15,0.35)' : palette.emerald,
+                      color: n.isRead ? 'rgba(13,20,15,0.65)' : palette.emerald,
                     }}
                   >
                     {isPending

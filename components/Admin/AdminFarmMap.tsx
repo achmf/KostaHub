@@ -179,7 +179,7 @@ function FarmPopupContent({ farm }: { farm: AdminFarm }) {
           <strong style={{ fontSize: 14, color: '#0D140F', lineHeight: 1.2 }}>{farm.nama}</strong>
           <span style={{
             fontFamily: "'JetBrains Mono', monospace",
-            fontSize: 9,
+            fontSize: 11,
             color: isActive ? '#3F5B3A' : '#9ca3af',
             padding: '2px 6px',
             borderRadius: 6,
@@ -190,23 +190,23 @@ function FarmPopupContent({ farm }: { farm: AdminFarm }) {
             {farm.status}
           </span>
         </div>
-        <div style={{ fontSize: 11, color: 'rgba(13,20,15,0.6)' }}>Owner: {farm.ownerName}</div>
+        <div style={{ fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>Owner: {farm.ownerName}</div>
       </div>
 
       {/* GIS Info Box */}
       <div style={{ background: 'rgba(13,20,15,0.02)', border: '1px solid rgba(13,20,15,0.06)', borderRadius: 10, padding: 10, marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, paddingBottom: 8, borderBottom: '1px dashed rgba(13,20,15,0.1)' }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#C7873E', opacity: 0.8 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#85561C', opacity: 0.8 }}>
             <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
             <circle cx="12" cy="10" r="3" />
           </svg>
-          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: 'rgba(13,20,15,0.7)' }}>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: 'rgba(13,20,15,0.7)' }}>
             {farm.lat?.toFixed(5) || '-'}, {farm.lng?.toFixed(5) || '-'}
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 11, color: 'rgba(13,20,15,0.5)' }}>Status Area</span>
-          <span style={{ fontSize: 11, fontWeight: 500, color: hasPolygon ? '#3F5B3A' : '#C7873E' }}>
+          <span style={{ fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>Status Area</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: hasPolygon ? '#3F5B3A' : '#85561C' }}>
             {hasPolygon ? '✓ Terpetakan' : '⚠ Hanya Titik'}
           </span>
         </div>
@@ -215,9 +215,9 @@ function FarmPopupContent({ farm }: { farm: AdminFarm }) {
       {/* Metrics */}
       <div style={{ marginBottom: 12 }}>
         <div style={{ padding: 10, borderRadius: 8, background: '#fff', border: '1px solid rgba(13,20,15,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 9, color: 'rgba(13,20,15,0.45)' }}>POPULASI AKTIF</div>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>POPULASI AKTIF</div>
           <div style={{ fontFamily: "'Fraunces', serif", fontSize: 18, color: '#1B2A1F', lineHeight: 1 }}>
-            {farm.hewanAktif} <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, color: 'rgba(13,20,15,0.4)', fontWeight: 400 }}>ekor</span>
+            {farm.hewanAktif} <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.65)', fontWeight: 400 }}>ekor</span>
           </div>
         </div>
       </div>

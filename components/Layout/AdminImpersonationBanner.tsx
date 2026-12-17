@@ -62,7 +62,7 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
           <span
             style={{
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 11,
+              fontSize: 12,
               letterSpacing: '0.05em',
               color: '#E2B883',
               fontWeight: 600,
@@ -71,7 +71,7 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
             {roleLabel}
           </span>
           {role === 'DINAS' && (
-            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(242,237,224,0.45)', marginLeft: 6 }}>
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(242,237,224,0.65)', marginLeft: 6 }}>
               (Hanya lihat)
             </span>
           )}

@@ -37,7 +37,7 @@ function StatusCell({ r, canEdit, onCatat }: { r: ReproduksiRow; canEdit: boolea
     <div className="flex flex-col items-start gap-1.5">
       <StatusBadge status={r.status} />
       {r.status === 'LAHIR' && r.anakTag && (
-        <div className="opacity-60 break-all" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+        <div className="opacity-60 break-all" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
           Anak: {r.anakTag}
         </div>
       )}
@@ -104,9 +104,9 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
           background: 'rgba(13,20,15,0.03)',
           borderBottom: `1px solid ${palette.border}`,
           fontFamily: "'JetBrains Mono',monospace",
-          fontSize: 10,
-          letterSpacing: '0.12em',
-          color: 'rgba(13,20,15,0.55)',
+          fontSize: 11,
+          letterSpacing: '0.08em',
+          color: 'rgba(13,20,15,0.65)',
         }}
       >
         <div>INDUK ♀</div>
@@ -145,7 +145,7 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
                   <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                     {r.induk.nama || 'Tanpa Nama'}
                   </div>
-                  <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                  <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                     {r.induk.tag}
                   </div>
                 </Link>
@@ -161,7 +161,7 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                   {r.pejantan.nama || 'Tanpa Nama'}
                 </div>
-                <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                   {r.pejantan.tag}
                 </div>
               </Link>
@@ -170,17 +170,17 @@ export default function ReproduksiClient({ reproduksiList, canEdit }: { reproduk
             <div className="flex flex-row md:contents gap-4 w-full md:w-auto mt-1 md:mt-0">
               <div>
                 <div className="md:hidden text-xs opacity-50 mb-0.5">TGL KAWIN</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }} className="bg-black/5 md:bg-transparent px-2 md:px-0 py-0.5 md:py-0 rounded">
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} className="bg-black/5 md:bg-transparent px-2 md:px-0 py-0.5 md:py-0 rounded">
                   {new Date(r.tanggalKawin).toLocaleDateString('id-ID')}
                 </div>
               </div>
               <div>
                 <div className="md:hidden text-xs opacity-50 mb-0.5">EST. LAHIR</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }} className="bg-black/5 md:bg-transparent px-2 md:px-0 py-0.5 md:py-0 rounded">
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} className="bg-black/5 md:bg-transparent px-2 md:px-0 py-0.5 md:py-0 rounded">
                   {new Date(r.estimasiLahir).toLocaleDateString('id-ID')}
                 </div>
                 {r.status === 'HAMIL' && (
-                  <div className="opacity-60 mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>
+                  <div className="opacity-60 mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
                     {days > 0 ? `${days} hari lagi` : `${Math.abs(days)} hari lewat`}
                   </div>
                 )}

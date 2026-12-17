@@ -7,7 +7,7 @@ import AdminCreateUserModal from '@/components/Admin/AdminCreateUserModal'
 const palette = {
   forest: '#1B2A1F',
   cream: '#F2EDE0',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.09)',
   muted: 'rgba(13,20,15,0.4)',
 }
@@ -28,8 +28,8 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
           <div
             style={{
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 9,
-              letterSpacing: '0.2em',
+              fontSize: 11,
+              letterSpacing: '0.08em',
               color: palette.muted,
               marginBottom: 8,
             }}
@@ -45,13 +45,13 @@ export default function AdminUsersHeader({ totalUsers, canCreate }: Props) {
             }}
           >
             Semua{' '}
-            <span style={{ fontStyle: 'italic', color: palette.ochre }}>User</span>
+            <span style={{ fontStyle: 'italic', color: palette.ochreText }}>User</span>
           </h1>
           <p
             style={{
               fontFamily: "'Inter',sans-serif",
               fontSize: 14,
-              color: 'rgba(13,20,15,0.55)',
+              color: 'rgba(13,20,15,0.65)',
               marginTop: 4,
             }}
           >

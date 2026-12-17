@@ -56,7 +56,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
           <div style={{ fontFamily: "'Fraunces',serif", fontSize: 17, color: palette.ink }}>
             Edit Profil
           </div>
-          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Perbarui nama dan nomor telepon Anda.
           </div>
         </div>
@@ -107,7 +107,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
               }}
             />
             <PesanKolom salah={validasi.salah} nama="phone" />
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, color: 'rgba(13,20,15,0.45)' }}>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
               Format: 08xx, +62xx, atau 62xx
             </div>
           </div>

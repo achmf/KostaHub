@@ -93,7 +93,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, lineHeight: 1.1, marginTop: 4 }}>
                     {hewanNama}
                   </div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.65, marginTop: 4 }}>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.65, marginTop: 4 }}>
                     {hewanTag}
                   </div>
                 </div>
@@ -127,7 +127,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
 
             {/* Tanggal Mati */}
             <div>
-              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8 }}>
+              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
                 TANGGAL KEMATIAN *
               </label>
               <DatePickerField
@@ -142,7 +142,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
 
             {/* Penyebab */}
             <div>
-              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8 }}>
+              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
                 PENYEBAB KEMATIAN *
               </label>
               <input type="hidden" name="penyebab" value={penyebab} />
@@ -163,7 +163,7 @@ export function CatatKematianModal({ hewanId, hewanNama, hewanTag, onClose }: Pr
 
             {/* Catatan */}
             <div>
-              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.55)', display: 'block', marginBottom: 8 }}>
+              <label style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', display: 'block', marginBottom: 8 }}>
                 CATATAN (OPSIONAL)
               </label>
               <textarea

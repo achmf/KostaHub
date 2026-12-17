@@ -108,7 +108,7 @@ export default function LaporanClient({ data, isGlobal, farmName, farmId }: { da
               <>
                 <FileSpreadsheet size={16} className="md:w-[14px] md:h-[14px]" style={{ color: palette.ochre }} />
                 <span>Export<span className="hidden md:inline"> Laporan</span></span>
-                <span className="hidden md:inline" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.5, letterSpacing: '0.05em' }}>.xlsx</span>
+                <span className="hidden md:inline" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, letterSpacing: '0.05em' }}>.xlsx</span>
                 <Download size={14} className="md:w-[12px] md:h-[12px]" style={{ opacity: 0.45, marginLeft: 2 }} />
               </>
             )}
@@ -137,8 +137,8 @@ export default function LaporanClient({ data, isGlobal, farmName, farmId }: { da
             }}
           >
             <div style={{
-              fontFamily: "'JetBrains Mono',monospace", fontSize: 9,
-              letterSpacing: '0.14em',
+              fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+              letterSpacing: '0.08em',
               opacity: tab === t.key ? 0.6 : 0.45,
               marginBottom: 6,
             }}>
@@ -148,7 +148,7 @@ export default function LaporanClient({ data, isGlobal, farmName, farmId }: { da
               {t.label}
             </div>
             <div style={{
-              fontFamily: "'Inter',sans-serif", fontSize: 11,
+              fontFamily: "'Inter',sans-serif", fontSize: 12,
               opacity: tab === t.key ? 0.55 : 0.4,
             }}>
               {t.sub}
@@ -161,7 +161,7 @@ export default function LaporanClient({ data, isGlobal, farmName, farmId }: { da
               }}>
                 {t.count}
               </span>
-              <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 10, opacity: 0.5 }}>data</span>
+              <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5 }}>data</span>
             </div>
           </motion.button>
         ))}
@@ -245,7 +245,7 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
                 {s.label}
               </span>
               <span className="ml-auto" style={{
-                fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                 opacity: activeSection === s.key ? 0.8 : 0.45,
               }}>
                 {s.count}
@@ -271,7 +271,7 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
 
       <div className="mb-5 flex flex-row items-center justify-between gap-3 sm:gap-4 mt-5">
         <SearchBar placeholder="Cari tag atau nama ternak..." />
-        <span className="shrink-0" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.4 }}>100 data terbaru</span>
+        <span className="shrink-0" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>100 data terbaru</span>
       </div>
 
       <KostaCard className="overflow-hidden">
@@ -290,13 +290,13 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{item.tag}</div>
                         <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{item.nama || <span style={{ opacity: 0.4 }}>—</span>}</div>
                       </div>
-                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, opacity: 0.6, flexShrink: 0 }}>{formatDate(item.tanggal)}</div>
+                      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6, flexShrink: 0 }}>{formatDate(item.tanggal)}</div>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap" style={{ borderTop: `1px solid rgba(13,20,15,0.05)`, paddingTop: 8 }}>
-                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5 }}>{item.fromFarm?.replace('Farm ', '') || '—'}</span>
+                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{item.fromFarm?.replace('Farm ', '') || '—'}</span>
                       <span style={{ opacity: 0.4 }}>→</span>
-                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5 }}>{item.toFarm?.replace('Farm ', '') || '—'}</span>
-                      {item.alasan && <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.55 }}>· {item.alasan}</span>}
+                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{item.toFarm?.replace('Farm ', '') || '—'}</span>
+                      {item.alasan && <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.55 }}>· {item.alasan}</span>}
                     </div>
                   </div>
                 )
@@ -307,7 +307,7 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>{item.tag}</span>
+                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{item.tag}</span>
                         <Badge variant={item.kategori === 'INDUKAN' ? 'moss' : item.kategori === 'PEJANTAN' ? 'ink' : 'ochre'}>
                           {item.kategori?.replace('_', ' ')}
                         </Badge>
@@ -318,18 +318,18 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
                     <div className="text-right shrink-0">
                       <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>{item.berat ? `${item.berat} kg` : '—'}</div>
                       {activeSection === 'mati' && item.tanggalMati ? (
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: palette.rose, marginTop: 2 }}>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.rose, marginTop: 2 }}>
                           Mati {formatDate(item.tanggalMati)}
                         </div>
                       ) : (
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5, marginTop: 2 }}>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginTop: 2 }}>
                           {formatDate(item.createdAt)}
                         </div>
                       )}
                     </div>
                   </div>
                   {activeSection === 'mati' && item.penyebab && (
-                    <div className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.55 }}>
+                    <div className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.55 }}>
                       Penyebab: {item.penyebab.replace('_', ' ')}
                     </div>
                   )}
@@ -347,13 +347,13 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
             <TableHeader cols={['TAG', 'NAMA', 'KATEGORI', 'KELAMIN', 'BERAT AWAL', 'TGL DAFTAR', 'FARM']} grid="0.8fr 1fr 0.9fr 0.7fr 0.7fr 0.8fr 0.8fr" />
             {filteredData.length === 0 ? <NoResults /> : pagination.paged.map((h: any, i: number) => (
               <TableRow key={h.id} i={i} grid="0.8fr 1fr 0.9fr 0.7fr 0.7fr 0.8fr 0.8fr" cells={[
-                <Link key="c1" href={`/hewan/${h.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>{h.tag}</span></Link>,
+                <Link key="c1" href={`/hewan/${h.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{h.tag}</span></Link>,
                 <Link key="c2" href={`/hewan/${h.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>{h.nama || <span style={{ opacity: 0.4 }}>—</span>}</span></Link>,
                 <Badge key="c3" variant={h.kategori === 'INDUKAN' ? 'moss' : h.kategori === 'PEJANTAN' ? 'ink' : 'ochre'}>{h.kategori.replace('_', ' ')}</Badge>,
                 <span key="c4" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{h.kelamin === 'JANTAN' ? '♂' : '♀'}</span>,
                 <span key="c5" style={{ fontFamily: "'Fraunces',serif", fontSize: 14 }}>{h.berat ? `${h.berat} kg` : '—'}</span>,
-                <span key="c6" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>{formatDate(h.createdAt)}</span>,
-                <span key="c7" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, opacity: 0.7 }}>{h.farm || '—'}</span>,
+                <span key="c6" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{formatDate(h.createdAt)}</span>,
+                <span key="c7" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.7 }}>{h.farm || '—'}</span>,
               ]} />
             ))}
           </>
@@ -365,15 +365,15 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
             <TableHeader cols={['TAG', 'NAMA', 'BERAT', 'TGL DAFTAR', 'TANGGAL MATI', 'PENYEBAB', 'FARM']} grid="0.8fr 1fr 0.6fr 0.8fr 0.8fr 1fr 0.8fr" />
             {filteredData.length === 0 ? <NoResults /> : pagination.paged.map((h: any, i: number) => (
               <TableRow key={h.id} i={i} grid="0.8fr 1fr 0.6fr 0.8fr 0.8fr 1fr 0.8fr" cells={[
-                <Link key="c1" href={`/hewan/${h.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>{h.tag}</span></Link>,
+                <Link key="c1" href={`/hewan/${h.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{h.tag}</span></Link>,
                 <Link key="c2" href={`/hewan/${h.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>{h.nama || '—'}</span></Link>,
                 <span key="c3" style={{ fontFamily: "'Fraunces',serif", fontSize: 14 }}>{h.berat ? `${h.berat} kg` : '—'}</span>,
-                <span key="c4" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>{formatDate(h.createdAt)}</span>,
-                <span key="c5" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, color: palette.rose }}>{h.tanggalMati ? formatDate(h.tanggalMati) : '—'}</span>,
+                <span key="c4" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{formatDate(h.createdAt)}</span>,
+                <span key="c5" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.rose }}>{h.tanggalMati ? formatDate(h.tanggalMati) : '—'}</span>,
                 <span key="c6" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.6 }}>
                   {h.penyebab ? h.penyebab.replace('_', ' ') : 'Ternak mati'}
                 </span>,
-                <span key="c7" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, opacity: 0.7 }}>{h.farm || '—'}</span>,
+                <span key="c7" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.7 }}>{h.farm || '—'}</span>,
               ]} />
             ))}
           </>
@@ -385,11 +385,11 @@ function LaporanKeluarMasuk({ data }: { data: any }) {
             <TableHeader cols={['TAG', 'NAMA', 'DARI FARM', 'KE FARM', 'TGL TRANSFER', 'ALASAN']} grid="0.7fr 0.9fr 1fr 1fr 0.8fr 1.4fr" />
             {filteredData.length === 0 ? <NoResults /> : pagination.paged.map((t: any, i: number) => (
               <TableRow key={t.id} i={i} grid="0.7fr 0.9fr 1fr 1fr 0.8fr 1.4fr" cells={[
-                <Link key="c1" href={`/hewan/${t.hewanId}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>{t.tag}</span></Link>,
+                <Link key="c1" href={`/hewan/${t.hewanId}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{t.tag}</span></Link>,
                 <Link key="c2" href={`/hewan/${t.hewanId}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}><span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>{t.nama || '—'}</span></Link>,
                 <span key="c3" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{t.fromFarm?.replace('Farm ', '')}</span>,
                 <span key="c4" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{t.toFarm?.replace('Farm ', '')}</span>,
-                <span key="c5" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>{formatDate(t.tanggal)}</span>,
+                <span key="c5" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{formatDate(t.tanggal)}</span>,
                 <span key="c6" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.7 }}>{t.alasan || '—'}</span>,
               ]} />
             ))}
@@ -453,7 +453,7 @@ function LaporanMedis({ data }: { data: any[] }) {
           >
             <div className="flex items-center gap-2 mb-2" style={{ color: KATEGORI_MEDIS_COLOR[k] }}>
               {KATEGORI_MEDIS_ICON[k]}
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.1em', opacity: 0.8 }}>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em', opacity: 0.8 }}>
                 {KATEGORI_MEDIS_LABEL[k].toUpperCase()}
               </span>
             </div>
@@ -481,7 +481,7 @@ function LaporanMedis({ data }: { data: any[] }) {
               {KATEGORI_MEDIS_LABEL[filterKategori]} ✕
             </button>
           )}
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.4 }}>{filtered.length} rekaman · 200 data terbaru</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>{filtered.length} rekaman · 200 data terbaru</span>
         </div>
 
         {/* ── MOBILE: card list ── */}
@@ -498,30 +498,30 @@ function LaporanMedis({ data }: { data: any[] }) {
                         style={{
                           background: `${KATEGORI_MEDIS_COLOR[m.kategori]}15`,
                           color: KATEGORI_MEDIS_COLOR[m.kategori],
-                          fontFamily: "'Inter',sans-serif", fontSize: 11,
+                          fontFamily: "'Inter',sans-serif", fontSize: 12,
                         }}
                       >
                         {KATEGORI_MEDIS_ICON[m.kategori]}
                         {KATEGORI_MEDIS_LABEL[m.kategori]}
                       </span>
-                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5 }}>
+                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5 }}>
                         {formatDate(m.tanggal)}
                       </span>
                     </div>
                     {/* Hewan */}
-                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>{m.hewanTag}</div>
+                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{m.hewanTag}</div>
                     {m.hewanNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.55 }}>{m.hewanNama}</div>}
                     {/* Diagnosis */}
                     <div className="mt-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{m.diagnosis}</div>
-                    {m.notes && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5, marginTop: 2 }}>{m.notes}</div>}
+                    {m.notes && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.5, marginTop: 2 }}>{m.notes}</div>}
                   </div>
                 </div>
                 {/* Obat + Dokter */}
                 {(m.obat || m.namaDokter) && (
                   <div className="flex flex-wrap gap-x-4 mt-2" style={{ borderTop: `1px solid rgba(13,20,15,0.05)`, paddingTop: 8 }}>
-                    {m.obat && <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, opacity: 0.7 }}>💊 {m.obat}</span>}
-                    {m.namaDokter && <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, opacity: 0.7 }}>👤 {m.namaDokter}</span>}
-                    {m.tanggalLanjut && <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, opacity: 0.6 }}>Kontrol: {formatDate(m.tanggalLanjut)}</span>}
+                    {m.obat && <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.7 }}>💊 {m.obat}</span>}
+                    {m.namaDokter && <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.7 }}>👤 {m.namaDokter}</span>}
+                    {m.tanggalLanjut && <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6 }}>Kontrol: {formatDate(m.tanggalLanjut)}</span>}
                   </div>
                 )}
               </Link>
@@ -537,17 +537,17 @@ function LaporanMedis({ data }: { data: any[] }) {
         />
         {filtered.length === 0 ? <NoResults /> : medisP.paged.map((m: any, i: number) => (
           <TableRow key={m.id} i={i} grid="0.7fr 0.7fr 0.9fr 1.6fr 1fr 0.9fr 0.7fr" cells={[
-            <span key="c1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>{formatDate(m.tanggal)}</span>,
+            <span key="c1" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{formatDate(m.tanggal)}</span>,
             <Link key="c2" href={`/hewan/${m.hewanId}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>{m.hewanTag}</div>
-              {m.hewanNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 10.5, opacity: 0.5 }}>{m.hewanNama}</div>}
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{m.hewanTag}</div>
+              {m.hewanNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5 }}>{m.hewanNama}</div>}
             </Link>,
             <span key="c3"
               className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs"
               style={{
                 background: `${KATEGORI_MEDIS_COLOR[m.kategori]}15`,
                 color: KATEGORI_MEDIS_COLOR[m.kategori],
-                fontFamily: "'Inter',sans-serif", fontSize: 11,
+                fontFamily: "'Inter',sans-serif", fontSize: 12,
               }}
             >
               {KATEGORI_MEDIS_ICON[m.kategori]}
@@ -555,11 +555,11 @@ function LaporanMedis({ data }: { data: any[] }) {
             </span>,
             <div key="c4">
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>{m.diagnosis}</div>
-              {m.notes && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 10.5, opacity: 0.5, marginTop: 2 }}>{m.notes}</div>}
+              {m.notes && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5, marginTop: 2 }}>{m.notes}</div>}
             </div>,
             <span key="c5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{m.obat || <span style={{ opacity: 0.35 }}>—</span>}</span>,
             <span key="c6" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.7 }}>{m.namaDokter || '—'}</span>,
-            <span key="c7" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.6 }}>
+            <span key="c7" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6 }}>
               {m.tanggalLanjut ? formatDate(m.tanggalLanjut) : '—'}
             </span>,
           ]} />
@@ -621,7 +621,7 @@ function LaporanBreeding({ data, totals }: { data: any[]; totals: any }) {
               border: filterStatus === s.key ? `2px solid ${s.color}` : `1px solid ${palette.border}`,
             }}
           >
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5, marginBottom: 6 }}>{s.label}</div>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.5, marginBottom: 6 }}>{s.label}</div>
             <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(26px, 7vw, 32px)', letterSpacing: '-0.025em', color: s.color }}>
               {stats[s.key as keyof typeof stats]}
             </div>
@@ -635,7 +635,7 @@ function LaporanBreeding({ data, totals }: { data: any[]; totals: any }) {
 
       <KostaCard className="overflow-hidden">
         <div className="px-5 py-3 flex items-center gap-3 border-b" style={{ borderColor: palette.border }}>
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.4 }}>{filtered.length} kartu · 100 data terbaru</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>{filtered.length} kartu · 100 data terbaru</span>
         </div>
 
         {/* Breeding cards */}
@@ -661,28 +661,28 @@ function LaporanBreeding({ data, totals }: { data: any[]; totals: any }) {
                     {/* Induk + Pejantan */}
                     <div className="flex-1 min-w-[200px] grid grid-cols-2 lg:grid-cols-4 gap-3 items-center">
                       <div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5, marginBottom: 2 }}>INDUK</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>INDUK</div>
                         <Link href={`/hewan/${r.indukId}`} onClick={(e) => e.stopPropagation()} className="hover:underline hover:text-moss transition-colors">
                           <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{r.indukTag}</div>
-                          {r.indukNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.55 }}>{r.indukNama}</div>}
+                          {r.indukNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.55 }}>{r.indukNama}</div>}
                         </Link>
                       </div>
                       <div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5, marginBottom: 2 }}>PEJANTAN</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>PEJANTAN</div>
                         <Link href={`/hewan/${r.pejantanId}`} onClick={(e) => e.stopPropagation()} className="hover:underline hover:text-moss transition-colors">
                           <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{r.pejantanTag}</div>
-                          {r.pejantanNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.55 }}>{r.pejantanNama}</div>}
+                          {r.pejantanNama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.55 }}>{r.pejantanNama}</div>}
                         </Link>
                       </div>
                       <div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5, marginBottom: 2 }}>TGL KAWIN</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>TGL KAWIN</div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{formatDate(r.tanggalKawin)}</div>
                       </div>
                       <div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.5, marginBottom: 2 }}>EST. LAHIR</div>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.5, marginBottom: 2 }}>EST. LAHIR</div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{formatDate(r.estimasiLahir)}</div>
                         {r.status === 'HAMIL' && (
-                          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 10.5, color: isOverdue ? palette.rose : palette.amber }}>
+                          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: isOverdue ? palette.rose : palette.amber }}>
                             {isOverdue ? `Lewat ${Math.abs(daysToLahir)} hari` : `${daysToLahir} hari lagi`}
                           </div>
                         )}
@@ -793,9 +793,9 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
           { label: 'Total Pengukuran', value: String(data?.reduce((a: number, d: any) => a + d.totalPengukuran, 0) ?? 0), sub: 'rekaman berat badan', color: '#5B7FA6' },
         ].map(s => (
           <KostaCard key={s.label} className="p-4 sm:p-5">
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5, marginBottom: 6 }}>{s.label}</div>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.5, marginBottom: 6 }}>{s.label}</div>
             <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(20px, 5.6vw, 26px)', letterSpacing: '-0.025em', color: s.color }}>{s.value}</div>
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.45, marginTop: 4 }}>{s.sub}</div>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.45, marginTop: 4 }}>{s.sub}</div>
           </KostaCard>
         ))}
       </div>
@@ -806,7 +806,7 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
 
       <KostaCard className="overflow-hidden">
         <div className="px-5 py-3 flex items-center gap-3 border-b" style={{ borderColor: palette.border }}>
-          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.4 }}>{sorted.length} ternak</span>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>{sorted.length} ternak</span>
         </div>
 
         {/* ── MOBILE: card list with expand ── */}
@@ -834,14 +834,14 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                       </Link>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2">
                         <div>
-                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.45, letterSpacing: '0.08em' }}>BERAT</div>
+                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.45, letterSpacing: '0.08em' }}>BERAT</div>
                           <div style={{ fontFamily: "'Fraunces',serif", fontSize: 14 }}>
                             {d.beratAwal} → {d.beratAkhir}
-                            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.55 }}> kg</span>
+                            <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.55 }}> kg</span>
                           </div>
                         </div>
                         <div>
-                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.45, letterSpacing: '0.08em' }}>SELISIH</div>
+                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.45, letterSpacing: '0.08em' }}>SELISIH</div>
                           <div
                             className="flex items-center gap-1"
                             style={{
@@ -854,7 +854,7 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                           </div>
                         </div>
                         <div>
-                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.45, letterSpacing: '0.08em' }}>ADG</div>
+                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.45, letterSpacing: '0.08em' }}>ADG</div>
                           <div style={{
                             fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                             color: d.adg > 0.05 ? palette.moss : d.adg < 0 ? palette.rose : palette.ink,
@@ -863,7 +863,7 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                           </div>
                         </div>
                         <div>
-                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.45, letterSpacing: '0.08em' }}>REKAM</div>
+                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.45, letterSpacing: '0.08em' }}>REKAM</div>
                           <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.6 }}>{d.totalPengukuran}×</div>
                         </div>
                       </div>
@@ -884,13 +884,13 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                     >
                       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                         <div className="px-4 py-4" style={{ background: 'rgba(13,20,15,0.02)', borderTop: `1px solid ${palette.border}` }}>
-                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.14em', opacity: 0.5, marginBottom: 10 }}>
+                          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 10 }}>
                             RIWAYAT PENIMBANGAN
                           </div>
                           <div className="grid gap-2">
                             {d.records.map((rec: any, ri: number) => (
                               <div key={ri} className="flex items-center gap-3">
-                                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, opacity: 0.6, minWidth: 70 }}>
+                                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6, minWidth: 70 }}>
                                   {formatDate(rec.tanggal)}
                                 </span>
                                 <div
@@ -939,8 +939,8 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
               className={col.key ? 'cursor-pointer flex items-center gap-1 select-none py-3 -my-3' : 'flex items-center'}
               onClick={() => col.key && toggleSort(col.key)}
               style={{
-                fontFamily: "'JetBrains Mono',monospace", fontSize: 10,
-                letterSpacing: '0.12em', color: 'rgba(13,20,15,0.55)',
+                fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)',
               }}
             >
               {col.label}
@@ -964,8 +964,8 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                 >
                   <Link href={`/hewan/${d.hewan?.id}`} className="hover:underline hover:text-moss transition-colors block py-3 -my-3" onClick={(e) => e.stopPropagation()}>
                     <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>{d.hewan?.tag}</div>
-                    {d.hewan?.nama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5 }}>{d.hewan.nama}</div>}
-                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 10.5, opacity: 0.4 }}>{d.hewan?.kategori?.replace('_', ' ')}</div>
+                    {d.hewan?.nama && <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.5 }}>{d.hewan.nama}</div>}
+                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.4 }}>{d.hewan?.kategori?.replace('_', ' ')}</div>
                   </Link>
                   <span style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>{d.beratAwal} kg</span>
                   <span style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>{d.beratAkhir} kg</span>
@@ -977,7 +977,7 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                     {trendUp ? '+' : ''}{d.selisih} kg
                   </span>
                   <span style={{
-                    fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                    fontFamily: "'JetBrains Mono',monospace", fontSize: 12,
                     color: d.adg > 0.05 ? palette.moss : d.adg < 0 ? palette.rose : palette.ink,
                   }}>
                     {d.adg > 0 ? '+' : ''}{d.adg}
@@ -995,10 +995,10 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                         </LineChart>
                       </ResponsiveContainer>
                     ) : (
-                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 10.5, opacity: 0.35 }}>1 data</span>
+                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.35 }}>1 data</span>
                     )}
                   </div>
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6, textAlign: 'center' }}>
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.6, textAlign: 'center' }}>
                     {d.totalPengukuran}×
                   </span>
                 </div>
@@ -1018,13 +1018,13 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                         exit={{ opacity: 0 }}
                       >
                       <div className="px-5 py-4" style={{ background: 'rgba(13,20,15,0.02)', borderTop: `1px solid ${palette.border}` }}>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.14em', opacity: 0.5, marginBottom: 12 }}>
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 12 }}>
                           RIWAYAT PENIMBANGAN
                         </div>
                         <div className="grid gap-1.5">
                           {d.records.map((rec: any, ri: number) => (
                             <div key={ri} className="flex items-center gap-4">
-                              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5, opacity: 0.6, minWidth: 80 }}>
+                              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6, minWidth: 80 }}>
                                 {formatDate(rec.tanggal)}
                               </span>
                               <div
@@ -1037,7 +1037,7 @@ function LaporanPertumbuhan({ data }: { data: any[] }) {
                               />
                               <span style={{ fontFamily: "'Fraunces',serif", fontSize: 14 }}>{rec.berat} kg</span>
                               {rec.catatan && (
-                                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, opacity: 0.5 }}>{rec.catatan}</span>
+                                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.5 }}>{rec.catatan}</span>
                               )}
                             </div>
                           ))}
@@ -1066,8 +1066,8 @@ function TableHeader({ cols, grid }: { cols: string[]; grid: string }) {
     <div className="px-5 py-3 min-w-[700px] lg:min-w-0" style={{
       display: 'grid', gridTemplateColumns: grid, gap: 12,
       background: 'rgba(13,20,15,0.03)', borderBottom: `1px solid ${palette.border}`,
-      fontFamily: "'JetBrains Mono',monospace", fontSize: 10,
-      letterSpacing: '0.12em', color: 'rgba(13,20,15,0.55)',
+      fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+      letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)',
     }}>
       {cols.map(c => <div key={c}>{c}</div>)}
     </div>
@@ -1094,7 +1094,7 @@ function TableRow({ cells, grid, i }: { cells: React.ReactNode[]; grid: string; 
 function DetailItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', opacity: 0.5, marginBottom: 3 }}>
+      <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.5, marginBottom: 3 }}>
         {label.toUpperCase()}
       </div>
       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{value}</div>
