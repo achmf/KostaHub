@@ -35,7 +35,7 @@ export default function AdminFarmProfileActions({ farm, canEdit = true, owners =
           className="w-full sm:w-auto flex items-center justify-center gap-2 min-h-10 sm:min-h-0 px-4 py-2 rounded-xl transition-all hover:opacity-90"
           style={{ background: palette.forest, color: palette.cream, fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500, border: 'none', cursor: 'pointer' }}
         >
-          Masuk Dashboard
+          Buka Dashboard
         </button>
       </form>
     )
@@ -59,7 +59,7 @@ export default function AdminFarmProfileActions({ farm, canEdit = true, owners =
           <Edit3 size={15} />
           Edit Farm
         </button>
-        <AdminFarmActions farmId={farm.id} />
+        <AdminFarmActions farmId={farm.id} status={farm.status} />
       </div>
       <EditFarmModal open={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} farm={farm} owners={owners} currentOwnerId={currentOwnerId} />
     </div>

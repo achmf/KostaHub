@@ -68,7 +68,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <div className="min-w-0 leading-tight">
                   <div style={{ fontFamily: "'Fraunces',serif", fontWeight: 600 }}>KostaHub</div>
                   {farmName && (
-                    <div className="truncate" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: palette.ochre }}>
+                    <div className="truncate" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.ochreText }}>
                       {farmName}
                     </div>
                   )}
@@ -79,21 +79,21 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <span
                   style={{
                     fontFamily: "'JetBrains Mono',monospace",
-                    fontSize: 11,
-                    letterSpacing: '0.15em',
-                    color: 'rgba(13,20,15,0.5)',
+                    fontSize: 12,
+                    letterSpacing: '0.08em',
+                    color: 'rgba(13,20,15,0.65)',
                   }}
                 >
                   KOSTAHUB
                 </span>
                 {farmName && (
                   <>
-                    <span style={{ color: 'rgba(13,20,15,0.3)', fontSize: 12 }}>/</span>
+                    <span style={{ color: 'rgba(13,20,15,0.65)', fontSize: 12 }}>/</span>
                     <span
                       style={{
                         fontFamily: "'Inter',sans-serif",
                         fontSize: 12,
-                        color: palette.ochre,
+                        color: palette.ochreText,
                       }}
                     >
                       {farmName}

@@ -9,6 +9,7 @@ import type { Farm, MapLayer } from './MapPageClient'
 import { saveGeojson } from '@/actions/saveGeojson'
 import { useToast } from '@/components/ToastProvider'
 import { escapeHtml } from '@/lib/utils'
+import { formatAngka } from '@/lib/format'
 import dynamic from 'next/dynamic'
 
 // Dynamic imports for heavy GIS layers
@@ -52,10 +53,8 @@ function createFarmIcon(farm: Farm, isSelected: boolean) {
       <path d="M26 2C14.4 2 5 11.4 5 23c0 17.3 21 43 21 43S47 40.3 47 23C47 11.4 37.6 2 26 2z"
         fill="${bgColor}" stroke="white" stroke-width="2.5"/>
       <circle cx="26" cy="23" r="15" fill="rgba(255,255,255,0.95)"/>
-      <text x="26" y="20" text-anchor="middle" font-size="10" font-weight="700"
+      <text x="26" y="27.5" text-anchor="middle" font-size="13" font-weight="700"
         fill="${bgColor}" font-family="'JetBrains Mono',monospace">${count}</text>
-      <text x="26" y="30" text-anchor="middle" font-size="7"
-        fill="${bgColor}" font-family="'Inter',sans-serif" opacity="0.7">hewan</text>
       ${isSelected ? '<circle cx="26" cy="23" r="17" fill="none" stroke="white" stroke-width="2" opacity="0.5"/>' : ''}
     </svg>
   `
@@ -174,27 +173,27 @@ function buildPopupHtml(farm: Farm, isAdmin: boolean) {
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
         <div style="width:8px;height:8px;border-radius:50%;background:${isActive ? '#4ade80' : '#9ca3af'};flex-shrink:0;"></div>
         <strong style="font-size:14px;color:#0D140F;">${escapeHtml(farm.nama)}</strong>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;color:${isActive ? '#3F5B3A' : '#9ca3af'};padding:2px 8px;border-radius:99px;border:1px solid ${isActive ? 'rgba(63,91,58,0.3)' : 'rgba(13,20,15,0.15)'}">
-          ${escapeHtml(farm.status)}
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${isActive ? '#3F5B3A' : 'rgba(13,20,15,0.65)'};padding:2px 8px;border-radius:99px;border:1px solid ${isActive ? 'rgba(63,91,58,0.3)' : 'rgba(13,20,15,0.15)'}">
+          ${isActive ? 'Aktif' : 'Nonaktif'}
         </span>
       </div>
-      ${farm.alamat ? `<div style="font-size:11px;color:rgba(13,20,15,0.55);margin-bottom:10px;line-height:1.5;">${escapeHtml(farm.alamat)}</div>` : ''}
+      ${farm.alamat ? `<div style="font-size:12px;color:rgba(13,20,15,0.65);margin-bottom:10px;line-height:1.5;">${escapeHtml(farm.alamat)}</div>` : ''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
-        ${[['TOTAL', farm._count.hewan], ['AKTIF', farm.hewanAktif], ['INDUKAN', farm.hewanIndukan], ['PEJANTAN', farm.hewanPejantan]]
+        ${[['AKTIF', farm.hewanAktif], ['MATI', farm.hewanMati], ['INDUKAN', farm.hewanIndukan], ['PEJANTAN', farm.hewanPejantan]]
           .map(([label, val]) => `
             <div style="text-align:center;padding:6px;border-radius:8px;background:rgba(13,20,15,0.04);border:1px solid rgba(13,20,15,0.08);">
-              <div style="font-family:'Fraunces',serif;font-size:18px;color:#1B2A1F;">${val}</div>
-              <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.12em;color:rgba(13,20,15,0.4);">${label}</div>
+              <div style="font-family:'Fraunces',serif;font-size:18px;color:#1B2A1F;">${formatAngka(Number(val))}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(13,20,15,0.65);">${label}</div>
             </div>
           `).join('')}
       </div>
-      ${farm.deskripsi ? `<p style="font-size:11px;color:rgba(13,20,15,0.55);margin-bottom:10px;line-height:1.5;">${escapeHtml(farm.deskripsi)}</p>` : ''}
+      ${farm.deskripsi ? `<p style="font-size:12px;color:rgba(13,20,15,0.65);margin-bottom:10px;line-height:1.5;">${escapeHtml(farm.deskripsi)}</p>` : ''}
       ${isAdmin ? `<a href="/admin/farms/${escapeHtml(farm.id)}" class="min-h-10 lg:min-h-0" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px;background:#1B2A1F;color:#F2EDE0;border-radius:99px;font-size:12px;font-weight:500;text-decoration:none;">
         Lihat Detail Farm →
       </a>` : ''}
       ${farm.lat ? `
         <a href="https://www.google.com/maps?q=${farm.lat},${farm.lng}" target="_blank" class="min-h-10 lg:min-h-0"
-          style="display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;margin-top:6px;border:1px solid rgba(13,20,15,0.12);border-radius:99px;font-size:11px;color:rgba(13,20,15,0.55);text-decoration:none;">
+          style="display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;margin-top:6px;border:1px solid rgba(13,20,15,0.12);border-radius:99px;font-size:12px;color:rgba(13,20,15,0.65);text-decoration:none;">
           Buka di Google Maps
         </a>
       ` : ''}
@@ -355,7 +354,7 @@ export default function FarmMap({
           const color = FARM_COLORS[idx % FARM_COLORS.length]
           return (
             <GeoJSON
-              key={`geo-${farm.id}-${farm.geojson.length}`}
+              key={`geo-${farm.id}-${farm.geojson}`}
               data={geoData}
               style={{
                 color,

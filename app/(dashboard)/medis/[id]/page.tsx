@@ -62,7 +62,7 @@ export default async function RekamMedisHewanPage(props: { params: Promise<{ id:
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(#F2EDE0 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
           <div className="relative z-10 flex justify-between items-start gap-4">
             <div className="min-w-0">
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.18em', opacity: 0.55 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55 }}>
                 {hewan.tag}
               </div>
               <h1 className="mt-3 mb-4 break-words" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.75rem, 7vw, 2.5rem)', lineHeight: 1, letterSpacing: '-0.025em' }}>
@@ -78,7 +78,7 @@ export default async function RekamMedisHewanPage(props: { params: Promise<{ id:
               </div>
             </div>
             <div className="relative z-10 text-right shrink-0">
-              <div className="opacity-50" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}>TOTAL CATATAN</div>
+              <div className="opacity-50" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>TOTAL CATATAN</div>
               <div style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(2.5rem, 10vw, 3.5rem)', lineHeight: 1, color: '#F2EDE0', marginTop: '0.25rem' }}>
                 {hewan.rekamMedis.length}
               </div>

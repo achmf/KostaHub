@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Plus, X, Search, Filter } from 'lucide-react'
+import { useMemo } from 'react'
+import { motion } from 'framer-motion'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { statusHewan } from '@/lib/hewan-aktif'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -17,11 +16,12 @@ import {
   Badge,
   KostaButton,
   KostaEmptyState,
-  KostaSectionLabel,
   palette,
 } from '@/components/KostaUI'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FITUR_RFID } from '@/lib/utils'
+import { formatKg } from '@/lib/format'
+import { formatTanggalWIB } from '@/lib/tanggal'
 import { NfcScanButton } from '@/components/Hewan/NfcScanButton'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
 
@@ -108,11 +108,7 @@ export function HewanClient({
   const PER_PAGE = 15
   const { paged, page, totalPages, onPrev, onNext } = usePagination(filtered, PER_PAGE)
 
-  const activeFilterCount = (kat !== 'ALL' ? 1 : 0) + (statusFilter !== 'HIDUP' ? 1 : 0) + (kelaminFilter !== 'ALL' ? 1 : 0) + (farmFilter !== 'ALL' ? 1 : 0)
-
   const cats = ['ALL', 'INDUKAN', 'PEJANTAN', 'ANAKAN', 'DARA', 'JANTAN_MUDA']
-  const statuses = ['ALL', 'HIDUP', 'MATI', 'TERJUAL']
-  const kelamins = ['ALL', 'JANTAN', 'BETINA']
 
   // Derive unique farms for Super Admin filter
   const uniqueFarms = useMemo(() => {
@@ -185,7 +181,7 @@ export function HewanClient({
       {/* Search & Filter Bar */}
       <div className="mb-5 flex flex-row items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-1 min-w-0 items-center gap-2">
-          <SearchBar placeholder="Cari tag (26032…), nama, atau UID RFID..." />
+          <SearchBar placeholder={FITUR_RFID ? 'Cari tag, nama, atau UID RFID...' : 'Cari tag atau nama...'} />
           {FITUR_RFID && <NfcScanButton />}
         </div>
         <FilterSheet filters={filterGroups} />
@@ -231,7 +227,7 @@ export function HewanClient({
                     )}
                     <div className="min-w-0">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5 }}>{h.nama || 'Tanpa Nama'}</div>
-                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                         {h.tag}
                       </div>
                     </div>
@@ -247,12 +243,11 @@ export function HewanClient({
                   <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }} className="bg-black/5 px-2 py-0.5 rounded">
                     {h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}
                   </div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }} className="bg-black/5 px-2 py-0.5 rounded">
-                    {new Date(h.tanggalLahir).toLocaleDateString('id-ID')}
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }} className="bg-black/5 px-2 py-0.5 rounded">
+                    {formatTanggalWIB(new Date(h.tanggalLahir))}
                   </div>
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>
-                    {h.berat ?? '—'}
-                    <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+                    {formatKg(h.berat)}
                   </div>
                   {isSuperAdmin && (
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }} className="text-gray-500">
@@ -288,9 +283,9 @@ export function HewanClient({
             background: 'rgba(13,20,15,0.03)',
             borderBottom: `1px solid ${palette.border}`,
             fontFamily: "'JetBrains Mono',monospace",
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            color: 'rgba(13,20,15,0.55)',
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: 'rgba(13,20,15,0.65)',
           }}
         >
           <div>HEWAN</div>
@@ -334,7 +329,7 @@ export function HewanClient({
                 )}
                 <div className="min-w-0">
                   <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5 }}>{h.nama || 'Tanpa Nama'}</div>
-                  <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                  <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                     {h.tag}
                   </div>
                 </div>
@@ -347,12 +342,11 @@ export function HewanClient({
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>
                 {h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}
               </div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11.5 }}>
-                {new Date(h.tanggalLahir).toLocaleDateString('id-ID')}
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}>
+                {formatTanggalWIB(new Date(h.tanggalLahir))}
               </div>
               <div style={{ fontFamily: "'Fraunces',serif", fontSize: 15 }}>
-                {h.berat ?? '—'}
-                <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+                {formatKg(h.berat)}
               </div>
               {isSuperAdmin && (
                 <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>

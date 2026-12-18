@@ -10,9 +10,10 @@ import { useConfirm, useAlert } from '@/components/ConfirmProvider'
 
 interface AdminFarmActionsProps {
   farmId: string
+  status: string
 }
 
-export default function AdminFarmActions({ farmId }: AdminFarmActionsProps) {
+export default function AdminFarmActions({ farmId, status }: AdminFarmActionsProps) {
   const router = useRouter()
   const { confirm } = useConfirm()
   const { alert } = useAlert()
@@ -29,7 +30,7 @@ export default function AdminFarmActions({ farmId }: AdminFarmActionsProps) {
         }
         await alert({
           title: 'Gagal Membuka Dashboard',
-          message: e.message || 'Terjadi kesalahan saat memuat data.',
+          message: 'Farm belum aktif atau gagal dimuat. Coba lagi.',
           variant: 'danger'
         })
       }
@@ -60,7 +61,7 @@ export default function AdminFarmActions({ farmId }: AdminFarmActionsProps) {
         }
       } catch (e: any) {
         await alert({
-          title: 'Error',
+          title: 'Gagal Menghapus',
           message: e.message || 'Gagal menghapus farm',
           variant: 'danger'
         })
@@ -71,7 +72,8 @@ export default function AdminFarmActions({ farmId }: AdminFarmActionsProps) {
   return (
     // Di mobile `contents`: tombol ikut grid 2 kolom milik AdminFarmProfileActions
     <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-      <button
+      {/* switchFarm hanya menerima farm AKTIF */}
+      {status === 'AKTIF' && <button
         onClick={handleOpenDashboard}
         disabled={isPendingDashboard || isPendingDelete}
         className="col-span-2 order-first sm:order-none flex items-center justify-center gap-2 min-h-10 sm:min-h-0 px-4 py-2 rounded-xl transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
@@ -85,7 +87,7 @@ export default function AdminFarmActions({ farmId }: AdminFarmActionsProps) {
       >
         <ExternalLink size={15} />
         {isPendingDashboard ? 'Membuka...' : 'Buka Dashboard'}
-      </button>
+      </button>}
 
       <button
         onClick={handleDelete}
@@ -93,7 +95,7 @@ export default function AdminFarmActions({ farmId }: AdminFarmActionsProps) {
         className="flex items-center justify-center gap-2 min-h-10 sm:min-h-0 px-4 py-2 rounded-xl transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50"
         style={{
           background: 'rgba(181,68,59,0.08)',
-          color: palette.rose,
+          color: '#9A372F',
           fontFamily: "'Inter',sans-serif",
           fontSize: 13,
           fontWeight: 500,

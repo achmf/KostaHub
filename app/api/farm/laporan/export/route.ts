@@ -1,17 +1,19 @@
 /**
  * KostaHub — Farm Laporan Excel Export
  *
- * Exports all 4 laporan sections per farm:
+ * Exports all 5 laporan sections per farm:
  * 1. Keluar-Masuk Ternak  2. Kesehatan & Medis
- * 3. Kartu Breeding       4. Pertumbuhan Bobot
+ * 3. Perkawinan           4. Pertumbuhan Bobot
+ * 5. Mutasi antar farm
  */
 
 import { NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import ExcelJS from 'exceljs'
-import { formatTanggalWIB } from '@/lib/tanggal'
+import { formatTanggalWIB, hariIniWIB, TZ } from '@/lib/tanggal'
 import { statusHewan } from '@/lib/hewan-aktif'
+import { kelompokMedis } from '@/lib/kategori-medis'
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 
@@ -126,7 +128,7 @@ function buildSheetHeader(
   for (let c = 1; c <= cols; c++) ws.getRow(3).getCell(c).fill = solid(C.moss)
   ws.mergeCells(3, 1, 3, cols)
   const dateStr = new Date().toLocaleDateString('id-ID', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   })
   sc(ws.getRow(3).getCell(1), `${sub}   ·   ${dateStr}`, {
     font:  { name: 'Calibri', size: 9, italic: true, color: { argb: 'FFCDE3CD' } },
@@ -181,6 +183,8 @@ function buildTableHeader(ws: ExcelJS.Worksheet, row: number, headers: string[])
     cell.border    = hdrBorder()
   })
 }
+
+const judul = (enumTeks: string) => enumTeks.toLowerCase().replaceAll('_', ' ').replace(/\b[a-z]/g, (h) => h.toUpperCase())
 
 function rowFill(i: number) {
   return solid(i % 2 === 0 ? C.rowAlt : C.white)
@@ -256,7 +260,7 @@ export async function GET(request: Request) {
         kematian: { select: { tanggalMati: true } },
         penjualan: { select: { tanggalJual: true, harga: true } },
         hargaTaksiran: true,
-        berat: true, createdAt: true, updatedAt: true,
+        berat: true, createdAt: true,
       },
     }),
     prisma.rekamMedis.findMany({
@@ -273,7 +277,7 @@ export async function GET(request: Request) {
       orderBy: { tanggalKawin: 'desc' },
       select: {
         tanggalKawin: true, estimasiLahir: true, status: true, inbreedingWarning: true,
-        induk:    { select: { tag: true, nama: true, berat: true } },
+        induk:    { select: { tag: true, nama: true, berat: true, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } },
         pejantan: { select: { tag: true, nama: true, berat: true } },
         anak:     { select: { tag: true, nama: true, kelamin: true, berat: true } },
       },
@@ -290,7 +294,7 @@ export async function GET(request: Request) {
       where: { OR: [{ fromFarmId: farmId }, { toFarmId: farmId }] },
       orderBy: { tanggal: 'desc' },
       select: {
-        tanggal: true, alasan: true,
+        tanggal: true, alasan: true, fromFarmId: true, toFarmId: true,
         hewan:    { select: { tag: true, nama: true, kategori: true } },
         fromFarm: { select: { nama: true } },
         toFarm:   { select: { nama: true } },
@@ -304,7 +308,7 @@ export async function GET(request: Request) {
   const hewanAktif   = hewanAll.length - hewanMati - hewanTerjual
   const pendapatan   = hewanAll.reduce((s, h) => s + (h.penjualan?.harga ?? 0), 0)
   const rupiah = (n: number) => 'Rp ' + n.toLocaleString('id-ID')
-  const hewanHamil   = breedingAll.filter(b => b.status === 'HAMIL').length
+  const breedHamil   = breedingAll.filter(b => b.status === 'HAMIL' && statusHewan(b.induk) === 'AKTIF').length
   const totalMedis   = medisAll.length
   const totalBreeding= breedingAll.length
 
@@ -353,7 +357,7 @@ export async function GET(request: Request) {
     { w: 16, label: 'Harga Taksiran'},
     { w: 16, label: 'Harga Jual'},
     { w: 16, label: 'Tgl Daftar'},
-    { w: 16, label: 'Tgl Update'},
+    { w: 16, label: 'Tgl Mati / Jual'},
   ]
   cols1.forEach((c, i) => { ws1.getColumn(i + 1).width = c.w })
 
@@ -377,7 +381,7 @@ export async function GET(request: Request) {
     sc(ws1.getRow(rn).getCell(1), i + 1, { font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder() })
     sc(ws1.getRow(rn).getCell(2), h.tag, { font: { name: 'Calibri', size: 10, bold: true, color: { argb: C.forest } }, fill: rf, align: L, border: thinBorder() })
     sc(ws1.getRow(rn).getCell(3), h.nama ?? '—', { font: { name: 'Calibri', size: 10, color: { argb: C.forest } }, fill: rf, align: L, border: thinBorder() })
-    sc(ws1.getRow(rn).getCell(4), h.kategori.replace('_', ' '), { font: { name: 'Calibri', size: 9, color: { argb: C.moss } }, fill: rf, align: CTR, border: thinBorder() })
+    sc(ws1.getRow(rn).getCell(4), judul(h.kategori), { font: { name: 'Calibri', size: 9, color: { argb: C.moss } }, fill: rf, align: CTR, border: thinBorder() })
     sc(ws1.getRow(rn).getCell(5), h.kelamin === 'JANTAN' ? '♂ Jantan' : '♀ Betina', {
       font:  { name: 'Calibri', size: 9, color: { argb: h.kelamin === 'JANTAN' ? C.blue : C.red } },
       fill: rf, align: CTR, border: thinBorder(),
@@ -393,7 +397,7 @@ export async function GET(request: Request) {
     statusCell.alignment = CTR
     statusCell.border    = thinBorder()
 
-    sc(ws1.getRow(rn).getCell(7), h.berat ?? 0, {
+    sc(ws1.getRow(rn).getCell(7), h.berat ?? '—', {
       font: { name: 'Calibri', size: 11, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(), numFmt: '0.0',
     })
     sc(ws1.getRow(rn).getCell(8), h.hargaTaksiran != null ? rupiah(h.hargaTaksiran) : '—', {
@@ -405,7 +409,7 @@ export async function GET(request: Request) {
     sc(ws1.getRow(rn).getCell(10), formatDate(h.createdAt), {
       font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder(),
     })
-    sc(ws1.getRow(rn).getCell(11), formatDate(h.updatedAt), {
+    sc(ws1.getRow(rn).getCell(11), (h.kematian || h.penjualan) ? formatDate(h.kematian?.tanggalMati ?? h.penjualan!.tanggalJual) : '—', {
       font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder(),
     })
   })
@@ -427,13 +431,13 @@ export async function GET(request: Request) {
     { w: 14, label: 'Kategori'     },
     { w: 30, label: 'Diagnosis'    },
     { w: 22, label: 'Obat / Vaksin'},
-    { w: 18, label: 'Dokter'       },
+    { w: 18, label: 'Petugas'       },
     { w: 14, label: 'Kontrol Lanjut'},
   ]
   cols2.forEach((c, i) => { ws2.getColumn(i + 1).width = c.w })
 
   const medisKat = new Map<string, number>()
-  medisAll.forEach(m => medisKat.set(m.kategori, (medisKat.get(m.kategori) ?? 0) + 1))
+  medisAll.forEach(m => medisKat.set(kelompokMedis(m.kategori), (medisKat.get(kelompokMedis(m.kategori)) ?? 0) + 1))
 
   const start2 = buildSheetHeader(ws2, 'Laporan Kesehatan & Medis', `${totalMedis} rekam medis`, cols2.length, FN, [
     { label: 'Total Rekaman', value: totalMedis,                      argb: C.moss  },
@@ -459,8 +463,8 @@ export async function GET(request: Request) {
     const katColors: Record<string, string> = {
       VAKSINASI: C.moss, VITAMIN: C.amber, PENGOBATAN: C.red, PEMERIKSAAN: C.blue, PERAWATAN_LUKA: C.ochre, LAINNYA: C.muted,
     }
-    const katColor = katColors[m.kategori] ?? C.muted
-    sc(ws2.getRow(rn).getCell(5), m.kategori.replace('_', ' '), {
+    const katColor = katColors[kelompokMedis(m.kategori)] ?? C.muted
+    sc(ws2.getRow(rn).getCell(5), judul(m.kategori), {
       font:  { name: 'Calibri', size: 9, bold: true, color: { argb: katColor } },
       fill:  solid(katColor === C.moss ? C.sageFill : katColor === C.red ? C.redFill : katColor === C.blue ? C.blueFill : C.amberFill),
       align: CTR, border: thinBorder(),
@@ -477,9 +481,9 @@ export async function GET(request: Request) {
   addTotalsLabel(ws2, start2 + 1 + medisAll.length, 4, medisAll.length, 'rekam medis')
 
   // ════════════════════════════════════════════════════════════════════════════
-  // SHEET 3: Kartu Breeding
+  // SHEET 3: Perkawinan
   // ════════════════════════════════════════════════════════════════════════════
-  const ws3 = wb.addWorksheet('Kartu Breeding', {
+  const ws3 = wb.addWorksheet('Perkawinan', {
     pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1 },
     views: [{ state: 'frozen', ySplit: 8, showGridLines: false }],
   })
@@ -500,11 +504,10 @@ export async function GET(request: Request) {
   ]
   cols3.forEach((c, i) => { ws3.getColumn(i + 1).width = c.w })
 
-  const breedHamil = breedingAll.filter(b => b.status === 'HAMIL').length
   const breedLahir = breedingAll.filter(b => b.status === 'LAHIR').length
   const breedGagal = breedingAll.filter(b => b.status === 'GAGAL').length
 
-  const start3 = buildSheetHeader(ws3, 'Kartu Breeding & Reproduksi', `${totalBreeding} kartu perkawinan`, cols3.length, FN, [
+  const start3 = buildSheetHeader(ws3, 'Laporan Perkawinan', `${totalBreeding} perkawinan`, cols3.length, FN, [
     { label: 'Sedang Hamil', value: breedHamil, argb: C.amber },
     { label: 'Berhasil Lahir',value: breedLahir, argb: C.moss  },
     { label: 'Gagal',        value: breedGagal, argb: C.red   },
@@ -529,12 +532,12 @@ export async function GET(request: Request) {
 
     const bs = statusFont(r.status)
     const scell = ws3.getRow(rn).getCell(8)
-    scell.value = r.status; scell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: bs.argb } }
+    scell.value = judul(r.status); scell.font = { name: 'Calibri', size: 9, bold: true, color: { argb: bs.argb } }
     scell.fill = solid(bs.fill); scell.alignment = CTR; scell.border = thinBorder()
 
     // Inbreeding
     const ibCell = ws3.getRow(rn).getCell(9)
-    ibCell.value     = r.inbreedingWarning ? 'RISIKO' : 'Aman'
+    ibCell.value     = r.inbreedingWarning ? 'Berisiko' : 'Aman'
     ibCell.font      = { name: 'Calibri', size: 9, bold: r.inbreedingWarning, color: { argb: r.inbreedingWarning ? C.red : C.moss } }
     ibCell.fill      = r.inbreedingWarning ? solid(C.redFill) : rf
     ibCell.alignment = CTR
@@ -544,11 +547,11 @@ export async function GET(request: Request) {
     sc(ws3.getRow(rn).getCell(11), r.anak?.kelamin ? (r.anak.kelamin === 'JANTAN' ? '♂' : '♀') : '—', {
       font:  { name: 'Calibri', size: 11, color: { argb: r.anak?.kelamin === 'JANTAN' ? C.blue : C.red } }, fill: rf, align: CTR, border: thinBorder(),
     })
-    sc(ws3.getRow(rn).getCell(12), r.anak?.berat ?? 0, {
+    sc(ws3.getRow(rn).getCell(12), r.anak?.berat ?? '—', {
       font: { name: 'Calibri', size: 10, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(), numFmt: '0.0',
     })
   })
-  addTotalsLabel(ws3, start3 + 1 + breedingAll.length, 4, breedingAll.length, 'kartu breeding')
+  addTotalsLabel(ws3, start3 + 1 + breedingAll.length, 4, breedingAll.length, 'perkawinan')
 
   // ════════════════════════════════════════════════════════════════════════════
   // SHEET 4: Pertumbuhan Bobot
@@ -566,7 +569,7 @@ export async function GET(request: Request) {
     { w: 12, label: 'Berat Awal'  },
     { w: 12, label: 'Berat Akhir' },
     { w: 12, label: 'Selisih (kg)'},
-    { w: 14, label: 'ADG (kg/hr)' },
+    { w: 14, label: 'Naik (kg/hari)' },
     { w: 12, label: 'Total Rekam' },
   ]
   cols4.forEach((c, i) => { ws4.getColumn(i + 1).width = c.w })
@@ -576,8 +579,8 @@ export async function GET(request: Request) {
 
   const start4 = buildSheetHeader(ws4, 'Pertumbuhan Bobot Ternak', `${pertumbuhan.length} ternak terpantau`, cols4.length, FN, [
     { label: 'Terpantau',    value: pertumbuhan.length, argb: C.moss   },
-    { label: 'Avg Berat',    value: `${avgBerat} kg`,   argb: C.ochre  },
-    { label: 'Avg ADG',      value: `${avgAdg} kg/hr`,  argb: C.forest },
+    { label: 'Rata-rata Berat', value: `${avgBerat.toLocaleString('id-ID')} kg`,   argb: C.ochre  },
+    { label: 'Rata-rata Kenaikan', value: `${avgAdg.toLocaleString('id-ID', { maximumFractionDigits: 3 })} kg/hari`,  argb: C.forest },
   ])
 
   buildTableHeader(ws4, start4, cols4.map(c => c.label))
@@ -593,7 +596,7 @@ export async function GET(request: Request) {
     sc(ws4.getRow(rn).getCell(1), i + 1, { font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder() })
     sc(ws4.getRow(rn).getCell(2), p.hewan.tag, { font: { name: 'Calibri', size: 10, bold: true, color: { argb: C.forest } }, fill: rf, align: L, border: thinBorder() })
     sc(ws4.getRow(rn).getCell(3), p.hewan.nama ?? '—', { font: { name: 'Calibri', size: 10, color: { argb: C.forest } }, fill: rf, align: L, border: thinBorder() })
-    sc(ws4.getRow(rn).getCell(4), p.hewan.kategori.replace('_', ' '), { font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder() })
+    sc(ws4.getRow(rn).getCell(4), judul(p.hewan.kategori), { font: { name: 'Calibri', size: 9, color: { argb: C.muted } }, fill: rf, align: CTR, border: thinBorder() })
 
     sc(ws4.getRow(rn).getCell(5), p.bAwal, { font: { name: 'Calibri', size: 11, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(), numFmt: '0.0' })
     sc(ws4.getRow(rn).getCell(6), p.bAkhir, { font: { name: 'Calibri', size: 11, bold: true, color: { argb: C.forest } }, fill: rf, align: CTR, border: thinBorder(), numFmt: '0.0' })
@@ -615,9 +618,42 @@ export async function GET(request: Request) {
   })
   addTotalsLabel(ws4, start4 + 1 + sortedPert.length, 4, pertumbuhan.length, 'ternak dipantau')
 
+  // ════════════════════════════════════════════════════════════════════════════
+  // SHEET 5: Mutasi antar farm
+  // ════════════════════════════════════════════════════════════════════════════
+  const ws5 = wb.addWorksheet('Mutasi', {
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1 },
+    views: [{ state: 'frozen', ySplit: 8, showGridLines: false }],
+  })
+  const cols5 = [
+    { w: 5,  label: 'No'          },
+    { w: 14, label: 'Tanggal'     },
+    { w: 14, label: 'Tag'         },
+    { w: 22, label: 'Nama'        },
+    { w: 14, label: 'Kategori'    },
+    { w: 28, label: 'Dari Farm'   },
+    { w: 28, label: 'Ke Farm'     },
+    { w: 34, label: 'Alasan'      },
+  ]
+  cols5.forEach((c, i) => { ws5.getColumn(i + 1).width = c.w })
+  const start5 = buildSheetHeader(ws5, 'Mutasi Antar Farm', `${mutasiAll.length} perpindahan`, cols5.length, FN, [
+    { label: 'Masuk',  value: mutasiAll.filter(t => t.toFarmId === farmId).length,   argb: C.moss },
+    { label: 'Keluar', value: mutasiAll.filter(t => t.fromFarmId === farmId).length, argb: C.red  },
+  ])
+  buildTableHeader(ws5, start5, cols5.map(c => c.label))
+  mutasiAll.forEach((t, i) => {
+    const rn = start5 + 1 + i
+    ws5.getRow(rn).height = 20
+    const isi = [i + 1, formatDate(t.tanggal), t.hewan.tag, t.hewan.nama ?? '—', judul(t.hewan.kategori), t.fromFarm.nama, t.toFarm.nama, t.alasan ?? '—']
+    isi.forEach((v, c) => sc(ws5.getRow(rn).getCell(c + 1), v, {
+      font: { name: 'Calibri', size: 10, bold: c === 2, color: { argb: C.forest } }, fill: rowFill(i), align: c < 2 ? CTR : WRP, border: thinBorder(),
+    }))
+  })
+  addTotalsLabel(ws5, start5 + 1 + mutasiAll.length, 4, mutasiAll.length, 'perpindahan')
+
   // ── Serialize ──────────────────────────────────────────────────────────────
   const buf  = await wb.xlsx.writeBuffer()
-  const date = new Date().toISOString().split('T')[0]
+  const date = hariIniWIB()
   const blob = new Blob([buf], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   })

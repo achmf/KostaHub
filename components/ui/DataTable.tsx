@@ -26,7 +26,7 @@ export function DataTable<T>({ columns, data, keyField, emptyState, className = 
               {columns.map(col => (
                 <th
                   key={col.key}
-                  className={`px-4 py-3 text-[11px] font-semibold text-[#9C9C9C] uppercase tracking-widest bg-[#FAFAFA] ${col.className ?? ''}`}
+                  className={`px-4 py-3 text-[12px] font-semibold text-[#9C9C9C] uppercase tracking-widest bg-[#FAFAFA] ${col.className ?? ''}`}
                 >
                   {col.label}
                 </th>

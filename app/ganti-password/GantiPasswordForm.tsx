@@ -1,21 +1,25 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { buatPasswordBaru } from '@/actions/profil'
+import { buatPasswordBaru, type ProfileActionState } from '@/actions/profil'
 import { logout } from '@/actions/auth'
 import { KostaButton, KostaSectionLabel } from '@/components/KostaUI'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 import { InputPassword } from '@/components/ui/InputPassword'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { passwordBaruSchema } from '@/lib/validations/auth.schema'
 
 export default function GantiPasswordForm({ identitas }: { identitas: { name: string; email: string } }) {
-  const [state, formAction, isPending] = useActionState(buatPasswordBaru, {})
+  const [state, formAction, isPending] = useActionState(
+    (lama: ProfileActionState, data: FormData) => panggilAksi(() => buatPasswordBaru(lama, data)),
+    {},
+  )
   const [lengkap, setLengkap] = useState(false)
   const validasi = useValidasi((d) => salahPerKolom(passwordBaruSchema(identitas).safeParse(d)))
 
   return (
     <div className="p-6 sm:p-8" style={{ fontFamily: "'Inter',sans-serif" }}>
-      <form {...validasi.form} action={formAction} className="space-y-5">
+      <form {...validasi.form} onSubmit={kirimTanpaReset(formAction)} className="space-y-5">
         {state.error && (
           <div role="alert" className="px-4 py-3 rounded-xl text-[13px] text-[#B5443B] bg-[rgba(181,68,59,0.10)] border border-[rgba(181,68,59,0.25)]">
             {state.error}

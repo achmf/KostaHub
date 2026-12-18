@@ -62,7 +62,9 @@ export async function removeUserFromFarmLogic(userId: string, farmId: string, se
 export async function updateFarmLogic(id: string, data: any, session: SessionData) {
   if (session.role !== 'SUPER_ADMIN') return { error: 'Akses ditolak. Hanya Super Admin.' }
   
+  const statusBaru = (data.status || 'AKTIF') as FarmStatus
   await prisma.$transaction(async (tx) => {
+    const lama = await tx.farm.findUnique({ where: { id }, select: { status: true } })
     await tx.farm.update({
       where: { id },
       data: {
@@ -71,7 +73,9 @@ export async function updateFarmLogic(id: string, data: any, session: SessionDat
         lat: typeof data.lat === 'number' ? data.lat : null,
         lng: typeof data.lng === 'number' ? data.lng : null,
         deskripsi: data.deskripsi || null,
-        status: (data.status || 'AKTIF') as FarmStatus,
+        status: statusBaru,
+        // NONAKTIF tanpa alasan = pendaftaran baru yang menunggu persetujuan; farm yang dimatikan admin harus punya alasan
+        ...(statusBaru === 'AKTIF' ? { rejectionReason: null } : lama?.status === 'AKTIF' ? { rejectionReason: 'Dinonaktifkan oleh Super Admin.' } : {}),
       }
     })
 
@@ -105,7 +109,8 @@ export async function updateFarmLogic(id: string, data: any, session: SessionDat
 export async function deleteFarmLogic(id: string, session: SessionData) {
   if (session.role !== 'SUPER_ADMIN') return { error: 'Akses ditolak. Hanya Super Admin.' }
   const hewanCount = await prisma.hewan.count({ where: { farmId: id } })
-  if (hewanCount > 0) return { error: `Farm masih memiliki ${hewanCount} hewan. Pindahkan dulu sebelum menghapus.` }
+  if (hewanCount > 0) return { error: `Farm punya riwayat ${hewanCount} hewan (termasuk yang mati atau terjual), jadi tidak bisa dihapus. Nonaktifkan lewat Edit Farm.` }
+  if (await prisma.transferHewan.count({ where: { OR: [{ fromFarmId: id }, { toFarmId: id }] } })) return { error: 'Farm punya riwayat mutasi hewan, jadi tidak bisa dihapus. Nonaktifkan lewat Edit Farm.' }
   await prisma.farm.delete({ where: { id } })
   return { success: true }
 }

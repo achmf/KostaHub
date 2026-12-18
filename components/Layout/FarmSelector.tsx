@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { useTransition } from 'react'
 import {
   Select,
   SelectContent,
@@ -8,33 +8,36 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { switchFarm } from '@/actions/switchFarm'
+import { useToast } from '@/components/ToastProvider'
 
 interface FarmSelectorProps {
   farms: { id: string; nama: string }[]
 }
 
+/** Pindah farm aktif di sesi (nama farm yang sedang dibuka sudah tampil di header). */
 export default function FarmSelector({ farms }: FarmSelectorProps) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const currentFarm = searchParams.get('farmId') || 'all'
+  const { showToast } = useToast()
+  const [pending, startTransition] = useTransition()
 
-  const handleValueChange = (value: string | null) => {
-    const val = value ?? 'all'
-    const params = new URLSearchParams(searchParams.toString())
-    if (val === 'all') {
-      params.delete('farmId')
-    } else {
-      params.set('farmId', val)
-    }
-    router.push(`${pathname}?${params.toString()}`)
+  const handleValueChange = (farmId: string | null) => {
+    if (!farmId) return
+    startTransition(async () => {
+      try {
+        await switchFarm(farmId)
+      } catch (e) {
+        if (e instanceof Error && e.message === 'NEXT_REDIRECT') throw e
+        showToast({ title: 'Farm belum aktif atau gagal dibuka.', type: 'error' })
+      }
+    })
   }
 
   return (
-    <Select value={currentFarm} onValueChange={handleValueChange}>
+    <Select value={null} onValueChange={handleValueChange} disabled={pending}>
       <SelectTrigger
         size="sm"
-        className="h-9 pl-6 rounded-full border-border/40 bg-white hover:bg-white shadow-none min-w-[130px]"
+        aria-label="Ganti farm"
+        className="relative h-9 pl-6 rounded-full border-border/40 bg-white hover:bg-white shadow-none min-w-[130px]"
         style={{
           fontFamily: "'Inter',sans-serif",
           fontSize: 13,
@@ -46,16 +49,9 @@ export default function FarmSelector({ farms }: FarmSelectorProps) {
           className="absolute left-2.5 w-1.5 h-1.5 rounded-full pointer-events-none shrink-0"
           style={{ background: '#C7873E' }}
         />
-        <SelectValue placeholder="Semua Farm">
-          {(val: string) => {
-            if (val === 'all') return 'Semua Farm'
-            const selected = farms.find(f => f.id === val)
-            return selected ? selected.nama : 'Semua Farm'
-          }}
-        </SelectValue>
+        <SelectValue>{() => (pending ? 'Membuka…' : 'Ganti farm')}</SelectValue>
       </SelectTrigger>
       <SelectContent align="end">
-        <SelectItem value="all">Semua Farm</SelectItem>
         {farms.map((farm) => (
           <SelectItem key={farm.id} value={farm.id}>
             {farm.nama}

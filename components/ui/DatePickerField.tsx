@@ -11,10 +11,13 @@ import {
 } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { palette } from '@/components/KostaUI'
+import { KELAS_KOLOM } from './kelas-kolom'
 
 interface DatePickerFieldProps {
   /** Name attribute untuk hidden input — digunakan oleh FormData / React Server Actions */
   name: string
+  /** Id tombol pembuka untuk htmlFor pada label; bawaan sama dengan name */
+  id?: string
   /** Nilai awal sebagai string ISO (YYYY-MM-DD) atau Date object */
   defaultValue?: string | Date | null
   /** Apakah field ini required */
@@ -147,7 +150,7 @@ function SingleCalendar({
       </div>
       <div className="grid grid-cols-7 gap-y-1 text-center mb-1">
         {['M', 'S', 'S', 'R', 'K', 'J', 'S'].map((d, i) => (
-          <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, opacity: 0.4 }}>
+          <div key={i} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.4 }}>
             {d}
           </div>
         ))}
@@ -173,7 +176,7 @@ function SingleCalendar({
                 )}
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 11,
+                  fontSize: 12,
                   background: isSel ? palette.ink : 'transparent',
                   color: isSel ? palette.cream : palette.ink,
                   fontWeight: isSel ? 500 : 400,
@@ -198,6 +201,7 @@ function SingleCalendar({
  */
 export function DatePickerField({
   name,
+  id = name,
   defaultValue,
   required,
   placeholder = 'Pilih tanggal',
@@ -226,22 +230,20 @@ export function DatePickerField({
 
       <Popover open={open} onOpenChange={disabled ? undefined : setOpen}>
         <PopoverTrigger
+          id={id}
           disabled={disabled}
           className={cn(
-            'flex w-full items-center gap-3 rounded-xl border text-left text-sm transition-all',
-            'bg-[rgba(13,20,15,0.03)] border-[rgba(13,20,15,0.10)]',
-            "font-['Inter',sans-serif]",
-            'px-4 py-3',
-            'hover:bg-[rgba(13,20,15,0.05)]',
-            'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F5B3A]/40',
+            KELAS_KOLOM,
+            'flex items-center gap-3 text-left',
+            'focus-visible:ring-2 focus-visible:ring-[#3F5B3A]/40',
             'disabled:opacity-50 disabled:cursor-not-allowed',
-            date ? 'text-[#0D140F]' : 'text-[rgba(13,20,15,0.40)]',
+            !date && 'text-[rgba(13,20,15,0.6)]',
             className
           )}
-          aria-label={date ? formatDisplayDate(date) : placeholder}
+          aria-describedby={`${id}-nilai`}
         >
           <CalendarIcon className="size-4 shrink-0 text-[rgba(13,20,15,0.45)]" />
-          <span className="flex-1 truncate">
+          <span id={`${id}-nilai`} className="flex-1 truncate">
             {date ? formatDisplayDate(date) : placeholder}
           </span>
         </PopoverTrigger>

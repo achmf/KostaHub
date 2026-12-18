@@ -13,7 +13,7 @@ interface AdminImpersonationBannerProps {
  * Sticky banner that appears at the very top of the dashboard when a
  * SUPER_ADMIN or DINAS is browsing an owner's farm dashboard.
  * Clearly communicates the context-switch and provides a one-click escape
- * back to the admin backoffice.
+ * back to the admin panel.
  */
 export default function AdminImpersonationBanner({ farmName, role }: AdminImpersonationBannerProps) {
   const roleLabel = role === 'DINAS' ? 'DINAS' : 'SUPER ADMIN'
@@ -29,7 +29,7 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
       }}
       role="status"
       aria-live="polite"
-      aria-label="Mode pratinjau dashboard owner"
+      aria-label="Mode melihat dashboard farm"
     >
       {/* Left: context info */}
       <div className="flex items-center gap-2.5 min-w-0">
@@ -48,21 +48,12 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
           }}
         >
           Anda sedang melihat dashboard{' '}
-          {farmName ? (
-            <>
-              farm{' '}
-              <span style={{ color: '#E2B883', fontWeight: 600 }}>
-                {farmName}
-              </span>{' '}
-            </>
-          ) : (
-            'owner '
-          )}
+          <span style={{ color: '#E2B883', fontWeight: 600 }}>{farmName ?? 'farm'}</span>{' '}
           sebagai{' '}
           <span
             style={{
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 11,
+              fontSize: 12,
               letterSpacing: '0.05em',
               color: '#E2B883',
               fontWeight: 600,
@@ -71,7 +62,7 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
             {roleLabel}
           </span>
           {role === 'DINAS' && (
-            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(242,237,224,0.45)', marginLeft: 6 }}>
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(242,237,224,0.65)', marginLeft: 6 }}>
               (Hanya lihat)
             </span>
           )}
@@ -81,7 +72,7 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
       {/* Right: back button */}
       <Link
         href="/admin"
-        className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-all duration-150 hover:scale-[1.02] active:scale-[0.98]"
+        className="shrink-0 flex items-center gap-1.5 px-3 min-h-9 rounded-md transition-all duration-150 hover:scale-[1.02] active:scale-[0.98]"
         style={{
           background: 'rgba(199,135,62,0.15)',
           border: '1px solid rgba(199,135,62,0.35)',
@@ -92,10 +83,10 @@ export default function AdminImpersonationBanner({ farmName, role }: AdminImpers
           letterSpacing: '0.01em',
           whiteSpace: 'nowrap',
         }}
-        aria-label="Kembali ke dashboard admin backoffice"
+        aria-label="Kembali ke panel admin"
       >
         <ArrowLeft size={12} />
-        <span>Kembali ke Backoffice</span>
+        <span>Panel Admin</span>
       </Link>
     </motion.div>
   )

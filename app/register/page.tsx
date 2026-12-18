@@ -11,6 +11,8 @@ import { KostaSpinner } from '@/components/KostaUI'
 import { BATAS } from '@/lib/batas-kolom'
 import Link from 'next/link'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { panggilAksi } from '@/components/ui/kirim-form'
 import { InputPassword } from '@/components/ui/InputPassword'
 import { registerOwnerSchema } from '@/lib/validations/auth.schema'
 
@@ -18,7 +20,7 @@ const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -33,9 +35,9 @@ function LabelKolom({ id, label, icon: Icon, required }: { id: string; label: st
       className="flex items-center gap-1.5 mb-2"
       style={{
         fontFamily: "'JetBrains Mono',monospace",
-        fontSize: 10,
-        letterSpacing: '0.15em',
-        color: 'rgba(13,20,15,0.55)',
+        fontSize: 11,
+        letterSpacing: '0.08em',
+        color: 'rgba(13,20,15,0.65)',
       }}
     >
       <Icon size={12} style={{ opacity: 0.6 }} />
@@ -69,23 +71,7 @@ function InputField({
         placeholder={placeholder}
         autoComplete={autoComplete}
         maxLength={maxLength}
-        className="w-full px-4 py-3 rounded-xl transition-all"
-        style={{
-          background: 'rgba(13,20,15,0.03)',
-          border: `1px solid ${palette.border}`,
-          fontFamily: "'Inter',sans-serif",
-          fontSize: 14,
-          color: palette.ink,
-          outline: 'none',
-        }}
-        onFocus={(e) => {
-          e.currentTarget.style.borderColor = palette.ochre
-          e.currentTarget.style.background = '#fff'
-        }}
-        onBlur={(e) => {
-          e.currentTarget.style.borderColor = palette.border
-          e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
-        }}
+        className={KELAS_KOLOM}
       />
     </div>
   )
@@ -105,7 +91,7 @@ export default function RegisterPage() {
     setIsPending(true)
     setError('')
 
-    const result = await registerOwner(formData)
+    const result = await panggilAksi(() => registerOwner(formData))
     // Jika ada error, registerOwner return { error } — jika tidak, redirect otomatis
     if (result?.error) {
       setError(result.error)
@@ -159,7 +145,7 @@ export default function RegisterPage() {
         >
           {/* Header */}
           <div className="p-6 sm:p-8" style={{ background: palette.forest, color: palette.cream }}>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.2em', opacity: 0.6 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6 }}>
               BUAT AKUN OWNER
             </div>
             <h1
@@ -179,6 +165,7 @@ export default function RegisterPage() {
             {/* Error banner */}
             {error && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="px-4 py-3 rounded-xl"
@@ -201,7 +188,7 @@ export default function RegisterPage() {
               name="name" maxLength={BATAS.namaOrang}
               autoComplete="name"
               required
-              placeholder="John Doe"
+              placeholder="Nama lengkap Anda"
             />
             <PesanKolom salah={validasi.salah} nama="name" />
             <InputField
@@ -212,12 +199,12 @@ export default function RegisterPage() {
               name="email" maxLength={BATAS.email}
               autoComplete="email"
               required
-              placeholder="you@example.com"
+              placeholder="nama@email.com"
             />
             <PesanKolom salah={validasi.salah} nama="email" />
             <div>
               <LabelKolom id="reg-password" icon={Lock} label="PASSWORD" required />
-              <InputPassword id="reg-password" name="password" placeholder="Contoh susunan: dua kata, simbol, dan angka" syarat onLengkap={setLengkap} />
+              <InputPassword id="reg-password" name="password" placeholder="Buat password" syarat onLengkap={setLengkap} />
               <PesanKolom salah={validasi.salah} nama="password" />
             </div>
             <div>
@@ -244,7 +231,7 @@ export default function RegisterPage() {
                 border: `1px solid rgba(27,42,31,0.1)`,
                 fontFamily: "'Inter',sans-serif",
                 fontSize: 13,
-                color: 'rgba(13,20,15,0.6)',
+                color: 'rgba(13,20,15,0.65)',
                 lineHeight: 1.6,
               }}
             >
@@ -277,9 +264,9 @@ export default function RegisterPage() {
             </button>
 
             {/* Login link */}
-            <div className="text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+            <div className="text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
               Sudah punya akun?{' '}
-              <Link href="/login" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochre, fontWeight: 500 }}>
+              <Link href="/login" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochreText, fontWeight: 500 }}>
                 Masuk
               </Link>
             </div>

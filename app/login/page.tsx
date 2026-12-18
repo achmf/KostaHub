@@ -7,19 +7,25 @@ import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { GoatMark } from '@/components/GoatMark'
 import { KostaSpinner } from '@/components/KostaUI'
+import { InputPassword } from '@/components/ui/InputPassword'
+import { KELAS_KOLOM } from '@/components/ui/kelas-kolom'
+import { kirimTanpaReset, panggilAksi } from '@/components/ui/kirim-form'
 
 const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   moss: '#3F5B3A',
 }
 
 export default function LoginPage() {
   const router = useRouter()
-  const [state, formAction, isPending] = useActionState(login, null)
+  const [state, formAction, isPending] = useActionState(
+    (lama: unknown, data: FormData) => panggilAksi(() => login(lama, data)),
+    null,
+  )
 
   // Handle server-side redirect signal (PENDING/REJECTED accounts)
   useEffect(() => {
@@ -82,8 +88,8 @@ export default function LoginPage() {
             <div
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 10,
-                letterSpacing: '0.2em',
+                fontSize: 11,
+                letterSpacing: '0.08em',
                 opacity: 0.6,
               }}
             >
@@ -105,15 +111,16 @@ export default function LoginPage() {
               className="mt-3 opacity-70"
               style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, lineHeight: 1.5 }}
             >
-              Masuk ke dasbor multi-farm Anda.
+              Masuk ke dasbor peternakan Anda.
             </p>
           </div>
 
           {/* Form */}
-          <form action={formAction} className="p-6 sm:p-8 space-y-5">
+          <form onSubmit={kirimTanpaReset(formAction)} className="p-6 sm:p-8 space-y-5">
             {/* Error */}
             {state?.error && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="px-4 py-3 rounded-xl"
@@ -136,9 +143,9 @@ export default function LoginPage() {
                 className="block mb-2"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.15em',
-                  color: 'rgba(13,20,15,0.55)',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
+                  color: 'rgba(13,20,15,0.65)',
                 }}
               >
                 EMAIL
@@ -149,24 +156,8 @@ export default function LoginPage() {
                 name="email"
                 autoComplete="email"
                 required
-                placeholder="you@example.com"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={{
-                  background: 'rgba(13,20,15,0.03)',
-                  border: `1px solid ${palette.border}`,
-                  fontFamily: "'Inter',sans-serif",
-                  fontSize: 14,
-                  color: palette.ink,
-                  outline: 'none',
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = palette.ochre
-                  e.currentTarget.style.background = '#fff'
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = palette.border
-                  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
-                }}
+                placeholder="nama@email.com"
+                className={KELAS_KOLOM}
               />
             </div>
 
@@ -177,38 +168,14 @@ export default function LoginPage() {
                 className="block mb-2"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10,
-                  letterSpacing: '0.15em',
-                  color: 'rgba(13,20,15,0.55)',
+                  fontSize: 11,
+                  letterSpacing: '0.08em',
+                  color: 'rgba(13,20,15,0.65)',
                 }}
               >
                 PASSWORD
               </label>
-              <input
-                id="login-password"
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                placeholder="••••••••"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={{
-                  background: 'rgba(13,20,15,0.03)',
-                  border: `1px solid ${palette.border}`,
-                  fontFamily: "'Inter',sans-serif",
-                  fontSize: 14,
-                  color: palette.ink,
-                  outline: 'none',
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = palette.ochre
-                  e.currentTarget.style.background = '#fff'
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = palette.border
-                  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
-                }}
-              />
+              <InputPassword id="login-password" name="password" placeholder="Password Anda" autoComplete="current-password" />
             </div>
 
             {/* Submit */}
@@ -238,9 +205,9 @@ export default function LoginPage() {
           </form>
 
           {/* Register link */}
-          <div className="px-6 sm:px-8 pb-6 text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+          <div className="px-6 sm:px-8 pb-6 text-center" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
             Belum punya akun?{' '}
-            <a href="/register" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochre, fontWeight: 500 }}>
+            <a href="/register" className="inline-block py-2.5 sm:py-0" style={{ color: palette.ochreText, fontWeight: 500 }}>
               Daftar sebagai Owner
             </a>
           </div>

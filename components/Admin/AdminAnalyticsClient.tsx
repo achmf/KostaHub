@@ -1,9 +1,10 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Download, Trophy } from 'lucide-react'
+import { Trophy } from 'lucide-react'
 import { usePagination } from '@/hooks/usePagination'
 import PaginationControl from './PaginationControl'
+import { formatAngka } from '@/lib/format'
 import {
   BarChart,
   Bar,
@@ -19,7 +20,7 @@ import {
 
 const palette = {
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.09)',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -48,7 +49,7 @@ const fadeUp = {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 4 }}>
+    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 4 }}>
       {children}
     </div>
   )
@@ -67,14 +68,14 @@ const tooltipStyle = {
   contentStyle: { backgroundColor: palette.ink, color: '#fff', fontFamily: "'Inter',sans-serif", fontSize: 12, borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 8px 24px rgba(0,0,0,0.2)' },
   itemStyle: { color: '#ffffff' },
   labelStyle: { color: 'rgba(255,255,255,0.6)', fontFamily: "'Inter',sans-serif", fontSize: 12, marginBottom: 4 },
-  cursor: { fill: 'rgba(13,20,15,0.03)' },
+  cursor: { fill: 'rgba(13,20,15,0.04)' },
 }
 
 function ChartLegend({ items }: { items: { label: string; color: string }[] }) {
   return (
     <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
       {items.map((item) => (
-        <span key={item.label} className="flex items-center gap-1.5" style={{ color: item.color }}>
+        <span key={item.label} className="flex items-center gap-1.5" style={{ color: 'rgba(13,20,15,0.7)' }}>
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: item.color }} />
           {item.label}
         </span>
@@ -98,7 +99,6 @@ interface AdminAnalyticsClientProps {
   hewanPerFarm: HewanPerFarm[]
   reproduksiPerFarm: ReproPerFarm[]
   distribusiUmur: { name: string; value: number }[]
-  topDiagnosa: { name: string; count: number }[]
   kategoriMedisData: { name: string; value: number }[]
   hideHeader?: boolean
 }
@@ -107,7 +107,6 @@ export default function AdminAnalyticsClient({
   hewanPerFarm,
   reproduksiPerFarm,
   distribusiUmur,
-  topDiagnosa,
   kategoriMedisData,
   hideHeader = false,
 }: AdminAnalyticsClientProps) {
@@ -127,13 +126,13 @@ export default function AdminAnalyticsClient({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
-            ANALYTICS REGIONAL
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
+            ANALITIK REGIONAL
           </div>
           <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
-            Analytics <span style={{ fontStyle: 'italic', color: palette.ochre }}>Regional</span>
+            Analitik <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Regional</span>
           </h1>
-          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Analisis mendalam perbandingan antar farm di seluruh wilayah.
           </p>
         </motion.div>
@@ -147,7 +146,7 @@ export default function AdminAnalyticsClient({
             Distribusi kategori hewan aktif per farm
           </div>
           {hewanPerFarm.length === 0 ? (
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>
               Belum ada data farm
             </div>
           ) : (() => {
@@ -177,12 +176,12 @@ export default function AdminAnalyticsClient({
                   <ResponsiveContainer width="100%" height={chartHeight}>
                     <BarChart data={sorted} layout="vertical" margin={{ top: 0, right: 24, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} />
-                      <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} />
+                      <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
                       <YAxis 
                         type="category" 
                         dataKey="shortName" 
                         width={110} 
-                        tick={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, fill: 'rgba(13,20,15,0.7)' }} 
+                        tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} 
                         axisLine={false} 
                         tickLine={false} 
                       />
@@ -203,8 +202,8 @@ export default function AdminAnalyticsClient({
                 )}
               </div>
               {needsScroll && (
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.3)', textAlign: 'center', marginTop: 4 }}>
-                  ↕ scroll · {sorted.length} farm
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', textAlign: 'center', marginTop: 4 }}>
+                  ↕ Gulir untuk melihat {sorted.length} farm
                 </div>
               )}
               <ChartLegend
@@ -222,24 +221,24 @@ export default function AdminAnalyticsClient({
         </Card>
       </motion.div>
 
-      {/* ── ROW: MORTALITY RATE TABLE + REPRODUKSI ── */}
+      {/* ── ROW: ANGKA KEMATIAN + REPRODUKSI ── */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
-        {/* Mortality Rate per Farm */}
+        {/* Angka kematian per farm */}
         <motion.div custom={1} variants={fadeUp} initial="hidden" animate="visible">
           <Card className="h-full">
-            <SectionLabel>MORTALITY RATE PER FARM</SectionLabel>
+            <SectionLabel>ANGKA KEMATIAN PER FARM</SectionLabel>
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink, marginBottom: 16 }}>
               Tingkat kematian hewan per peternakan
             </div>
             <div className="space-y-3">
               {mortalityP.paged.map((farm, i) => (
                   <div key={farm.id}>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }} className="truncate max-w-[180px]">
+                    <div className="flex items-center justify-between gap-3 mb-1.5">
+                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }} className="min-w-0 break-words">
                         {farm.namaPanjang}
                       </span>
                       <span style={{
-                        fontFamily: "'JetBrains Mono',monospace", fontSize: 10,
+                        fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
                         color: farm.mortalityRate > 15 ? palette.danger : farm.mortalityRate > 7 ? '#9B6A1E' : palette.moss,
                         fontWeight: 600
                       }}>
@@ -250,13 +249,13 @@ export default function AdminAnalyticsClient({
                       <div
                         className="h-full rounded-full"
                         style={{
-                          width: `${Math.min(farm.mortalityRate * 3, 100)}%`,
+                          width: `${Math.min(farm.mortalityRate, 100)}%`,
                           background: farm.mortalityRate > 15 ? palette.danger : farm.mortalityRate > 7 ? '#C7873E' : palette.moss,
                         }}
                       />
                     </div>
                     <div className="flex gap-4 mt-1">
-                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.4)' }}>
+                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                         {farm.mati} mati · {farm.total} aktif
                       </span>
                     </div>
@@ -286,11 +285,13 @@ export default function AdminAnalyticsClient({
               Tingkat lahir vs gagal per farm
             </div>
             {reproduksiPerFarm.filter((f) => f.lahir + f.gagal > 0).length === 0 ? (
-              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
+              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>
                 Belum ada data reproduksi selesai
               </div>
             ) : (() => {
-              const reproActive = reproduksiPerFarm.filter((f) => f.lahir + f.gagal > 0)
+              const reproActive = reproduksiPerFarm
+                .filter((f) => f.lahir + f.gagal > 0)
+                .map((f) => ({ ...f, shortName: f.namaPanjang.replace(/^Farm Kosta\s*/i, '') }))
               const barH = 48
               const pad = 40
               const maxVisible = 5
@@ -316,18 +317,18 @@ export default function AdminAnalyticsClient({
                         margin={{ top: 0, right: 24, left: 0, bottom: 0 }}
                       >
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} />
-                        <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} />
+                        <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
                         <YAxis 
                           type="category" 
-                          dataKey="nama" 
+                          dataKey="shortName"
                           width={110} 
-                          tick={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, fill: 'rgba(13,20,15,0.7)' }} 
+                          tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} 
                           axisLine={false} 
                           tickLine={false} 
                         />
                         <Tooltip
                           {...tooltipStyle}
-                          labelFormatter={(label) => reproduksiPerFarm.find((f) => f.nama === String(label))?.namaPanjang || String(label)}
+                          labelFormatter={(label) => reproActive.find((f) => f.shortName === String(label))?.namaPanjang || String(label)}
                         />
                         <Bar dataKey="lahir" name="Berhasil Lahir" fill={palette.moss} radius={[0, 4, 4, 0]} barSize={14} />
                         <Bar dataKey="gagal" name="Gagal" fill={palette.danger} radius={[0, 4, 4, 0]} barSize={14} />
@@ -340,8 +341,8 @@ export default function AdminAnalyticsClient({
                   )}
                 </div>
                 {needsScroll && (
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.3)', textAlign: 'center', marginTop: 4 }}>
-                    ↕ scroll · {reproActive.length} farm
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', textAlign: 'center', marginTop: 4 }}>
+                    ↕ Gulir untuk melihat {reproActive.length} farm
                   </div>
                 )}
                 {/* Legend stays outside scroll — always visible */}
@@ -368,7 +369,7 @@ export default function AdminAnalyticsClient({
               Kelompok umur hewan aktif seluruh wilayah
             </div>
             {distribusiUmur.length === 0 ? (
-              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
+              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>
                 Belum ada data
               </div>
             ) : (
@@ -390,7 +391,7 @@ export default function AdminAnalyticsClient({
                         <div className="w-2.5 h-2.5 rounded-full" style={{ background: PIE_COLORS[idx % PIE_COLORS.length] }} />
                         <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.7)' }}>{d.name}</span>
                       </div>
-                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.ink, fontWeight: 500 }}>
+                      <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: palette.ink, fontWeight: 500 }}>
                         {d.value}
                       </span>
                     </div>
@@ -409,7 +410,7 @@ export default function AdminAnalyticsClient({
               Distribusi kategori rekam medis seluruh farm
             </div>
             {kategoriMedisData.length === 0 ? (
-              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
+              <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>
                 Belum ada data medis
               </div>
             ) : (
@@ -420,7 +421,7 @@ export default function AdminAnalyticsClient({
                     <div key={k.name}>
                       <div className="flex items-center justify-between mb-1">
                         <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }}>{k.name}</span>
-                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.5)' }}>{k.value}</span>
+                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>{k.value}</span>
                       </div>
                       <div className="h-2 rounded-full" style={{ background: 'rgba(13,20,15,0.06)' }}>
                         <div
@@ -437,70 +438,20 @@ export default function AdminAnalyticsClient({
         </motion.div>
       </div>
 
-      {/* ── TOP DIAGNOSA ── */}
-      <motion.div custom={5} variants={fadeUp} initial="hidden" animate="visible">
-        <Card>
-          <SectionLabel>TOP DIAGNOSA PENYAKIT REGIONAL</SectionLabel>
-          <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink, marginBottom: 16 }}>
-            8 diagnosa paling sering dicatat di seluruh wilayah
-          </div>
-          {topDiagnosa.length === 0 ? (
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
-              Belum ada data rekam medis
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart
-                data={[...topDiagnosa].reverse()}
-                layout="vertical"
-                margin={{ top: 0, right: 24, left: 0, bottom: 0 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} />
-                <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: 'rgba(13,20,15,0.45)' }} axisLine={false} tickLine={false} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={140}
-                  tick={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5, fill: 'rgba(13,20,15,0.7)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  {...tooltipStyle}
-                  formatter={(val) => [`${val} kasus`, 'Frekuensi']}
-                />
-                <Bar dataKey="count" name="Kasus" fill={palette.ochre} radius={[0, 4, 4, 0]}>
-                  {topDiagnosa.map((_, idx) => {
-                    const isTop = idx === topDiagnosa.length - 1;
-                    return (
-                      <Cell 
-                        key={idx} 
-                        fill={isTop ? palette.danger : palette.ochre} 
-                        opacity={1 - (topDiagnosa.length - 1 - idx) * 0.08} 
-                      />
-                    );
-                  })}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-        </Card>
-      </motion.div>
-
       {/* ── FARM PERFORMANCE RANKING ── */}
       <motion.div custom={6} variants={fadeUp} initial="hidden" animate="visible" className="mt-6">
         <Card>
           <div className="flex items-center gap-2 mb-5">
             <Trophy size={15} style={{ color: palette.ochre }} />
             <div>
-              <SectionLabel>RANKING PERFORMA FARM</SectionLabel>
+              <SectionLabel>PERINGKAT FARM</SectionLabel>
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>
                 Peringkat farm berdasarkan jumlah hewan aktif
               </div>
             </div>
           </div>
           {hewanPerFarm.length === 0 ? (
-            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.45)', textAlign: 'center', padding: '32px 0' }}>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', textAlign: 'center', padding: '32px 0' }}>
               Belum ada data farm
             </div>
           ) : (
@@ -509,13 +460,13 @@ export default function AdminAnalyticsClient({
               <table className="min-w-[600px]" style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: `2px solid ${palette.border}` }}>
-                    {['#', 'Farm', 'Status', 'Hewan Aktif', 'Mati', 'Mortality', 'Health Score'].map((h) => (
+                    {['#', 'Farm', 'Status', 'Hewan Aktif', 'Mati', 'Angka Kematian', 'Skor Kesehatan'].map((h) => (
                       <th
                         key={h}
                         style={{
                           textAlign: 'left', padding: '8px 12px',
-                          fontFamily: "'JetBrains Mono',monospace", fontSize: 9,
-                          letterSpacing: '0.12em', color: 'rgba(13,20,15,0.4)', fontWeight: 500,
+                          fontFamily: "'JetBrains Mono',monospace", fontSize: 11,
+                          letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', fontWeight: 500,
                         }}
                       >
                         {h}
@@ -527,8 +478,8 @@ export default function AdminAnalyticsClient({
                   {pagedFarms.map((farm, rank) => {
                     const rankActual = page * 10 + rank
                     const healthScore = farm.total > 0 ? Math.round((farm.total / (farm.total + farm.mati)) * 100) : 100
-                    const scoreColor = healthScore >= 80 ? palette.moss : healthScore >= 60 ? palette.ochre : palette.danger
-                    const medalColor = rankActual === 0 ? '#C7873E' : rankActual === 1 ? '#9B9B9B' : rankActual === 2 ? '#C67B3A' : 'rgba(13,20,15,0.3)'
+                    const scoreColor = healthScore >= 80 ? palette.moss : healthScore >= 60 ? palette.ochreText : palette.danger
+                    const medalColor = rankActual < 3 ? palette.ochreText : 'rgba(13,20,15,0.65)'
                     return (
                       <tr key={farm.id} className="hover:bg-black/5 transition-colors" style={{ borderBottom: `1px solid ${palette.border}` }}>
                         <td style={{ padding: '10px 12px', fontFamily: "'Fraunces',serif", fontSize: 16, color: medalColor, fontWeight: 400 }}>
@@ -537,17 +488,17 @@ export default function AdminAnalyticsClient({
                         <td style={{ padding: '10px 12px', fontWeight: 500 }}>{farm.namaPanjang}</td>
                         <td style={{ padding: '10px 12px' }}>
                           <span style={{
-                            padding: '2px 8px', borderRadius: 20, fontSize: 10,
+                            padding: '2px 8px', borderRadius: 20, fontSize: 11,
                             fontFamily: "'JetBrains Mono',monospace",
                             background: farm.status === 'AKTIF' ? 'rgba(63,91,58,0.12)' : 'rgba(181,68,59,0.1)',
                             color: farm.status === 'AKTIF' ? palette.moss : palette.danger,
                           }}>
-                            {farm.status}
+                            {farm.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
                           </span>
                         </td>
-                        <td style={{ padding: '10px 12px', fontFamily: "'Fraunces',serif", fontSize: 18, color: palette.ink }}>{farm.total}</td>
-                        <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.danger }}>{farm.mati}</td>
-                        <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: farm.mortalityRate > 15 ? palette.danger : 'rgba(13,20,15,0.6)', fontWeight: 600 }}>
+                        <td style={{ padding: '10px 12px', fontFamily: "'Fraunces',serif", fontSize: 18, color: palette.ink }}>{formatAngka(farm.total)}</td>
+                        <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: palette.danger }}>{farm.mati}</td>
+                        <td style={{ padding: '10px 12px', fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: farm.mortalityRate > 15 ? palette.danger : 'rgba(13,20,15,0.65)', fontWeight: 600 }}>
                           {farm.mortalityRate}%
                         </td>
                         <td style={{ padding: '10px 12px' }}>

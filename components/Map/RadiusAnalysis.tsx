@@ -59,7 +59,7 @@ export default function RadiusAnalysisLayer({
     // Draw radius circle
     const circle = L.circle([centerLat, centerLng], {
       radius: radiusKm * 1000,
-      color: '#C7873E',
+      color: '#85561C',
       fillColor: '#C7873E',
       fillOpacity: 0.06,
       weight: 2,
@@ -97,7 +97,7 @@ export default function RadiusAnalysisLayer({
       const inRadius = dist <= radiusKm
       const highlight = L.circle([f.lat, f.lng], {
         radius: 300,
-        color: inRadius ? '#3F5B3A' : 'rgba(13,20,15,0.2)',
+        color: inRadius ? '#3F5B3A' : 'rgba(13,20,15,0.65)',
         fillColor: inRadius ? '#3F5B3A' : 'transparent',
         fillOpacity: inRadius ? 0.2 : 0,
         weight: inRadius ? 2.5 : 1,
@@ -111,7 +111,7 @@ export default function RadiusAnalysisLayer({
       highlightRefs.current.forEach(c => c.remove())
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [centerLat, centerLng, radiusKm, map])
+  }, [centerLat, centerLng, radiusKm, farms, map])
 
   return null
 }

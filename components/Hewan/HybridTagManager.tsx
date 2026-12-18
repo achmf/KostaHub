@@ -155,7 +155,7 @@ export function HybridTagManager({ hewanId, tagStr, existingTags }: { hewanId: s
           <KostaButton variant="outline" onClick={downloadQR} className="w-full justify-center">
             <Download size={14} /> Download QR Code
           </KostaButton>
-          <p className="mt-3 text-center opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>
+          <p className="mt-3 text-center opacity-60" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
             Cetak QR Code ini dan pasang pada tag hewan sebagai cadangan.
           </p>
         </div>
@@ -234,9 +234,9 @@ export function HybridTagManager({ hewanId, tagStr, existingTags }: { hewanId: s
                     title={t.status === 'AKTIF' ? 'Tag aktif' : `Tag ${String(t.status).toLowerCase()}`}
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 11,
+                      fontSize: 12,
                       background: t.status === 'AKTIF' ? 'rgba(63,91,58,0.12)' : 'rgba(13,20,15,0.05)',
-                      color: t.status === 'AKTIF' ? palette.moss : 'rgba(13,20,15,0.55)',
+                      color: t.status === 'AKTIF' ? palette.moss : 'rgba(13,20,15,0.65)',
                       textDecoration: t.status === 'AKTIF' ? 'none' : 'line-through',
                     }}
                   >

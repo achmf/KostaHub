@@ -1,6 +1,7 @@
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
+import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 import FarmPickerClient from './FarmPickerClient'
 
 export default async function FarmsPage() {
@@ -15,7 +16,7 @@ export default async function FarmsPage() {
       farm: {
         include: {
           _count: {
-            select: { hewan: true }
+            select: { hewan: { where: HEWAN_AKTIF } }
           }
         }
       }

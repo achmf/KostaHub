@@ -1,7 +1,3 @@
-// Genesis status/tag chip system
-// Shapes: pill (rounded-full), tag (4px radius)
-// Colors: semantic tokens from genesis-DESIGN.md
-
 type Variant = 'indigo' | 'success' | 'warning' | 'error' | 'neutral' | 'gray'
              | 'teal' | 'blue' | 'amber' | 'rose' | 'pink' | 'cyan' | 'emerald'
 type Shape   = 'pill' | 'tag' | 'rounded'
@@ -15,22 +11,21 @@ interface BadgeProps {
   children: React.ReactNode
 }
 
+// Warna mengikuti palet aplikasi (lihat Badge di KostaUI)
 const VARIANT_CLASSES: Record<Variant, string> = {
-  // Genesis semantic
-  indigo:  'bg-indigo-50 text-[#6366F1]',
-  success: 'bg-emerald-50 text-[#10B981]',
-  warning: 'bg-amber-50  text-[#F59E0B]',
-  error:   'bg-red-50    text-[#EF4444]',
-  neutral: 'bg-[#F4F4F6] text-[#6B6B6B]',
-  gray:    'bg-[#F4F4F6] text-[#6B6B6B]',
-  // Domain colors (kept for backward-compat with feature pages)
-  teal:    'bg-teal-50  text-teal-700',
-  blue:    'bg-blue-50  text-blue-700',
-  amber:   'bg-amber-50 text-amber-700',
-  rose:    'bg-rose-50  text-rose-700',
-  pink:    'bg-pink-50  text-pink-600',
-  cyan:    'bg-cyan-50  text-cyan-700',
-  emerald: 'bg-emerald-50 text-emerald-700',
+  indigo:  'bg-[rgba(63,91,58,0.15)]  text-[#2C4029]',
+  success: 'bg-[rgba(63,122,78,0.15)] text-[#285133]',
+  warning: 'bg-[rgba(217,162,60,0.2)] text-[#5E4211]',
+  error:   'bg-[rgba(181,68,59,0.15)] text-[#7A2C26]',
+  neutral: 'bg-[rgba(13,20,15,0.06)]  text-[#0D140F]',
+  gray:    'bg-[rgba(13,20,15,0.06)]  text-[#0D140F]',
+  teal:    'bg-[rgba(63,91,58,0.15)]  text-[#2C4029]',
+  blue:    'bg-[rgba(199,135,62,0.2)] text-[#634017]',
+  amber:   'bg-[rgba(217,162,60,0.2)] text-[#5E4211]',
+  rose:    'bg-[rgba(181,68,59,0.15)] text-[#7A2C26]',
+  pink:    'bg-[rgba(199,135,62,0.2)] text-[#634017]',
+  cyan:    'bg-[rgba(27,42,31,0.12)]  text-[#1B2A1F]',
+  emerald: 'bg-[rgba(63,122,78,0.15)] text-[#285133]',
 }
 
 const SHAPE_CLASSES: Record<Shape, string> = {
@@ -40,7 +35,7 @@ const SHAPE_CLASSES: Record<Shape, string> = {
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-2   py-0.5 text-[11px] gap-1',
+  sm: 'px-2   py-0.5 text-[12px] gap-1',
   md: 'px-3   py-1   text-xs     gap-1.5',
 }
 

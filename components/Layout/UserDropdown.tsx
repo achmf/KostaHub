@@ -86,9 +86,9 @@ export default function UserDropdown({
           className="w-7 h-7 md:w-6 md:h-6 rounded-full flex items-center justify-center shrink-0"
           style={{
             background: palette.ochre,
-            color: palette.cream,
+            color: palette.ink,
             fontFamily: "'Fraunces',serif",
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 600,
           }}
         >
@@ -152,7 +152,7 @@ export default function UserDropdown({
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
                   style={{
                     background: palette.ochre,
-                    color: palette.cream,
+                    color: palette.ink,
                     fontFamily: "'Fraunces',serif",
                     fontSize: 16,
                     fontWeight: 600,
@@ -164,7 +164,7 @@ export default function UserDropdown({
                   <div className="font-medium truncate" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
                     {name}
                   </div>
-                  <div className="truncate" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.55 }}>
+                  <div className="truncate" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.55 }}>
                     {email}
                   </div>
                 </div>
@@ -211,7 +211,7 @@ export default function UserDropdown({
                     }}
                   >
                     <ShieldCheck size={10} style={{ color: isSuperAdmin ? palette.ochreSoft : '#7BC4E2' }} />
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: isSuperAdmin ? palette.ochreSoft : '#7BC4E2' }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: isSuperAdmin ? palette.ochreSoft : '#7BC4E2' }}>
                       {isSuperAdmin ? 'SUPER ADMIN' : 'DINAS'}
                     </span>
                   </div>

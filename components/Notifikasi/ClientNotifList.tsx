@@ -14,6 +14,7 @@ import { usePushSubscription } from '@/hooks/usePushSubscription'
 import { KostaPageHeader, KostaButton, Badge, palette } from '@/components/KostaUI'
 import PaginationControl from '@/components/Admin/PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 const ICONS: Record<string, React.FC<{ size?: number }>> = {
   MEDIS: Syringe,
@@ -24,16 +25,20 @@ const ICONS: Record<string, React.FC<{ size?: number }>> = {
 
 
 const TYPE_LABEL: Record<string, string> = {
+  ALL: 'Semua',
   MEDIS: 'Jadwal Medis',
-  LAHIR:  'Kelahiran',
-  BERAT:  'Timbang',
+  VAKSIN: 'Vaksinasi',
+  LAHIR: 'Kelahiran',
+  BERAT: 'Timbang',
+  CUSTOM: 'Pengumuman',
 }
 
-type FilterType = 'ALL' | 'MEDIS' | 'LAHIR' | 'BERAT'
+const FILTER = ['ALL', 'MEDIS', 'LAHIR', 'BERAT', 'CUSTOM'] as const
+type FilterType = (typeof FILTER)[number]
 
 export function ClientNotifList() {
   const {
-    list, loading, unreadCount,
+    list, loading, gagal, unreadCount,
     markRead, markAllRead, refetch,
   } = useNotifikasi()
   const push = usePushSubscription()
@@ -61,7 +66,11 @@ export function ClientNotifList() {
           description={
             unreadCount > 0
               ? `${unreadCount} notifikasi belum dibaca — jadwal medis, kelahiran, dan penimbangan.`
-              : 'Semua notifikasi sudah dibaca. Tidak ada yang perlu tindakan.'
+              : loading
+                ? 'Memuat notifikasi…'
+                : gagal
+                  ? 'Notifikasi belum bisa dimuat.'
+                  : 'Semua notifikasi sudah dibaca. Tidak ada yang perlu tindakan.'
           }
           action={
             <div className="flex items-center gap-2">
@@ -71,7 +80,7 @@ export function ClientNotifList() {
                 disabled={loading}
                 className="cursor-pointer w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors"
                 style={{ border: `1px solid ${palette.border}` }}
-                title="Refresh"
+                title="Muat ulang"
                 aria-label="Muat ulang notifikasi"
               >
                 {loading
@@ -89,10 +98,10 @@ export function ClientNotifList() {
                   className="cursor-pointer w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-colors disabled:opacity-50"
                   style={{
                     border: `1px solid ${palette.border}`,
-                    color: pushOn ? palette.moss : 'rgba(13,20,15,0.6)',
+                    color: pushOn ? palette.moss : 'rgba(13,20,15,0.65)',
                   }}
-                  title={pushOn ? 'Matikan push notification di perangkat ini' : 'Aktifkan push notification'}
-                  aria-label={pushOn ? 'Matikan push notification di perangkat ini' : 'Aktifkan push notification'}
+                  title={pushOn ? 'Matikan notifikasi di perangkat ini' : 'Aktifkan notifikasi di perangkat ini'}
+                  aria-label={pushOn ? 'Matikan notifikasi di perangkat ini' : 'Aktifkan notifikasi di perangkat ini'}
                 >
                   {pushOn ? <BellRing size={14} /> : <BellOff size={14} />}
                 </button>
@@ -112,7 +121,7 @@ export function ClientNotifList() {
         {push.status === 'denied' && (
           <div className="mb-4 flex items-center gap-3 px-4 py-3 rounded-2xl" style={{ border: `1px solid ${palette.border}`, fontFamily: "'Inter',sans-serif", fontSize: 12.5, color: 'rgba(13,20,15,0.7)' }}>
             <BellOff size={14} style={{ flexShrink: 0 }} />
-            Push notification diblokir browser. Izinkan lewat ikon gembok di samping alamat situs → Notifikasi.
+            Notifikasi diblokir browser. Izinkan lewat ikon gembok di samping alamat situs → Notifikasi.
           </div>
         )}
 
@@ -130,7 +139,7 @@ export function ClientNotifList() {
             <BellRing size={16} style={{ color: palette.moss, flexShrink: 0 }} />
             <div className="flex-1 min-w-0">
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500 }}>
-                Aktifkan Push Notification
+                Aktifkan notifikasi di perangkat ini
               </div>
               <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, opacity: 0.6, marginTop: 2 }}>
                 Pengingat jadwal medis, kelahiran, penimbangan, dan pengumuman tetap masuk ke HP walau aplikasi ditutup.
@@ -144,7 +153,7 @@ export function ClientNotifList() {
 
         {/* Filter chips */}
         <div className="flex gap-2 mb-5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
-          {(['ALL', 'MEDIS', 'LAHIR', 'BERAT'] as FilterType[]).map((f) => {
+          {FILTER.map((f) => {
             const count = f === 'ALL' ? list.length : list.filter((n) => n.type === f).length
             const unread = f === 'ALL'
               ? list.filter((n) => !n.isRead).length
@@ -156,7 +165,7 @@ export function ClientNotifList() {
                 className="cursor-pointer relative shrink-0 whitespace-nowrap min-h-10 sm:min-h-0 px-4 py-2 rounded-full flex items-center gap-2"
                 style={{
                   fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 10.5,
+                  fontSize: 11,
                   letterSpacing: '0.1em',
                   border: `1px solid ${palette.border}`,
                 }}
@@ -169,11 +178,11 @@ export function ClientNotifList() {
                   />
                 )}
                 <span className="relative" style={{ color: filter === f ? palette.cream : palette.ink }}>
-                  {f === 'ALL' ? 'SEMUA' : f}
+                  {TYPE_LABEL[f].toUpperCase()}
                 </span>
                 <span className="relative" style={{
-                  color: filter === f ? 'rgba(242,237,224,0.55)' : 'rgba(13,20,15,0.45)',
-                  fontSize: 9.5,
+                  color: filter === f ? 'rgba(242,237,224,0.65)' : 'rgba(13,20,15,0.65)',
+                  fontSize: 11,
                 }}>
                   {count}
                 </span>
@@ -198,14 +207,21 @@ export function ClientNotifList() {
             </div>
           )}
 
-          {!loading && filtered.length === 0 && (
+          {!loading && gagal && (
+            <div role="alert" className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl" style={{ background: 'rgba(181,68,59,0.08)', color: '#B5443B', fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+              <span className="flex-1 min-w-48">Gagal memuat notifikasi. Periksa koneksi lalu coba lagi.</span>
+              <KostaButton variant="outline" onClick={refetch}>Coba lagi</KostaButton>
+            </div>
+          )}
+
+          {!loading && !gagal && filtered.length === 0 && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="py-16 text-center"
               style={{ fontFamily: "'Fraunces',serif", fontSize: 22, fontStyle: 'italic', color: palette.moss }}
             >
-              Tidak ada notifikasi{filter !== 'ALL' ? ` kategori ${filter}` : ''}.
+              Tidak ada notifikasi{filter !== 'ALL' ? ` ${TYPE_LABEL[filter]}` : ''}.
             </motion.div>
           )}
 
@@ -272,11 +288,9 @@ export function ClientNotifList() {
                     </div>
                     <div
                       className="mt-1"
-                      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, opacity: 0.45 }}
+                      style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.45 }}
                     >
-                      {new Date(n.tanggal).toLocaleDateString('id-ID', {
-                        day: '2-digit', month: 'long', year: 'numeric',
-                      })}
+                      {formatTanggalWIB(new Date(n.tanggal))}
                     </div>
                   </Isi>
 
@@ -290,7 +304,7 @@ export function ClientNotifList() {
                     style={{
                       border: `1px solid ${n.isRead ? palette.border : 'rgba(63,122,78,0.3)'}`,
                       background: n.isRead ? 'transparent' : 'rgba(63,122,78,0.08)',
-                      color: n.isRead ? 'rgba(13,20,15,0.35)' : palette.emerald,
+                      color: n.isRead ? 'rgba(13,20,15,0.65)' : palette.emerald,
                     }}
                   >
                     {isPending

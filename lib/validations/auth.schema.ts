@@ -15,7 +15,7 @@ export const teleponSchema = z
   .optional()
 
 const namaSchema = z.string({ error: 'Nama wajib diisi' }).trim().min(3, { message: 'Nama minimal 3 karakter' }).max(...maks('Nama', BATAS.namaOrang))
-const emailSchema = z.string({ error: 'Email wajib diisi' }).trim().max(...maks('Email', BATAS.email)).pipe(z.email({ message: 'Email tidak valid' }))
+const emailSchema = z.string({ error: 'Email wajib diisi' }).trim().toLowerCase().max(...maks('Email', BATAS.email)).pipe(z.email({ message: 'Email tidak valid' }))
 const wajib = (pesan: string) => z.string({ error: pesan }).min(1, { message: pesan })
 
 /** Syarat password butuh nama dan email, jadi dicek pada tingkat objek. */

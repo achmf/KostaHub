@@ -14,19 +14,19 @@ import { createUserSchema } from '@/lib/validations/auth.schema'
 
 const palette = {
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   forest: '#1B2A1F',
   moss: '#3F5B3A',
   border: 'rgba(13,20,15,0.10)',
-  muted: 'rgba(13,20,15,0.45)',
+  muted: 'rgba(13,20,15,0.65)',
   bg: '#F2EDE0',
 }
 
 const ROLES = [
   { value: 'SUPER_ADMIN', label: 'Super Admin', color: '#B5443B', desc: 'Akses penuh ke seluruh sistem.' },
-  { value: 'OWNER',   label: 'Owner',   color: '#A0692B', desc: 'Pemilik peternakan, memiliki akses penuh ke sistem farm.' },
+  { value: 'OWNER',   label: 'Owner',   color: '#85561C', desc: 'Pemilik peternakan, memiliki akses penuh ke sistem farm.' },
   { value: 'PETUGAS', label: 'Petugas', color: '#2C5F8A', desc: 'Staf operasional, input data harian.' },
-  { value: 'DINAS',   label: 'Dinas',   color: '#1E78A0', desc: 'Akses readonly ke admin dashboard.' },
+  { value: 'DINAS',   label: 'Dinas',   color: '#1E78A0', desc: 'Hanya melihat data di panel admin.' },
 ]
 
 interface Props {
@@ -52,10 +52,10 @@ function InputField({
     <div>
       <label
         htmlFor={id}
-        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: palette.muted }}
+        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted }}
         className="block mb-1.5"
       >
-        {label.toUpperCase()}{required && <span style={{ color: palette.ochre }}> *</span>}
+        {label.toUpperCase()}{required && <span style={{ color: palette.ochreText }}> *</span>}
       </label>
       <div
         className="flex items-center gap-2 px-3 py-2.5 rounded-xl"
@@ -165,10 +165,10 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                   </div>
                   <div>
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 600, color: palette.ink }}>
-                      Buat User Baru
+                      Buat Pengguna Baru
                     </div>
-                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.1em', color: palette.muted }}>
-                      ADMIN · MANAJEMEN USER
+                    <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.1em', color: palette.muted }}>
+                      ADMIN · MANAJEMEN PENGGUNA
                     </div>
                   </div>
                 </div>
@@ -187,18 +187,18 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
               <form {...validasi.form} ref={formRef} onSubmit={handleSubmit} className="p-5 space-y-4">
                 {/* Name + Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-3">
-                  <InputField id="name" salah={validasi.salah} label="Nama Lengkap" icon={User} placeholder="John Doe" required autoComplete="off" />
-                  <InputField id="email" salah={validasi.salah} label="Email" icon={Mail} type="email" placeholder="user@email.com" required autoComplete="off" />
+                  <InputField id="name" salah={validasi.salah} label="Nama Lengkap" icon={User} placeholder="Contoh: Budi Santoso" required autoComplete="off" />
+                  <InputField id="email" salah={validasi.salah} label="Email" icon={Mail} type="email" placeholder="nama@email.com" required autoComplete="off" />
                 </div>
 
                 {/* Password */}
                 <div>
                   <label
                     htmlFor="password"
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: palette.muted }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted }}
                     className="block mb-1.5"
                   >
-                    PASSWORD SEMENTARA<span style={{ color: palette.ochre }}> *</span>
+                    PASSWORD SEMENTARA<span style={{ color: palette.ochreText }}> *</span>
                   </label>
                   <InputPassword id="password" name="password" placeholder="Pengguna menggantinya saat pertama masuk" syarat onLengkap={setLengkap} />
                   <PesanKolom salah={validasi.salah} nama="password" />
@@ -209,8 +209,8 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
 
                 {/* Role */}
                 <div>
-                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: palette.muted, marginBottom: 8 }}>
-                    ROLE <span style={{ color: palette.ochre }}>*</span>
+                  <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: palette.muted, marginBottom: 8 }}>
+                    PERAN <span style={{ color: palette.ochreText }}>*</span>
                   </div>
                   <input type="hidden" name="role" value={selectedRole} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -231,7 +231,7 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                             {r.label}
                           </span>
                         </div>
-                        <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 10, color: palette.muted, lineHeight: 1.4 }}>
+                        <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted, lineHeight: 1.4 }}>
                           {r.desc}
                         </div>
                       </button>
@@ -262,7 +262,7 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                         fontSize: 12,
                         color: result.success ? palette.moss : '#B5443B',
                       }}>
-                        {result.success ? 'User berhasil dibuat! Menutup...' : result.error}
+                        {result.success ? 'Pengguna berhasil dibuat.' : result.error}
                       </span>
                     </motion.div>
                   )}
@@ -295,7 +295,7 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                     {isPending ? (
                       <><Loader2 size={13} className="animate-spin" /> Membuat...</>
                     ) : (
-                      <><UserPlus size={13} /> Buat User</>
+                      <><UserPlus size={13} /> Buat Pengguna</>
                     )}
                   </button>
                 </div>
