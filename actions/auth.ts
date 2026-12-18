@@ -76,7 +76,8 @@ export async function login(_prevState: unknown, formData: FormData) {
       activeFarmId: null,
     })
     // Hanya OWNER yang boleh mendaftarkan farm; role lain menunggu ditambahkan owner
-    redirect(user.role === 'OWNER' ? '/farms/new' : '/farms')
+    // /farms/new halaman statis tanpa cek sesi, jadi wajib-ganti-password diarahkan di sini
+    redirect(user.mustChangePassword ? '/ganti-password' : user.role === 'OWNER' ? '/farms/new' : '/farms')
   }
 
   // Cek farm yang sudah AKTIF
