@@ -18,6 +18,8 @@ const palette = {
 
 import { getSession } from '@/lib/auth'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
+import { TZ } from '@/lib/tanggal'
+import { formatAngka } from '@/lib/format'
 
 export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await props.searchParams).q ?? '').trim().toLowerCase()
@@ -43,12 +45,12 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
     { label: 'Farm Aktif', value: farmAktif, icon: CheckCircle2, color: palette.moss, bg: 'rgba(63,91,58,0.10)' },
     { label: 'Farm Nonaktif', value: farmNonaktif, icon: AlertTriangle, color: palette.danger, bg: 'rgba(181,68,59,0.08)' },
     { label: 'Total Hewan', value: totalHewan, icon: Activity, color: palette.ochre, bg: 'rgba(199,135,62,0.10)' },
-    { label: 'Total User', value: totalUser, icon: Users, color: '#2C5F8A', bg: 'rgba(44,95,138,0.10)' },
+    { label: 'Anggota Farm', value: totalUser, icon: Users, color: '#2C5F8A', bg: 'rgba(44,95,138,0.10)' },
     { label: 'Rata-rata Hewan/Farm', value: avgHewan, icon: Activity, color: palette.moss, bg: 'rgba(63,91,58,0.10)' },
   ]
 
   const owners = await prisma.user.findMany({
-    where: { role: 'OWNER' },
+    where: { role: 'OWNER', deletedAt: null },
     select: { id: true, name: true, email: true },
     orderBy: { name: 'asc' }
   })
@@ -72,9 +74,9 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
                 <Icon size={15} style={{ color: stat.color }} />
               </div>
               <div style={{ fontFamily: "'Fraunces',serif", fontSize: 22, fontWeight: 400, color: palette.ink }}>
-                {stat.value}
+                {formatAngka(stat.value)}
               </div>
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', color: 'rgba(13,20,15,0.45)', marginTop: 4 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
                 {stat.label.toUpperCase()}
               </div>
             </div>
@@ -90,15 +92,15 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
       <div className="flex items-center gap-4 mb-5">
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full" style={{ background: palette.moss }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.6)' }}>Aktif</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>Aktif</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full" style={{ background: palette.danger }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.6)' }}>Nonaktif</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>Nonaktif</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full" style={{ background: 'rgba(13,20,15,0.2)' }} />
-          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.6)' }}>Deleted</span>
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>Dihapus</span>
         </div>
       </div>
 
@@ -125,10 +127,10 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
                   className="px-2.5 py-1 rounded-full"
                   style={{
                     background: isAktif ? 'rgba(63,91,58,0.10)' : isNonaktif ? 'rgba(181,68,59,0.08)' : 'rgba(13,20,15,0.06)',
-                    color: isAktif ? palette.moss : isNonaktif ? palette.danger : 'rgba(13,20,15,0.45)',
+                    color: isAktif ? palette.moss : isNonaktif ? palette.danger : 'rgba(13,20,15,0.65)',
                     fontFamily: "'JetBrains Mono',monospace",
-                    fontSize: 8,
-                    letterSpacing: '0.12em',
+                    fontSize: 11,
+                    letterSpacing: '0.08em',
                   }}
                 >
                   {farm.status === 'AKTIF' ? 'Aktif' : farm.status === 'NONAKTIF' ? 'Nonaktif' : farm.status}
@@ -140,7 +142,7 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
               </div>
 
               {farm.alamat && (
-                <div className="flex items-start gap-1.5 mt-1.5" style={{ fontSize: 12, color: 'rgba(13,20,15,0.45)', fontFamily: "'Inter',sans-serif" }}>
+                <div className="flex items-start gap-1.5 mt-1.5" style={{ fontSize: 12, color: 'rgba(13,20,15,0.65)', fontFamily: "'Inter',sans-serif" }}>
                   <MapPin size={11} className="shrink-0 mt-1" />{farm.alamat}
                 </div>
               )}
@@ -149,17 +151,17 @@ export default async function AdminFarmsPage(props: { searchParams: Promise<{ q?
                 className="flex items-center gap-5 mt-4 pt-4"
                 style={{ borderTop: `1px solid ${palette.border}` }}
               >
-                <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: 'rgba(13,20,15,0.5)', fontFamily: "'Inter',sans-serif" }}>
+                <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: 'rgba(13,20,15,0.65)', fontFamily: "'Inter',sans-serif" }}>
                   <Activity size={12} style={{ color: palette.ochre }} />
                   <span style={{ fontWeight: 600, color: palette.ink }}>{farm._count.hewan}</span> hewan
                 </div>
-                <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: 'rgba(13,20,15,0.5)', fontFamily: "'Inter',sans-serif" }}>
+                <div className="flex items-center gap-1.5" style={{ fontSize: 12, color: 'rgba(13,20,15,0.65)', fontFamily: "'Inter',sans-serif" }}>
                   <Users size={12} style={{ color: palette.ochre }} />
-                  <span style={{ fontWeight: 600, color: palette.ink }}>{farm._count.members}</span> user
+                  <span style={{ fontWeight: 600, color: palette.ink }}>{farm._count.members}</span> anggota
                 </div>
                 {farm.createdAt && (
-                  <div className="ml-auto" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.35)' }}>
-                    {new Date(farm.createdAt).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}
+                  <div className="ml-auto" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
+                    {new Date(farm.createdAt).toLocaleDateString('id-ID', { timeZone: TZ, month: 'short', year: 'numeric' })}
                   </div>
                 )}
               </div>

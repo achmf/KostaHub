@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma'
 import { setSessionCookie } from '@/lib/auth'
 import { dataPassword } from '@/lib/akun'
+import { cariIdAkun } from '@/lib/email-akun'
 import { redirect } from 'next/navigation'
 
 import { registerOwnerSchema } from '@/lib/validations/auth.schema'
@@ -18,8 +19,7 @@ export async function registerOwner(formData: FormData): Promise<RegisterResult>
 
   const { name, email, password, phone } = parsed.data
 
-  const existingUser = await prisma.user.findUnique({ where: { email } })
-  if (existingUser) {
+  if (await cariIdAkun(email)) {
     return { error: 'Email sudah terdaftar' }
   }
 

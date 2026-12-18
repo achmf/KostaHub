@@ -78,8 +78,8 @@ export default function LaporanExportButton() {
             className="hidden md:inline"
             style={{
               fontFamily:  "'JetBrains Mono', monospace",
-              fontSize:    9,
-              opacity:     0.55,
+              fontSize:    11,
+              opacity:     0.7,
               letterSpacing: '0.05em',
             }}
           >

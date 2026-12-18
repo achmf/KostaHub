@@ -7,7 +7,7 @@ export const metadata = { title: 'Pengumuman — Admin KostaHub' }
 
 export default async function AnnouncementsPage() {
   const session = await getSession()
-  if (session?.role !== 'SUPER_ADMIN') redirect('/admin')
+  if (session?.role !== 'SUPER_ADMIN' && session?.role !== 'DINAS') redirect('/admin')
   const history = await getAnnouncements()
 
   return (

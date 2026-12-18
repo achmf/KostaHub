@@ -17,19 +17,37 @@ const POLL_INTERVAL = 60_000 // 60 detik
 /** Event window agar badge lonceng di header ikut ter-update saat status baca berubah */
 export const NOTIF_BERUBAH = 'kostahub:notifikasi-berubah'
 
+/** null = gagal; pengguna sudah diberi tahu lewat toast */
+async function kirimStatusBaca(body: { id: string } | { all: true }) {
+  try {
+    const res = await fetch('/api/notifikasi/read', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await res.json()
+  } catch {
+    toast.error('Gagal mengubah status notifikasi. Periksa koneksi lalu coba lagi.')
+    return null
+  }
+}
+
 export function useNotifikasi() {
   const [list, setList] = useState<NotifikasiItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [gagal, setGagal] = useState(false)
   const prevIdsRef = useRef<Set<string>>(new Set())
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   const fetchNotifikasi = useCallback(async (showToast = false) => {
     try {
       const res = await fetch('/api/notifikasi')
-      if (!res.ok) return
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data: NotifikasiItem[] = await res.json()
 
       setList(data)
+      setGagal(false)
 
       if (showToast) {
         const newItems = data.filter(
@@ -47,6 +65,7 @@ export function useNotifikasi() {
       prevIdsRef.current = new Set(data.map((n) => n.id))
     } catch (err) {
       console.error('[useNotifikasi] fetch error:', err)
+      setGagal(true)
     } finally {
       setLoading(false)
     }
@@ -60,13 +79,8 @@ export function useNotifikasi() {
   }, [fetchNotifikasi])
 
   const markRead = useCallback(async (id: string) => {
-    const res = await fetch('/api/notifikasi/read', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id }),
-    })
-    if (!res.ok) return
-    const data = await res.json()
+    const data = await kirimStatusBaca({ id })
+    if (!data) return
     setList((prev) =>
       prev.map((n) => (n.id === id ? { ...n, isRead: data.isRead } : n))
     )
@@ -74,24 +88,23 @@ export function useNotifikasi() {
   }, [])
 
   const markAllRead = useCallback(async () => {
-    const res = await fetch('/api/notifikasi/read', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ all: true }),
-    })
-    if (!res.ok) return
+    if (!(await kirimStatusBaca({ all: true }))) return
     setList((prev) => prev.map((n) => ({ ...n, isRead: true })))
     window.dispatchEvent(new Event(NOTIF_BERUBAH))
     toast.success('Semua notifikasi ditandai sudah dibaca')
   }, [])
 
-  const refetch = useCallback(() => fetchNotifikasi(false), [fetchNotifikasi])
+  const refetch = useCallback(() => {
+    setLoading(true)
+    return fetchNotifikasi(false)
+  }, [fetchNotifikasi])
 
   const unreadCount = list.filter((n) => !n.isRead).length
 
   return {
     list,
     loading,
+    gagal,
     unreadCount,
     markRead,
     markAllRead,

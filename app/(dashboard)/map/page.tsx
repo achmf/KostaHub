@@ -13,8 +13,8 @@ export default async function MapPage(props: { searchParams: Promise<{ [key: str
   let rawFarms: Awaited<ReturnType<typeof prisma.farm.findMany>>
   let hewanWhere: { farmId?: string | { in: string[] } } = {}
 
-  if (session.role === 'SUPER_ADMIN') {
-    const farmId = searchParams.farmId
+  if (session.role === 'SUPER_ADMIN' || session.role === 'DINAS') {
+    const farmId = searchParams.farmId ?? session.activeFarmId
     const farmWhere = farmId ? { id: farmId, deletedAt: null } : { deletedAt: null }
     rawFarms = await prisma.farm.findMany({ where: farmWhere })
     if (farmId) hewanWhere = { farmId }

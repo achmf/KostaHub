@@ -1,12 +1,13 @@
 import { prisma } from '@/lib/prisma'
 import AdminPrintClient from '@/components/Admin/AdminPrintClient'
+import { awalBulanWIB } from '@/lib/tanggal'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
 
 export const metadata = { title: 'Cetak Laporan — Admin KostaHub' }
 
 export default async function PrintPage() {
   const now = new Date()
-  const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const thisMonthStart = awalBulanWIB(now)
 
   const [
     totalFarm, farmAktif, totalUser, totalHewan, totalMati,
@@ -30,7 +31,6 @@ export default async function PrintPage() {
         _count: { select: { hewan: { where: { ...HEWAN_AKTIF } }, members: true } },
       },
       orderBy: { createdAt: 'desc' },
-      take: 50,
     }),
     prisma.hewan.groupBy({ by: ['kategori'], _count: true, where: { ...HEWAN_AKTIF } }),
   ])

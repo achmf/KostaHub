@@ -63,7 +63,7 @@ export function EmptyState({
           style={{
             fontFamily: "'Inter',sans-serif",
             fontSize: 13,
-            color: 'rgba(13,20,15,0.5)',
+            color: 'rgba(13,20,15,0.65)',
           }}
         >
           {description}

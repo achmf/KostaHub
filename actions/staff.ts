@@ -3,6 +3,7 @@
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { dataPassword } from '@/lib/akun'
+import { cariIdAkun } from '@/lib/email-akun'
 import { revalidatePath } from 'next/cache'
 import { createStaffSchema, updateStaffSchema } from '@/lib/validations/auth.schema'
 
@@ -20,7 +21,7 @@ async function requireOwnerWithFarm() {
 export async function createStaff(formData: FormData) {
   const session = await requireOwnerWithFarm()
 
-  if (formData.get('role') !== 'PETUGAS') return { error: 'Role harus PETUGAS' }
+  if (formData.get('role') !== 'PETUGAS') return { error: 'Peran harus Petugas' }
 
   const parsed = createStaffSchema.safeParse(Object.fromEntries(formData))
   if (!parsed.success) {
@@ -29,8 +30,9 @@ export async function createStaff(formData: FormData) {
   const { name, email, password, phone } = parsed.data
 
   const farmId = session.activeFarmId!
-  const existingUser = await prisma.user.findUnique({
-    where: { email },
+  const idAkun = await cariIdAkun(email)
+  const existingUser = idAkun && await prisma.user.findUnique({
+    where: { id: idAkun },
     include: { farms: { select: { farmId: true } } },
   })
   if (existingUser) {
@@ -69,7 +71,7 @@ export async function createStaff(formData: FormData) {
       })
       if (!direaktivasi) return { error: 'Email sudah terdaftar' }
     } catch (e) {
-      if ((e as { code?: string }).code === 'P2002') return { error: 'Staff sudah terdaftar di farm ini' }
+      if ((e as { code?: string }).code === 'P2002') return { error: 'Petugas sudah terdaftar di farm ini' }
       throw e
     }
     revalidatePath('/staff')
@@ -108,7 +110,7 @@ export async function deleteStaff(staffId: string) {
     where: { id: staffId },
     include: { farms: true },
   })
-  if (!staff) return { error: 'Staff tidak ditemukan' }
+  if (!staff) return { error: 'Petugas tidak ditemukan' }
 
   // Pastikan staff ini memang terhubung ke farm aktif owner
   const isMemberOfActiveFarm = staff.farms.some(
@@ -143,7 +145,7 @@ export async function updateStaff(staffId: string, formData: FormData) {
     where: { id: staffId },
     include: { farms: true },
   })
-  if (!staff) return { error: 'Staff tidak ditemukan' }
+  if (!staff) return { error: 'Petugas tidak ditemukan' }
 
   const isMemberOfActiveFarm = staff.farms.some(
     (uf) => uf.farmId === session.activeFarmId
@@ -152,7 +154,7 @@ export async function updateStaff(staffId: string, formData: FormData) {
 
   if (staff.role !== 'PETUGAS') return { error: 'Hanya bisa mengubah PETUGAS' }
   if (staff.farms.some((uf) => uf.farmId !== session.activeFarmId)) {
-    return { error: 'Staff juga terdaftar di farm lain; data akun tidak bisa diubah dari sini' }
+    return { error: 'Petugas juga terdaftar di farm lain; data akun tidak bisa diubah dari sini' }
   }
 
   const parsed = updateStaffSchema(staff.email).safeParse(Object.fromEntries(formData))

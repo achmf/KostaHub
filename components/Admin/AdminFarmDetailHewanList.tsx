@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import { KostaSectionLabel, palette } from '@/components/KostaUI'
 import { umurBulan } from '@/lib/tanggal'
+import { formatKg } from '@/lib/format'
 import { Activity, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 
 const kategoriLabel: Record<string, string> = {
@@ -47,7 +48,8 @@ const PAGE_SIZE = 20
 function hitungUmur(tanggalLahir: Date | string, tanggalMati?: Date | string) {
   const bulan = umurBulan(new Date(tanggalLahir), tanggalMati ? new Date(tanggalMati) : new Date())
   if (bulan < 12) return `${bulan} bln`
-  return `${Math.floor(bulan / 12)} thn`
+  const sisa = bulan % 12
+  return `${Math.floor(bulan / 12)} thn${sisa ? ` ${sisa} bln` : ''}`
 }
 
 export default function AdminFarmDetailHewanList({ hewan }: Props) {
@@ -91,7 +93,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div>
-          <KostaSectionLabel style={{ fontSize: 9, letterSpacing: '0.2em', marginBottom: 4 }}>
+          <KostaSectionLabel style={{ fontSize: 11, letterSpacing: '0.08em', marginBottom: 4 }}>
             POPULASI FARM
           </KostaSectionLabel>
           <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500 }}>
@@ -115,13 +117,14 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1) }}
             placeholder="Cari tag atau nama..."
+            aria-label="Cari tag atau nama hewan"
             className="w-full h-9 rounded-lg border border-input bg-transparent text-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-            style={{ paddingLeft: 34, paddingRight: search ? 28 : 10 }}
+            style={{ paddingLeft: 34, paddingRight: search ? 36 : 10 }}
           />
           {search && (
             <button
               type="button"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded opacity-50 hover:opacity-100 transition-opacity"
+              className="absolute right-0 top-0 w-9 h-9 flex items-center justify-center rounded opacity-60 hover:opacity-100 transition-opacity"
               onClick={() => { setSearch(''); setPage(1) }}
               aria-label="Hapus pencarian"
             >
@@ -147,7 +150,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
 
         {/* Kategori filter */}
         <Select value={filterKategori} onValueChange={v => { setFilterKategori(v ?? 'SEMUA'); setPage(1) }}>
-          <SelectTrigger size="sm" className="w-[150px]">
+          <SelectTrigger size="sm" className="w-[168px]">
             <SelectValue>
               {filterKategori === 'SEMUA' ? 'Semua Kategori' : (kategoriLabel[filterKategori] || filterKategori)}
             </SelectValue>
@@ -184,12 +187,12 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                 {/* Gender glyph */}
                 <div
                   className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
-                  style={{ background: h.kelamin === 'JANTAN' ? 'rgba(181,68,59,0.08)' : 'rgba(44,95,138,0.08)' }}
+                  style={{ background: h.kelamin === 'JANTAN' ? 'rgba(44,95,138,0.08)' : 'rgba(181,68,59,0.08)' }}
                 >
                   <span
                     style={{
                       fontSize: 13,
-                      color: h.kelamin === 'JANTAN' ? palette.rose : '#2C5F8A',
+                      color: h.kelamin === 'JANTAN' ? '#2C5F8A' : palette.rose,
                       lineHeight: 1,
                     }}
                   >
@@ -213,7 +216,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                     <span
                       style={{
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 9,
+                        fontSize: 11,
                         color: palette.muted,
                       }}
                     >
@@ -238,7 +241,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                   <span
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 9,
+                      fontSize: 11,
                       color: palette.muted,
                     }}
                   >
@@ -248,11 +251,11 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
                     <span
                       style={{
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 9,
+                        fontSize: 11,
                         color: palette.muted,
                       }}
                     >
-                      {h.berat} kg
+                      {formatKg(h.berat)}
                     </span>
                   )}
                 </div>
@@ -265,13 +268,13 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
       {/* Pagination */}
       {totalPages > 1 && (
         <div
-          className="flex items-center justify-between mt-4 pt-4"
+          className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4"
           style={{ borderTop: `1px solid ${palette.border}` }}
         >
           <span
             style={{
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 9,
+              fontSize: 11,
               color: palette.muted,
             }}
           >
@@ -281,7 +284,7 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon-lg"
               disabled={page === 1}
               onClick={() => setPage(p => Math.max(1, p - 1))}
               aria-label="Halaman sebelumnya"
@@ -293,19 +296,19 @@ export default function AdminFarmDetailHewanList({ hewan }: Props) {
               <Button
                 key={p}
                 variant={p === page ? 'secondary' : 'ghost'}
-                size="icon-sm"
+                size="icon-lg"
                 onClick={() => setPage(p)}
                 aria-label={`Halaman ${p}`}
                 aria-current={p === page ? 'page' : undefined}
-                style={p === page ? { color: palette.ochre } : { color: palette.muted }}
+                style={p === page ? { color: palette.ochreText } : { color: palette.muted }}
               >
-                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}>{p}</span>
+                <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{p}</span>
               </Button>
             ))}
 
             <Button
               variant="outline"
-              size="icon-sm"
+              size="icon-lg"
               disabled={page === totalPages}
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               aria-label="Halaman berikutnya"

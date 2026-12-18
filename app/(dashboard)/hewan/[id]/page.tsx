@@ -24,7 +24,8 @@ import { BatalkanKematianButton } from '@/components/Hewan/BatalkanKematianButto
 import { BatalkanPenjualanButton } from '@/components/Hewan/BatalkanPenjualanButton'
 import { CatatPenjualanButton } from '@/components/Hewan/CatatPenjualanModal'
 import { statusHewan } from '@/lib/hewan-aktif'
-import { umurBulan } from '@/lib/tanggal'
+import { formatTanggalWIB, umurBulan } from '@/lib/tanggal'
+import { formatAngka, formatKg } from '@/lib/format'
 import { HapusRecordButton } from '@/components/HapusRecordButton'
 import { hapusBeratBadan } from '@/actions/berat'
 
@@ -81,6 +82,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
       kematian: true,
       penjualan: true,
       pembelian: true,
+      _count: { select: { rekamMedis: true, beratHistory: true } },
     },
   })
 
@@ -90,15 +92,15 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
 
   const status = statusHewan(hewan)
   const isMati = status === 'MATI'
-  const umur = umurBulan(hewan.tanggalLahir, hewan.kematian?.tanggalMati ?? new Date())
+  const umur = umurBulan(hewan.tanggalLahir, hewan.kematian?.tanggalMati ?? hewan.penjualan?.tanggalJual ?? new Date())
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Back nav */}
-      <div className="flex items-center justify-between gap-3 mb-6 sm:mb-8">
+      <div className="flex flex-wrap items-center gap-3 mb-6 sm:mb-8">
         <Link
           href="/hewan"
-          className="flex items-center gap-2 min-h-10 opacity-70 hover:opacity-100 transition-all duration-300 hover:-translate-x-1"
+          className="mr-auto flex items-center gap-2 min-h-10 opacity-70 hover:opacity-100 transition-all duration-300 hover:-translate-x-1"
           style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}
         >
           <ArrowLeft size={16} className="md:w-[14px] md:h-[14px]" /> <span>Kembali ke Populasi</span>
@@ -106,7 +108,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
         {canEdit && status === 'AKTIF' && (
           <CatatPenjualanButton hewanId={hewan.id} hewanNama={hewan.nama || hewan.tag} hewanTag={hewan.tag} />
         )}
-        {canEdit && (
+        {canEdit && status === 'AKTIF' && (
           <Link href={`/hewan/${hewan.id}/edit`}>
             <KostaButton variant="outline" className="hover:bg-black/5 px-3 md:px-4">
               <Edit size={16} className="md:w-[13px] md:h-[13px]" /> <span>Edit Data</span>
@@ -122,7 +124,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
 
           <div className="min-w-0">
             <div
-              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.18em', opacity: 0.55 }}
+              style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55 }}
             >
               {hewan.tag}
             </div>
@@ -149,20 +151,20 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
 
         {/* Stat cards offset into hero */}
         <div className="px-5 sm:px-8 -mt-10 pb-5 sm:pb-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className={`grid grid-cols-2 gap-3 max-md:[&>*:last-child:nth-child(odd)]:col-span-2 ${hewan.hargaTaksiran ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
             {[
-              { icon: <Calendar size={12} />, l: 'TANGGAL LAHIR', v: hewan.tanggalLahir.toLocaleDateString('id-ID'), sub: `${umur} bulan` },
-              { icon: <Scale size={12} />, l: 'BERAT TERKINI', v: hewan.berat ? `${hewan.berat} kg` : '—', sub: 'tertimbang terakhir' },
+              { icon: <Calendar size={12} />, l: 'TANGGAL LAHIR', v: formatTanggalWIB(hewan.tanggalLahir), sub: `${umur} bulan` },
+              { icon: <Scale size={12} />, l: 'BERAT TERKINI', v: formatKg(hewan.berat), sub: hewan.berat ? 'penimbangan terakhir' : 'belum ditimbang' },
               ...(hewan.hargaTaksiran ? [{ icon: <Scale size={12} />, l: 'HARGA TAKSIRAN', v: `Rp ${hewan.hargaTaksiran.toLocaleString('id-ID')}`, sub: 'estimasi nilai' }] : []),
               { icon: <MapPin size={12} />, l: 'FARM', v: hewan.farm.nama.replace('Farm ', ''), sub: 'lokasi terdaftar' },
-              { icon: <Stethoscope size={12} />, l: 'REKAM MEDIS', v: `${hewan.rekamMedis.length}`, sub: 'catatan tersimpan' },
+              { icon: <Stethoscope size={12} />, l: 'REKAM MEDIS', v: `${hewan._count.rekamMedis}`, sub: 'catatan tersimpan' },
             ].map((c) => (
               <div key={c.l} className="p-3 rounded-xl transition-all duration-300 hover:shadow-md hover:-translate-y-1 hover:border-black/10 bg-white" style={{ border: `1px solid ${LOCAL_PALETTE.border}` }}>
-                <div className="flex items-center gap-1.5 opacity-60" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.15em' }}>
+                <div className="flex items-center gap-1.5 opacity-60" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em' }}>
                   {c.icon} {c.l}
                 </div>
                 <div className="mt-1.5" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(17px, 5vw, 20px)', letterSpacing: '-0.02em' }}>{c.v}</div>
-                <div className="opacity-55" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11 }}>{c.sub}</div>
+                <div className="opacity-55" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>{c.sub}</div>
               </div>
             ))}
           </div>
@@ -238,7 +240,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
       {/* Weight history */}
       {hewan.beratHistory.length > 0 && (
         <KostaCard className="p-5 sm:p-6 mb-5">
-          <KostaSectionLabel>RIWAYAT PENIMBANGAN</KostaSectionLabel>
+          <KostaSectionLabel>RIWAYAT PENIMBANGAN{hewan._count.beratHistory > 5 ? ` (5 DARI ${hewan._count.beratHistory})` : ''}</KostaSectionLabel>
           <div className="mt-4 divide-y" style={{ borderColor: LOCAL_PALETTE.border }}>
             {hewan.beratHistory.map((h) => (
               <div key={h.id} className="py-3.5 px-3 flex items-center justify-between gap-3 hover:bg-black/5 rounded-lg -mx-3 transition-colors">
@@ -252,9 +254,9 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
                     </div>
                   )}
                 </div>
-                <div className="shrink-0" style={{ fontFamily: "'Fraunces',serif", fontSize: 22, letterSpacing: '-0.02em', color: LOCAL_PALETTE.moss }}>
-                  {h.berat}
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, opacity: 0.6 }}> kg</span>
+                <div className="shrink-0 ml-auto" style={{ fontFamily: "'Fraunces',serif", fontSize: 22, letterSpacing: '-0.02em', color: LOCAL_PALETTE.moss }}>
+                  {formatAngka(h.berat)}
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, opacity: 0.6 }}> kg</span>
                 </div>
                 {canEdit && <HapusRecordButton id={h.id} action={hapusBeratBadan} label="penimbangan" />}
               </div>
@@ -265,6 +267,15 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
 
       {/* Medical records */}
       <RekamMedisHistory records={hewan.rekamMedis} canEdit={canEdit} />
+      {hewan._count.rekamMedis > 5 && (
+        <Link
+          href={`/medis/${hewan.id}`}
+          className="mt-2 inline-flex items-center min-h-10 underline underline-offset-4"
+          style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: LOCAL_PALETTE.moss }}
+        >
+          Lihat semua {hewan._count.rekamMedis} rekam medis
+        </Link>
+      )}
 
       {/* Silsilah — deferred via Suspense so hero renders immediately */}
       <KostaCard className="p-5 sm:p-6 mt-5">
@@ -272,7 +283,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
           <GitBranch size={13} style={{ color: LOCAL_PALETTE.moss }} />
           <KostaSectionLabel>SILSILAH KETURUNAN</KostaSectionLabel>
         </div>
-        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.5)', marginBottom: 20 }}>
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', marginBottom: 20 }}>
           Pohon silsilah dihitung dari semua leluhur yang tercatat di sistem.
         </p>
         <Suspense fallback={<SilsilahSkeleton />}>

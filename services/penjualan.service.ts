@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import type { SessionData } from '@/services/hewan.service'
 import type { PenjualanData } from '@/lib/validations/transaksi.schema'
+import { hapusPengingat } from '@/services/pengingat.service'
 import { alasanTidakAktif, statusHewan, validasiTanggalTransaksi } from '@/lib/hewan-aktif'
 
 /**
@@ -20,17 +21,21 @@ export async function catatPenjualanLogic(hewanId: string, data: PenjualanData, 
 
   if (!validasiTanggalTransaksi(data.tanggalJual, hewan.tanggalLahir)) return { error: 'Tanggal penjualan tidak valid' }
 
+  const hamil = await prisma.reproduksi.findMany({ where: { indukId: hewanId, status: 'HAMIL' }, select: { id: true } })
   try {
-    await prisma.penjualanHewan.create({
-      data: {
-        hewanId,
-        tanggalJual: data.tanggalJual,
-        harga: data.harga,
-        pembeli: data.pembeli,
-        kontakPembeli: data.kontakPembeli || null,
-        catatan: data.catatan || null,
-      },
-    })
+    await prisma.$transaction([
+      prisma.penjualanHewan.create({
+        data: {
+          hewanId,
+          tanggalJual: data.tanggalJual,
+          harga: data.harga,
+          pembeli: data.pembeli,
+          kontakPembeli: data.kontakPembeli || null,
+          catatan: data.catatan || null,
+        },
+      }),
+      ...(await hapusPengingat(hewan.farmId, hewanId, hamil.map((r) => r.id))),
+    ])
   } catch (e) {
     // Dua penjualan bersamaan: unique hewanId menolak yang kedua
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') return { error: 'Hewan sudah terjual' }

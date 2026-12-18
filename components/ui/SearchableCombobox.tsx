@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronsUpDown, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -12,6 +12,7 @@ export interface ComboboxOption {
 }
 
 interface SearchableComboboxProps {
+  id?: string
   name: string
   options: ComboboxOption[]
   value?: string
@@ -24,6 +25,7 @@ interface SearchableComboboxProps {
 }
 
 export function SearchableCombobox({
+  id,
   name,
   options,
   value,
@@ -37,6 +39,8 @@ export function SearchableCombobox({
   const [isOpen, setIsOpen] = useState(false)
   const [internalValue, setInternalValue] = useState(value || '')
   const [search, setSearch] = useState('')
+  const [aktif, setAktif] = useState(0)
+  const daftarId = useId()
   
   const containerRef = useRef<HTMLDivElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -113,6 +117,21 @@ export function SearchableCombobox({
     setIsOpen(false)
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (!isOpen) return setIsOpen(true)
+      const berikut = Math.min(Math.max(aktif + (e.key === 'ArrowDown' ? 1 : -1), 0), filteredOptions.length - 1)
+      setAktif(berikut)
+      dropdownRef.current?.children[berikut]?.scrollIntoView({ block: 'nearest' })
+    } else if (e.key === 'Enter' && isOpen) {
+      e.preventDefault()
+      if (filteredOptions[aktif]) handleSelect(filteredOptions[aktif].value)
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      setIsOpen(false)
+    }
+  }
+
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation()
     handleSelect('')
@@ -121,6 +140,9 @@ export function SearchableCombobox({
   const renderDropdown = () => (
     <div 
       ref={dropdownRef}
+      id={daftarId}
+      role="listbox"
+      data-slot="select-content"
       className="fixed mt-1 overflow-y-auto overscroll-contain rounded-xl border border-[rgba(13,20,15,0.12)] bg-white shadow-lg p-1"
       style={{ 
         top: coords.top, 
@@ -134,15 +156,21 @@ export function SearchableCombobox({
       {filteredOptions.length === 0 ? (
          <div className="py-4 text-center text-[13px] text-gray-500">{emptyText}</div>
       ) : (
-         filteredOptions.map(o => (
-           <div 
+         filteredOptions.map((o, i) => (
+           <button
+             type="button"
+             role="option"
+             id={`${daftarId}-${i}`}
+             aria-selected={currentValue === o.value}
+             tabIndex={-1}
              key={o.value}
              onClick={() => handleSelect(o.value)}
-             className="flex items-center px-2 py-2 cursor-pointer hover:bg-[rgba(13,20,15,0.04)] rounded-lg text-[13px] transition-colors"
+             onMouseEnter={() => setAktif(i)}
+             className={cn("flex w-full items-center px-2 py-2 text-left cursor-pointer rounded-lg text-[13px] transition-colors", i === aktif && "bg-[rgba(13,20,15,0.06)]")}
            >
              <Check className={cn("mr-2 h-4 w-4 shrink-0", currentValue === o.value ? "opacity-100" : "opacity-0")} />
              <span className="truncate">{o.label} {o.sublabel && <span className="opacity-50 ml-1">({o.sublabel})</span>}</span>
-           </div>
+           </button>
          ))
       )}
     </div>
@@ -162,18 +190,25 @@ export function SearchableCombobox({
       >
         {currentValue && !isOpen ? (
           <div className="flex-1 flex items-center justify-between min-w-0 pr-2">
-             <span className="truncate">{selectedOption?.label}</span>
-             <button type="button" onClick={handleClear} className="text-gray-400 hover:text-[rgba(13,20,15,0.8)] px-1 shrink-0 ml-2 focus:outline-none">
+             <button type="button" id={id} className="flex-1 h-full truncate text-left cursor-pointer">{selectedOption?.label}</button>
+             <button type="button" onClick={handleClear} aria-label="Hapus pilihan" className="text-gray-400 hover:text-[rgba(13,20,15,0.8)] px-1 shrink-0 ml-2">
                <X size={14} />
              </button>
           </div>
         ) : (
-          <input 
-            type="text" 
+          <input
+            id={id}
+            type="text"
+            role="combobox"
+            aria-expanded={isOpen}
+            aria-controls={daftarId}
+            aria-activedescendant={isOpen && filteredOptions[aktif] ? `${daftarId}-${aktif}` : undefined}
+            autoFocus={isOpen}
+            onKeyDown={handleKeyDown}
             className="w-full bg-transparent outline-none h-full placeholder:text-gray-400" 
             placeholder={currentValue ? selectedOption?.label : (isOpen ? searchPlaceholder : placeholder)} 
             value={search}
-            onChange={(e) => { setSearch(e.target.value); setIsOpen(true); }}
+            onChange={(e) => { setSearch(e.target.value); setAktif(0); setIsOpen(true); }}
             onFocus={() => setIsOpen(true)}
           />
         )}

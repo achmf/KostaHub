@@ -1,12 +1,14 @@
 import { prisma } from '@/lib/prisma'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
+import { TZ } from '@/lib/tanggal'
+import { formatAngka } from '@/lib/format'
 import { FileText, Building2, Activity, Users, Heart, HeartCrack, Stethoscope, Printer } from 'lucide-react'
 import LaporanExportButton from '@/components/Admin/LaporanExportButton'
 import Link from 'next/link'
 
 const palette = {
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.09)',
   forest: '#1B2A1F',
   moss: '#3F5B3A',
@@ -31,7 +33,7 @@ export default async function AdminLaporanPage() {
       `SELECT h."farmId", COUNT(*)::bigint as count FROM "KematianHewan" k JOIN "Hewan" h ON k."hewanId" = h."id" GROUP BY h."farmId"`
     ),
     prisma.$queryRawUnsafe<Array<{ farmId: string; count: bigint }>>(
-      `SELECT h."farmId", COUNT(*)::bigint as count FROM "Reproduksi" r JOIN "Hewan" h ON r."indukId" = h."id" WHERE r."status" = 'HAMIL' GROUP BY h."farmId"`
+      `SELECT h."farmId", COUNT(*)::bigint as count FROM "Reproduksi" r JOIN "Hewan" h ON r."indukId" = h."id" WHERE r."status" = 'HAMIL' AND NOT EXISTS (SELECT 1 FROM "KematianHewan" k WHERE k."hewanId" = h."id") AND NOT EXISTS (SELECT 1 FROM "PenjualanHewan" p WHERE p."hewanId" = h."id") GROUP BY h."farmId"`
     ),
     prisma.$queryRawUnsafe<Array<{ farmId: string; count: bigint }>>(
       `SELECT h."farmId", COUNT(*)::bigint as count FROM "RekamMedis" rm JOIN "Hewan" h ON rm."hewanId" = h."id" GROUP BY h."farmId"`
@@ -70,6 +72,7 @@ export default async function AdminLaporanPage() {
 
   const now = new Date()
   const tanggalLaporan = now.toLocaleDateString('id-ID', {
+    timeZone: TZ,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -87,13 +90,13 @@ export default async function AdminLaporanPage() {
       {/* Header */}
       <div className="mb-8 flex items-start justify-between flex-wrap gap-4">
         <div>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
             LAPORAN RESMI
           </div>
           <h1 style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 400, letterSpacing: '-0.025em' }}>
-            Laporan <span style={{ fontStyle: 'italic', color: palette.ochre }}>Regional</span>
+            Laporan <span style={{ fontStyle: 'italic', color: palette.ochreText }}>Regional</span>
           </h1>
-          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.55)', marginTop: 4 }}>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: 'rgba(13,20,15,0.65)', marginTop: 4 }}>
             Data diperbarui otomatis dari sistem. Terakhir: {tanggalLaporan}
           </p>
         </div>
@@ -111,7 +114,7 @@ export default async function AdminLaporanPage() {
 
       {/* Ringkasan Eksekutif */}
       <div className="rounded-2xl p-6 mb-6" style={{ background: palette.forest, color: '#F2EDE0' }}>
-        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', opacity: 0.6, marginBottom: 8 }}>
+        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6, marginBottom: 8 }}>
           RINGKASAN EKSEKUTIF
         </div>
         <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, fontWeight: 400, marginBottom: 16 }}>
@@ -123,14 +126,14 @@ export default async function AdminLaporanPage() {
             { label: 'Farm Aktif', value: farmAktif, icon: Building2 },
             { label: 'Total Hewan', value: totalHewan, icon: Activity },
             { label: 'Total Kematian', value: totalMati, icon: HeartCrack },
-            { label: 'Total Staf', value: totalUser, icon: Users },
+            { label: 'Anggota Farm', value: totalUser, icon: Users },
             { label: 'Rekam Medis', value: totalMedis, icon: Stethoscope },
           ].map((s) => {
             const Icon = s.icon
             return (
               <div key={s.label}>
-                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 400 }}>{s.value}</div>
-                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', opacity: 0.55, marginTop: 4 }}>
+                <div style={{ fontFamily: "'Fraunces',serif", fontSize: 26, fontWeight: 400 }}>{formatAngka(s.value)}</div>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.7, marginTop: 4 }}>
                   {s.label.toUpperCase()}
                 </div>
               </div>
@@ -142,19 +145,61 @@ export default async function AdminLaporanPage() {
       {/* Table Laporan per Farm */}
       <div className="rounded-2xl overflow-hidden mb-6" style={{ border: `1px solid ${palette.border}`, background: '#fff' }}>
         <div className="px-6 py-4" style={{ borderBottom: `1px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
-          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.2em', color: 'rgba(13,20,15,0.45)' }}>
+          <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
             DATA DETAIL PER FARM
           </div>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile: kartu per farm (tabel tampil mulai md) */}
+        <div className="md:hidden">
+          {farmDetailList.map((farm) => (
+            <div key={farm.id} className="px-4 py-4" style={{ borderTop: `1px solid ${palette.border}` }}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{farm.nama}</div>
+                <span
+                  className="shrink-0 px-2 py-0.5 rounded-full"
+                  style={{
+                    background: farm.status === 'AKTIF' ? 'rgba(63,91,58,0.10)' : 'rgba(181,68,59,0.08)',
+                    color: farm.status === 'AKTIF' ? palette.moss : palette.danger,
+                    fontFamily: "'JetBrains Mono',monospace",
+                    fontSize: 11,
+                  }}
+                >
+                  {farm.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
+                </span>
+              </div>
+              {farm.alamat && (
+                <div className="mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{farm.alamat}</div>
+              )}
+              <dl className="grid grid-cols-3 gap-x-3 gap-y-2 mt-3">
+                {[
+                  ['Hewan Aktif', formatAngka(farm.aktif)],
+                  ['Kematian', `${formatAngka(farm.mati)} (${farm.mortalityRate}%)`],
+                  ['Hamil', formatAngka(farm.hamil)],
+                  ['Rekam Medis', formatAngka(farm.totalMedis)],
+                  ['Anggota', formatAngka(farm._count.members)],
+                ].map(([label, nilai]) => (
+                  <div key={label}>
+                    <dt style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{label}</dt>
+                    <dd style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{nilai}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+
+        <p className="hidden md:block xl:hidden px-6 py-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
+          ↔ Geser tabel ke samping untuk melihat semua kolom
+        </p>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[880px]">
             <thead>
               <tr style={{ borderBottom: `1px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
-                {['No', 'Nama Farm', 'Status', 'Hewan Aktif', 'Kematian', 'Hamil', 'Rekam Medis', 'Mortality %', 'Staf'].map((col) => (
+                {['No', 'Nama Farm', 'Status', 'Hewan Aktif', 'Kematian', 'Hamil', 'Rekam Medis', 'Angka Kematian', 'Anggota'].map((col) => (
                   <th
                     key={col}
                     className="text-left px-4 py-3"
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, letterSpacing: '0.12em', color: 'rgba(13,20,15,0.45)', fontWeight: 400, whiteSpace: 'nowrap' }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', fontWeight: 400, whiteSpace: 'nowrap' }}
                   >
                     {col.toUpperCase()}
                   </th>
@@ -169,7 +214,7 @@ export default async function AdminLaporanPage() {
                   className="hover:bg-black/[0.015] transition-colors"
                 >
                   <td className="px-4 py-3.5">
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.4)' }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                       {String(i + 1).padStart(2, '0')}
                     </span>
                   </td>
@@ -178,7 +223,7 @@ export default async function AdminLaporanPage() {
                       {farm.nama}
                     </div>
                     {farm.alamat && (
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.45)' }}>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                         {farm.alamat}
                       </div>
                     )}
@@ -190,18 +235,18 @@ export default async function AdminLaporanPage() {
                         background: farm.status === 'AKTIF' ? 'rgba(63,91,58,0.10)' : 'rgba(181,68,59,0.08)',
                         color: farm.status === 'AKTIF' ? palette.moss : palette.danger,
                         fontFamily: "'JetBrains Mono',monospace",
-                        fontSize: 8,
+                        fontSize: 11,
                         letterSpacing: '0.08em',
                       }}
                     >
-                      {farm.status}
+                      {farm.status === 'AKTIF' ? 'Aktif' : 'Nonaktif'}
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
                     <span style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: palette.ink }}>{farm.aktif}</span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
-                    <span style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: farm.mati > 0 ? palette.danger : 'rgba(13,20,15,0.4)' }}>
+                    <span style={{ fontFamily: "'Fraunces',serif", fontSize: 16, color: farm.mati > 0 ? palette.danger : 'rgba(13,20,15,0.65)' }}>
                       {farm.mati}
                     </span>
                   </td>
@@ -216,13 +261,13 @@ export default async function AdminLaporanPage() {
                       fontFamily: "'JetBrains Mono',monospace",
                       fontSize: 12,
                       fontWeight: 600,
-                      color: farm.mortalityRate > 15 ? palette.danger : farm.mortalityRate > 7 ? palette.ochre : palette.moss,
+                      color: farm.mortalityRate > 15 ? palette.danger : farm.mortalityRate > 7 ? palette.ochreText : palette.moss,
                     }}>
                       {farm.mortalityRate}%
                     </span>
                   </td>
                   <td className="px-4 py-3.5 text-center">
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: 'rgba(13,20,15,0.6)' }}>
+                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                       {farm._count.members}
                     </span>
                   </td>
@@ -233,7 +278,7 @@ export default async function AdminLaporanPage() {
             <tfoot>
               <tr style={{ borderTop: `2px solid ${palette.border}`, background: 'rgba(13,20,15,0.02)' }}>
                 <td className="px-4 py-3.5" colSpan={3}>
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, letterSpacing: '0.12em', color: 'rgba(13,20,15,0.5)' }}>
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)' }}>
                     TOTAL — {farmDetailList.length} FARM
                   </span>
                 </td>
@@ -259,7 +304,7 @@ export default async function AdminLaporanPage() {
                 </td>
                 <td className="px-4 py-3.5" />
                 <td className="px-4 py-3.5 text-center">
-                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, fontWeight: 500, color: 'rgba(13,20,15,0.6)' }}>
+                  <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, fontWeight: 500, color: 'rgba(13,20,15,0.65)' }}>
                     {farmDetailList.reduce((s, f) => s + f._count.members, 0)}
                   </span>
                 </td>

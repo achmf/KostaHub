@@ -1,11 +1,18 @@
 import { useState, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 
-export function usePagination<T>(items: T[], perPage = 10) {
+// Pencarian dan filter di URL mengembalikan ke halaman pertama; filter lokal dikirim lewat `filter`
+export function usePagination<T>(items: T[], perPage = 10, filter = '') {
   const [page, setPage] = useState(0)
   const totalPages = Math.ceil(items.length / perPage)
 
+  const kunci = `${useSearchParams()}|${filter}`
+  const [kunciLama, setKunciLama] = useState(kunci)
+  const berubah = kunci !== kunciLama
+  if (berubah) setKunciLama(kunci)
+
   // Reset page if items shrink (e.g. after filter change)
-  const safePage = Math.min(page, Math.max(0, totalPages - 1))
+  const safePage = berubah ? 0 : Math.min(page, Math.max(0, totalPages - 1))
   if (safePage !== page) setPage(safePage)
 
   const paged = useMemo(() => {

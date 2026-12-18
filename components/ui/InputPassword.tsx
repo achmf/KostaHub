@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Check, Eye, EyeOff, X } from 'lucide-react'
+import { KELAS_KOLOM } from './kelas-kolom'
 import { SYARAT_PASSWORD, type IdentitasPassword } from '@/lib/validations/password'
-
-const KELAS = 'w-full rounded-xl border border-[rgba(13,20,15,0.12)] bg-[rgba(13,20,15,0.03)] py-3 pl-4 pr-11 text-sm text-[#0D140F] outline-none focus:border-[#C7873E] focus:bg-white aria-invalid:border-[#B5443B]'
 
 interface Props {
   id: string
@@ -62,7 +61,7 @@ export function InputPassword({ id, name, placeholder, autoComplete = 'new-passw
           autoComplete={autoComplete}
           placeholder={placeholder}
           aria-details={syarat ? `${id}-syarat` : undefined}
-          className={KELAS}
+          className={`${KELAS_KOLOM} pr-11`}
         />
         <button
           type="button"

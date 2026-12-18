@@ -10,6 +10,7 @@ import { BCRYPT_COST, catatGagalPassword } from '@/lib/akun'
 
 const DUMMY_HASH = bcrypt.hashSync('x', BCRYPT_COST)
 
+import { cariIdAkun } from '@/lib/email-akun'
 import { loginSchema } from '@/lib/validations/auth.schema'
 
 export async function login(_prevState: unknown, formData: FormData) {
@@ -22,7 +23,8 @@ export async function login(_prevState: unknown, formData: FormData) {
 
   const { email, password } = parsed.data
 
-  const user = await prisma.user.findUnique({ where: { email } })
+  const idAkun = await cariIdAkun(email)
+  const user = idAkun ? await prisma.user.findUnique({ where: { id: idAkun } }) : null
   const now = new Date()
 
   // Kunci dicek sebelum bcrypt agar akun terkunci tidak membocorkan benar/salahnya password
@@ -74,7 +76,8 @@ export async function login(_prevState: unknown, formData: FormData) {
       activeFarmId: null,
     })
     // Hanya OWNER yang boleh mendaftarkan farm; role lain menunggu ditambahkan owner
-    redirect(user.role === 'OWNER' ? '/farms/new' : '/farms')
+    // /farms/new halaman statis tanpa cek sesi, jadi wajib-ganti-password diarahkan di sini
+    redirect(user.mustChangePassword ? '/ganti-password' : user.role === 'OWNER' ? '/farms/new' : '/farms')
   }
 
   // Cek farm yang sudah AKTIF

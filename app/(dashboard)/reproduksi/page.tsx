@@ -24,7 +24,7 @@ export default async function ReproduksiPage(props: {
   }
   const farmFilter = farmId ? { induk: { farmId } } : {}
 
-  const reproduksiList = await prisma.reproduksi.findMany({
+  const semua = await prisma.reproduksi.findMany({
     where: farmFilter,
     include: {
       induk: { select: { id: true, tag: true, nama: true, farm: { select: { nama: true } }, kematian: { select: { id: true } }, penjualan: { select: { id: true } } } },
@@ -33,14 +33,20 @@ export default async function ReproduksiPage(props: {
     orderBy: { estimasiLahir: 'asc' },
   })
 
+  // Kehamilan berjalan dulu (terdekat di atas), lalu riwayat dari yang terbaru
+  const reproduksiList = [
+    ...semua.filter((r) => r.status === 'HAMIL'),
+    ...semua.filter((r) => r.status !== 'HAMIL').reverse(),
+  ]
+
   // Induk yang sudah dijual tetap berstatus HAMIL (riwayat), tapi bukan kehamilan berjalan di farm ini
   const hamil = reproduksiList.filter((r) => r.status === 'HAMIL' && statusHewan(r.induk) === 'AKTIF').length
   const lahir = reproduksiList.filter((r) => r.status === 'LAHIR').length
   const gagal = reproduksiList.filter((r) => r.status === 'GAGAL').length
   // Hanya kehamilan yang sudah selesai (lahir/gagal) — yang masih hamil belum punya hasil
   const successRate = lahir + gagal > 0
-    ? Math.round((lahir / (lahir + gagal)) * 100)
-    : 0
+    ? `${Math.round((lahir / (lahir + gagal)) * 100)}%`
+    : '—'
 
   return (
     <div>
@@ -59,12 +65,12 @@ export default async function ReproduksiPage(props: {
       />
 
       {/* Stat cards */}
-      <div className="grid grid-cols-12 gap-4 mb-6">
+      <div className="grid grid-cols-12 gap-3 sm:gap-4 mb-6">
         {[
-          { l: 'Sedang hamil', v: hamil, tone: palette.amber, icon: <Dna size={14} /> },
+          { l: 'Sedang hamil', v: hamil, tone: palette.ochreText, icon: <Dna size={14} /> },
           { l: 'Sudah lahir', v: lahir, tone: palette.emerald, icon: <Dna size={14} /> },
           { l: 'Gagal / keguguran', v: gagal, tone: palette.rose, icon: <Dna size={14} /> },
-          { l: 'Success rate', v: `${successRate}%`, tone: palette.moss, icon: <Dna size={14} /> },
+          { l: 'Tingkat berhasil', v: successRate, tone: palette.moss, icon: <Dna size={14} /> },
         ].map((s) => (
           <div
             key={s.l}

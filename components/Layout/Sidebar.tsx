@@ -47,7 +47,7 @@ const allNav: NavItemDef[] = [
   { href: '/map', label: 'Peta GIS', icon: Map, group: 'ANALITIK', roles: ['OWNER', 'SUPER_ADMIN'] },
   { href: '/staff', label: 'Kelola Staff', icon: Users, group: 'MANAJEMEN', roles: ['OWNER'] },
   { href: '/farm', label: 'Manajemen Farm', icon: Building2, group: 'ADMIN', roles: ['SUPER_ADMIN'] },
-  { href: '/admin', label: 'Backoffice', icon: Shield, group: 'ADMIN', roles: ['SUPER_ADMIN', 'DINAS'] },
+  { href: '/admin', label: 'Panel Admin', icon: Shield, group: 'ADMIN', roles: ['SUPER_ADMIN', 'DINAS'] },
 ]
 
 
@@ -153,8 +153,8 @@ export default function Sidebar({ role, name, email, farmName }: SidebarProps) {
                     className="px-3 mb-2"
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 10,
-                      letterSpacing: '0.2em',
+                      fontSize: 11,
+                      letterSpacing: '0.08em',
                       whiteSpace: 'nowrap',
                     }}
                   >
@@ -169,7 +169,7 @@ export default function Sidebar({ role, name, email, farmName }: SidebarProps) {
                     className="mb-2 text-center"
                     style={{
                       fontFamily: "'JetBrains Mono',monospace",
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: '0.1em',
                     }}
                   >
@@ -245,7 +245,8 @@ export default function Sidebar({ role, name, email, farmName }: SidebarProps) {
           className={`cursor-pointer w-full flex items-center py-2.5 rounded-md hover:bg-white/5 transition-all text-white/50 hover:text-white/80 ${
             isOpen ? 'justify-start px-3 gap-3' : 'justify-center px-0'
           }`}
-          title={isOpen ? 'Tutup sidebar' : 'Buka sidebar'}
+          title={isOpen ? 'Ciutkan menu' : 'Lebarkan menu'}
+          aria-label={isOpen ? 'Ciutkan menu' : 'Lebarkan menu'}
         >
           {isOpen ? <PanelLeftClose size={16} className="shrink-0" /> : <PanelLeftOpen size={16} className="shrink-0" />}
           <AnimatePresence>

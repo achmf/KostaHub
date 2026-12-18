@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAngka } from '@/lib/format'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 
 const kategoriLabel: Record<string, string> = {
@@ -44,7 +45,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: { payl
       }}
     >
       <div style={{ fontWeight: 600, marginBottom: 2 }}>{name}</div>
-      <div style={{ color: 'rgba(13,20,15,0.55)' }}>
+      <div style={{ color: 'rgba(13,20,15,0.65)' }}>
         {value} ekor · {pct}%
       </div>
     </div>
@@ -99,7 +100,7 @@ export default function AdminFarmPopulasiChart({ byKategori, hewanHidup, betina,
               </div>
               <div className="shrink-0 flex items-baseline gap-1.5 pl-4">
                 <span style={{ fontFamily: "'Fraunces',serif", fontSize: 15, color: '#0D140F' }}>{entry.value}</span>
-                <span className="w-6 text-right" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: 'rgba(13,20,15,0.45)' }}>
+                <span className="w-8 text-right" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }}>
                   {entry.pct}%
                 </span>
               </div>
@@ -114,18 +115,18 @@ export default function AdminFarmPopulasiChart({ byKategori, hewanHidup, betina,
         {/* Stats */}
         <div className="shrink-0 flex gap-10">
           <div className="text-center">
-            <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: '#2C5F8A' }}>{betina}</div>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: 'rgba(13,20,15,0.45)', letterSpacing: '0.1em' }}>BETINA ♀</div>
+            <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: '#B5443B' }}>{betina}</div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.1em' }}>BETINA ♀</div>
           </div>
           <div className="text-center">
-            <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: '#B5443B' }}>{jantan}</div>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: 'rgba(13,20,15,0.45)', letterSpacing: '0.1em' }}>JANTAN ♂</div>
+            <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: '#2C5F8A' }}>{jantan}</div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.1em' }}>JANTAN ♂</div>
           </div>
           <div className="text-center">
             <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, color: '#0D140F' }}>
-              {ratarataBerat ?? '—'}{ratarataBerat && <span style={{ fontSize: 11 }}> kg</span>}
+              {ratarataBerat ? formatAngka(ratarataBerat) : '—'}{ratarataBerat && <span style={{ fontSize: 12 }}> kg</span>}
             </div>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 8, color: 'rgba(13,20,15,0.45)', letterSpacing: '0.1em' }}>RATA-RATA BERAT</div>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.1em' }}>RATA-RATA BERAT</div>
           </div>
         </div>
       </div>

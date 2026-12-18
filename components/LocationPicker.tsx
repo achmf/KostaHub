@@ -60,12 +60,13 @@ function LocationMarker({
 
 export default function LocationPicker({
   onLocationSelect,
-  defaultLat = -6.2,
-  defaultLng = 106.816666,
+  defaultLat,
+  defaultLng,
   externalPosition,
 }: LocationPickerProps) {
   const [position, setPosition] = useState<L.LatLng | null>(
-    L.latLng(defaultLat, defaultLng)
+    // Tanpa titik awal: jangan pasang penanda sebelum pengguna memilih lokasi
+    defaultLat != null && defaultLng != null ? L.latLng(defaultLat, defaultLng) : null
   )
 
   // Sync marker when address autocomplete selects a location
@@ -95,7 +96,7 @@ export default function LocationPicker({
     >
       <MapContainer
         key="location-picker-map"
-        center={[defaultLat, defaultLng]}
+        center={[defaultLat ?? -6.2, defaultLng ?? 106.816666]}
         zoom={13}
         // Map berada di dalam form panjang — scroll mouse/trackpad menggulir halaman, bukan zoom peta
         scrollWheelZoom={false}

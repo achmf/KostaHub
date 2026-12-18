@@ -31,10 +31,10 @@ interface FarmPickerClientProps {
 const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   ochreSoft: '#E2B883',
   ink: '#0D140F',
-  inkMuted: 'rgba(13,20,15,0.5)',
+  inkMuted: 'rgba(13,20,15,0.65)',
   border: 'rgba(13,20,15,0.09)',
   card: '#FFFFFF',
 }
@@ -86,7 +86,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
           >
             <div
               className="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0"
-              style={{ background: palette.ochre, color: palette.cream, fontFamily: "'Fraunces',serif" }}
+              style={{ background: palette.ochre, color: palette.ink, fontFamily: "'Fraunces',serif" }}
             >
               {userName.charAt(0).toUpperCase()}
             </div>
@@ -122,9 +122,9 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
               className="mb-2"
               style={{
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 11,
-                letterSpacing: '0.2em',
-                color: palette.ochre,
+                fontSize: 12,
+                letterSpacing: '0.08em',
+                color: palette.ochreText,
               }}
             >
               PILIH FARM
@@ -140,14 +140,14 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
               }}
             >
               Farm mana yang ingin<br />
-              kamu kelola hari ini?
+              Anda kelola hari ini?
             </h1>
             {farms.length > 0 && (
               <p
                 className="mt-3"
                 style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.inkMuted }}
               >
-            Kamu memiliki <strong style={{ color: palette.ink }}>{activeFarms.length}</strong> farm aktif
+                Anda memiliki <strong style={{ color: palette.ink }}>{activeFarms.length}</strong> farm aktif
                 {waitingFarms.length > 0 && ` dan ${waitingFarms.length} menunggu persetujuan`}
                 {rejectedFarms.length > 0 && `, ${rejectedFarms.length} ditolak`}.
               </p>
@@ -168,7 +168,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                 </p>
                 <p className="mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.inkMuted, opacity: 0.7 }}>
                   {userRole === 'OWNER'
-                    ? 'Tambahkan farm pertama kamu untuk mulai mengelola peternakan'
+                    ? 'Tambahkan farm pertama Anda untuk mulai mengelola peternakan'
                     : 'Akun Anda belum ditambahkan ke farm. Hubungi owner farm.'}
                 </p>
               </motion.div>
@@ -241,7 +241,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                           className="px-2 py-0.5 rounded-full text-xs"
                           style={{
                             background: 'rgba(199,135,62,0.12)',
-                            color: palette.ochre,
+                            color: palette.ochreText,
                             fontFamily: "'JetBrains Mono',monospace",
                           }}
                         >
@@ -270,8 +270,8 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                       <span
                         style={{
                           fontFamily: "'JetBrains Mono',monospace",
-                          fontSize: 11,
-                          color: isSelected ? palette.ochreSoft : palette.ochre,
+                          fontSize: 12,
+                          color: isSelected ? palette.ochreSoft : palette.ochreText,
                         }}
                       >
                         {farm.hewanAktif} hewan aktif
@@ -352,19 +352,19 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                   </span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <AlertCircle size={11} style={{ color: '#B5443B' }} />
-                    <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#B5443B' }}>
+                    <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#9A372F' }}>
                       Pendaftaran ditolak
                     </span>
                   </div>
                   {farm.rejectionReason && (
-                    <div className="mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: 'rgba(13,20,15,0.5)', lineHeight: 1.4 }}>
+                    <div className="mt-1" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)', lineHeight: 1.4 }}>
                       Alasan: {farm.rejectionReason}
                     </div>
                   )}
                   <Link
                     href={`/farms/revisi/${farm.id}`}
-                    className="inline-block py-3 text-[13px] sm:py-0 sm:mt-2 sm:text-[11px]"
-                    style={{ fontFamily: "'Inter',sans-serif", color: '#C7873E', textDecoration: 'underline' }}
+                    className="inline-block py-3 text-[13px] sm:py-0 sm:mt-2 sm:text-[12px]"
+                    style={{ fontFamily: "'Inter',sans-serif", color: '#85561C', textDecoration: 'underline' }}
                   >
                     Revisi &amp; ajukan ulang →
                   </Link>

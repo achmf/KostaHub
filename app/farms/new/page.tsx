@@ -13,6 +13,8 @@ import dynamic from 'next/dynamic'
 import AddressAutocomplete from '@/components/AddressAutocomplete'
 import { BATAS } from '@/lib/batas-kolom'
 import { reverseGeocode } from '@/lib/geocode'
+import { InputBerkas } from '@/components/ui/InputBerkas'
+import { KELAS_AREA, KELAS_KOLOM } from '@/components/ui/kelas-kolom'
 import { PesanKolom, salahPerKolom, useValidasi } from '@/components/ui/useValidasi'
 import { farmRegistrationSchema } from '@/lib/validations/farm.schema'
 
@@ -22,7 +24,7 @@ const palette = {
   cream: '#F2EDE0',
   forest: '#1B2A1F',
   ink: '#0D140F',
-  ochre: '#C7873E',
+  ochre: '#C7873E', ochreText: '#85561C',
   border: 'rgba(13,20,15,0.12)',
   moss: '#3F5B3A',
   danger: '#B5443B',
@@ -49,19 +51,21 @@ function WaveBg() {
   )
 }
 
-function FieldLabel({ icon: Icon, label, required }: {
+function FieldLabel({ htmlFor, icon: Icon, label, required }: {
+  htmlFor?: string
   icon: React.FC<{ size?: number; style?: React.CSSProperties }>
   label: string
   required?: boolean
 }) {
   return (
     <label
+      htmlFor={htmlFor}
       className="flex items-center gap-1.5 mb-2"
       style={{
         fontFamily: "'JetBrains Mono',monospace",
-        fontSize: 10,
-        letterSpacing: '0.15em',
-        color: 'rgba(13,20,15,0.55)',
+        fontSize: 11,
+        letterSpacing: '0.08em',
+        color: 'rgba(13,20,15,0.65)',
       }}
     >
       <Icon size={12} style={{ opacity: 0.6 }} />
@@ -69,24 +73,6 @@ function FieldLabel({ icon: Icon, label, required }: {
       {required && <span style={{ color: palette.danger }}>*</span>}
     </label>
   )
-}
-
-const inputStyle = {
-  background: 'rgba(13,20,15,0.03)',
-  border: `1px solid ${palette.border}`,
-  fontFamily: "'Inter',sans-serif",
-  fontSize: 14,
-  color: palette.ink,
-  outline: 'none',
-} as React.CSSProperties
-
-function handleFocus(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = palette.ochre
-  e.currentTarget.style.background = '#fff'
-}
-function handleBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
-  e.currentTarget.style.borderColor = palette.border
-  e.currentTarget.style.background = 'rgba(13,20,15,0.03)'
 }
 
 export default function NewFarmPage() {
@@ -167,8 +153,8 @@ export default function NewFarmPage() {
                 background: 'rgba(199,135,62,0.2)',
                 color: palette.ochre,
                 fontFamily: "'JetBrains Mono',monospace",
-                fontSize: 10,
-                letterSpacing: '0.15em',
+                fontSize: 11,
+                letterSpacing: '0.08em',
               }}
             >
               <Clock size={12} />
@@ -192,7 +178,7 @@ export default function NewFarmPage() {
               className="p-4 rounded-xl"
               style={{ background: 'rgba(13,20,15,0.03)', border: `1px solid ${palette.border}` }}
             >
-              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.15em', color: 'rgba(13,20,15,0.4)', marginBottom: 8 }}>
+              <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', color: 'rgba(13,20,15,0.65)', marginBottom: 8 }}>
                 YANG SEDANG DIPERIKSA
               </div>
               <ul className="space-y-2" style={{ fontSize: 13, color: 'rgba(13,20,15,0.7)' }}>
@@ -224,7 +210,7 @@ export default function NewFarmPage() {
                 className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-full cursor-pointer"
                 style={{
                   background: 'rgba(13,20,15,0.05)',
-                  color: 'rgba(13,20,15,0.6)',
+                  color: 'rgba(13,20,15,0.65)',
                   fontSize: 13,
                   border: `1px solid ${palette.border}`,
                 }}
@@ -269,7 +255,7 @@ export default function NewFarmPage() {
         >
           {/* Header */}
           <div className="p-6 sm:p-8" style={{ background: palette.forest, color: palette.cream }}>
-            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, letterSpacing: '0.2em', opacity: 0.6 }}>
+            <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.6 }}>
               PENDAFTARAN FARM
             </div>
             <h1
@@ -308,17 +294,14 @@ export default function NewFarmPage() {
 
             {/* Nama Farm */}
             <div>
-              <FieldLabel icon={Building2} label="NAMA FARM" required />
+              <FieldLabel htmlFor="farm-nama" icon={Building2} label="NAMA FARM" required />
               <input
                 id="farm-nama"
                 type="text"
                 name="farmNama" maxLength={BATAS.namaFarm}
                 required
                 placeholder="Farm Kambing Sejahtera"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={inputStyle}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
+                className={KELAS_KOLOM}
               />
               <PesanKolom salah={validasi.salah} nama="farmNama" />
             </div>
@@ -333,7 +316,7 @@ export default function NewFarmPage() {
                 placeholder="Cari nama jalan, desa, atau kota…"
               />
               <PesanKolom salah={validasi.salah} nama="farmAlamat" />
-              <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.4)' }}>
+              <p className="mt-1.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>
                 Pilih dari saran atau klik peta untuk mengisi otomatis.
               </p>
             </div>
@@ -341,7 +324,7 @@ export default function NewFarmPage() {
             {/* Lokasi GPS — Bidirectional map */}
             <div>
               <FieldLabel icon={MapPin} label="LOKASI FARM (GPS)" />
-              <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+              <p className="mb-2" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
                 Klik peta untuk menentukan titik lokasi — alamat akan terisi otomatis.
               </p>
               <LocationPicker
@@ -352,31 +335,21 @@ export default function NewFarmPage() {
 
             {/* Deskripsi */}
             <div>
-              <FieldLabel icon={FileText} label="DESKRIPSI FARM" />
+              <FieldLabel htmlFor="farm-deskripsi" icon={FileText} label="DESKRIPSI FARM" />
               <textarea
                 id="farm-deskripsi"
                 name="farmDeskripsi" maxLength={BATAS.deskripsi}
                 rows={3}
                 placeholder="Deskripsi singkat tentang farm Anda…"
-                className="w-full px-4 py-3 rounded-xl transition-all resize-none"
-                style={inputStyle}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
+                className={KELAS_AREA}
               />
               <PesanKolom salah={validasi.salah} nama="farmDeskripsi" />
             </div>
 
             {/* Sertifikat */}
             <div>
-              <FieldLabel icon={FileText} label="SERTIFIKAT FARM (PDF/GAMBAR)" />
-              <input
-                id="farm-sertifikat"
-                type="file"
-                name="farmSertifikat"
-                accept="image/*,.pdf"
-                className="w-full px-4 py-3 rounded-xl transition-all"
-                style={{ ...inputStyle, fontSize: 13 }}
-              />
+              <FieldLabel htmlFor="farm-sertifikat" icon={FileText} label="SERTIFIKAT FARM (PDF/GAMBAR)" />
+              <InputBerkas id="farm-sertifikat" name="farmSertifikat" accept="image/*,.pdf" />
             </div>
 
             {/* Actions */}

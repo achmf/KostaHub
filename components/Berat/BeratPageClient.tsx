@@ -1,9 +1,8 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import { createPortal } from 'react-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Scale, Plus, TrendingUp, TrendingDown, Search, Filter, X, Calendar } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { motion } from 'framer-motion'
+import { Scale, Plus, TrendingUp, TrendingDown, Calendar } from 'lucide-react'
 import Link from 'next/link'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { KostaPageHeader, KostaCard, KostaButton, KostaSectionLabel, Badge, KostaEmptyState, palette } from '@/components/KostaUI'
@@ -12,6 +11,7 @@ import PaginationControl from '@/components/Admin/PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
 import { rataRataBerat } from '@/lib/statistik'
 import { awalBulanWIB } from '@/lib/tanggal'
+import { formatKg } from '@/lib/format'
 import { useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
@@ -34,7 +34,7 @@ const KATEGORI_LABEL: Record<string, string> = {
   JANTAN_MUDA: 'Jantan Muda',
 }
 
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des']
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 const HARI_MS = 86_400_000
 
 
@@ -58,7 +58,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
         if (
           !h.nama?.toLowerCase().includes(lowerQ) &&
           !h.tag.toLowerCase().includes(lowerQ) &&
-          !h.kategori.toLowerCase().includes(lowerQ)
+          !(KATEGORI_LABEL[h.kategori] ?? h.kategori).toLowerCase().includes(lowerQ)
         ) {
           return false
         }
@@ -67,12 +67,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
     })
   }, [hewanList, searchQuery, kat])
 
-  const { paged, page, totalPages, onPrev, onNext, setPage } = usePagination(filteredHewanList, PER_PAGE)
-  
-  // Reset pagination to first page when search query or filter changes
-  useEffect(() => {
-    setPage(0)
-  }, [searchQuery, kat, setPage])
+  const { paged, page, totalPages, onPrev, onNext } = usePagination(filteredHewanList, PER_PAGE)
 
   const cats = ['ALL', 'INDUKAN', 'PEJANTAN', 'ANAKAN', 'DARA', 'JANTAN_MUDA']
 
@@ -178,11 +173,11 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                         className="cursor-pointer flex-1 sm:flex-none min-h-10 sm:min-h-0 px-2.5 py-1 rounded-full transition-all hover:bg-black/5"
                         style={{ 
                           fontFamily: "'JetBrains Mono', monospace", 
-                          fontSize: 9.5, 
+                          fontSize: 11, 
                           letterSpacing: '0.08em', 
                           border: timeRange === opt.val ? '1px solid rgb(13, 20, 15)' : '1px solid rgba(13, 20, 15, 0.1)', 
                           background: timeRange === opt.val ? 'rgb(13, 20, 15)' : 'transparent', 
-                          color: timeRange === opt.val ? 'rgb(242, 237, 224)' : 'rgba(13, 20, 15, 0.5)' 
+                          color: timeRange === opt.val ? 'rgb(242, 237, 224)' : 'rgba(13,20,15,0.65)' 
                         }}
                       >
                         {opt.label}
@@ -220,10 +215,10 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                           style={{ 
                             background: 'rgba(13,20,15,0.03)', 
                             borderColor: 'rgba(13,20,15,0.1)',
-                            fontFamily: "'Inter', sans-serif", fontSize: 11
+                            fontFamily: "'Inter', sans-serif", fontSize: 12
                           }}
                         />
-                        <span className="hidden sm:inline" style={{ fontSize: 10, opacity: 0.5 }}>-</span>
+                        <span className="hidden sm:inline" style={{ fontSize: 11, opacity: 0.5 }}>-</span>
                         <input
                           type="date"
                           aria-label="Tanggal akhir"
@@ -233,7 +228,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                           style={{ 
                             background: 'rgba(13,20,15,0.03)', 
                             borderColor: 'rgba(13,20,15,0.1)',
-                            fontFamily: "'Inter', sans-serif", fontSize: 11
+                            fontFamily: "'Inter', sans-serif", fontSize: 12
                           }}
                         />
                       </div>
@@ -249,6 +244,11 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
               )}
             </div>
           </div>
+          {terisi.length === 0 ? (
+            <div className="h-44 flex items-center justify-center opacity-65" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+              Belum ada penimbangan dalam rentang ini
+            </div>
+          ) : (
           <div className="h-44 w-full overflow-x-auto custom-scrollbar">
             <div style={{ minWidth: trendData.length > 12 ? `${trendData.length * 40}px` : '100%', height: '100%' }}>
               <ResponsiveContainer width="99%" height="100%">
@@ -257,10 +257,11 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                     dataKey="name"
                     tickLine={false}
                     axisLine={false}
-                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, fill: palette.ink, opacity: 0.6 }}
+                    style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: palette.ink, opacity: 0.6 }}
                   />
                 <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,0.05)' }}
+                  cursor={{ fill: 'rgba(13,20,15,0.05)', stroke: 'rgba(13,20,15,0.15)' }}
+                  formatter={(v) => [formatKg(v as number), 'Rata-rata berat']}
                   itemStyle={{ color: '#ffffff' }}
                   labelStyle={{ color: '#ffffff' }}
                   contentStyle={{
@@ -274,7 +275,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                   }}
                 />
                 <Line
-                  type="monotone"
+                  type="linear"
                   dataKey="v"
                   stroke={palette.moss}
                   strokeWidth={2.5}
@@ -286,12 +287,13 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
             </ResponsiveContainer>
             </div>
           </div>
+          )}
         </KostaCard>
 
         <div className="col-span-12 lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
           {[
             { l: 'Total dimonitor', v: hewanList.length, sub: 'ekor aktif' },
-            { l: 'Berat tertinggi', v: top ? `${top.berat}` : '0', sub: top?.nama || top?.tag || '—' },
+            { l: 'Berat tertinggi', v: formatKg(top?.berat), sub: top?.berat ? top.nama || top.tag : 'belum ada penimbangan' },
             { l: 'Penimbangan 7 hari', v: timbangMingguIni, sub: 'tercatat' },
             { l: 'Ditimbang bulan ini', v: `${persenBulanIni}%`, sub: `${ditimbangBulanIni} dari ${filteredHewanList.length} ekor` },
           ].map((s, i) => (
@@ -308,12 +310,12 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
               }}
             >
               <KostaSectionLabel>
-                <span style={{ color: i === 1 ? 'rgba(242,237,224,0.55)' : undefined }}>{s.l}</span>
+                <span style={{ color: i === 1 ? 'rgba(242,237,224,0.65)' : undefined }}>{s.l}</span>
               </KostaSectionLabel>
               <div className="mt-2" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(26px, 7vw, 30px)', lineHeight: 1, letterSpacing: '-0.02em' }}>
                 {s.v}
               </div>
-              <div className="mt-1 opacity-60 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 11.5 }}>
+              <div className="mt-1 opacity-60 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
                 {s.sub}
               </div>
             </motion.div>
@@ -345,15 +347,15 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
             background: 'rgba(13,20,15,0.03)',
             borderBottom: `1px solid ${palette.border}`,
             fontFamily: "'JetBrains Mono',monospace",
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            color: 'rgba(13,20,15,0.55)',
+            fontSize: 11,
+            letterSpacing: '0.08em',
+            color: 'rgba(13,20,15,0.65)',
           }}
         >
           <div>HEWAN</div>
           <div>KATEGORI</div>
           <div>BERAT TERKINI</div>
-          <div>TREND</div>
+          <div>5 TIMBANG TERAKHIR</div>
           <div className="text-right">AKSI</div>
         </div>
         {hewanList.length === 0 ? (
@@ -364,7 +366,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
         ) : filteredHewanList.length === 0 ? (
           <KostaEmptyState
             title="Hewan tidak ditemukan"
-            hint={`Tidak ada hasil untuk pencarian "${searchQuery}".`}
+            hint="Coba ubah kata kunci atau filter."
           />
         ) : null}
 
@@ -387,15 +389,14 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
               </div>
               <div className="min-w-0">
                 <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{h.nama || 'Tanpa Nama'}</div>
-                <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>{h.tag}</div>
+                <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{h.tag}</div>
               </div>
             </div>
             <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5 }}>
               {KATEGORI_LABEL[h.kategori] ?? h.kategori}
             </div>
             <div style={{ fontFamily: "'Fraunces',serif", fontSize: 18, letterSpacing: '-0.02em' }}>
-              {h.berat ?? '—'}
-              <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+              {formatKg(h.berat)}
             </div>
             <div className="flex items-end gap-0.5 h-7">
               {h.beratHistory.slice(-5).map((bh, k, arr) => (
@@ -403,7 +404,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                   key={k}
                   initial={{ height: 0 }}
                   animate={{
-                    height: `${(bh.berat / ((arr[arr.length - 1]?.berat ?? bh.berat) + 3)) * 100}%`,
+                    height: `${(bh.berat / Math.max(...arr.map((x) => x.berat))) * 100}%`,
                   }}
                   transition={{ delay: 0.3 + k * 0.05, duration: 0.5 }}
                   className="w-1.5 rounded-sm"
@@ -450,7 +451,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
           <KostaCard className="overflow-hidden">
             <KostaEmptyState
               title="Hewan tidak ditemukan"
-              hint={`Tidak ada hasil untuk pencarian "${searchQuery}".`}
+              hint="Coba ubah kata kunci atau filter."
             />
           </KostaCard>
         ) : null}
@@ -481,17 +482,16 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                     <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500 }}>
                       {h.nama || 'Tanpa Nama'}
                     </div>
-                    <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
-                      {h.tag}{' '}
-                      <span className="opacity-70">· {KATEGORI_LABEL[h.kategori] ?? h.kategori}</span>
+                    <div className="opacity-65 flex flex-wrap gap-x-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
+                      <span>{h.tag}</span>
+                      <span className="whitespace-nowrap">{KATEGORI_LABEL[h.kategori] ?? h.kategori}</span>
                     </div>
                   </div>
                 </div>
                 {/* Right: berat + tombol Timbang */}
                 <div className="flex items-center gap-3 shrink-0">
                   <div style={{ fontFamily: "'Fraunces',serif", fontSize: 20, letterSpacing: '-0.02em', lineHeight: 1 }}>
-                    {h.berat ?? '—'}
-                    <span className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10 }}> kg</span>
+                    {formatKg(h.berat)}
                   </div>
                   {canEdit && (
                     <Link href={`/berat/tambah?hewanId=${h.id}`}>

@@ -8,6 +8,7 @@ import PaginationControl from '@/components/Admin/PaginationControl'
 import { usePagination } from '@/hooks/usePagination'
 import { SearchBar } from '@/components/Layout/SearchBar'
 import { FilterSheet } from '@/components/Layout/FilterSheet'
+import { formatTanggalWIB } from '@/lib/tanggal'
 
 interface RekamMedis {
   id: string
@@ -131,9 +132,9 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                     <div className="min-w-0">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13.5, fontWeight: 500, color: palette.ink }}>
                         {h.nama || 'Tanpa Nama'}{' '}
-                        <span className="opacity-50 text-xs font-normal">({h.kelamin})</span>
+                        <span className="opacity-50 text-xs font-normal">{h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}</span>
                       </div>
-                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10.5 }}>
+                      <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>
                         {h.tag}
                       </div>
                     </div>
@@ -160,12 +161,12 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                         >
                           {lastMedis.diagnosis}
                         </div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.5)', marginTop: 2 }}>
-                          {new Date(lastMedis.tanggal).toLocaleDateString('id-ID')}
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', marginTop: 2 }}>
+                          {formatTanggalWIB(new Date(lastMedis.tanggal))}
                         </div>
                       </>
                     ) : (
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.4)', fontStyle: 'italic' }}>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', fontStyle: 'italic' }}>
                         Belum ada riwayat
                       </div>
                     )}
@@ -188,9 +189,9 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
               background: 'rgba(13,20,15,0.03)',
               borderBottom: `1px solid ${palette.border}`,
               fontFamily: "'JetBrains Mono',monospace",
-              fontSize: 10,
-              letterSpacing: '0.12em',
-              color: 'rgba(13,20,15,0.55)',
+              fontSize: 11,
+              letterSpacing: '0.08em',
+              color: 'rgba(13,20,15,0.65)',
             }}
           >
             <div>HEWAN</div>
@@ -209,11 +210,11 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                   <div className="flex w-full justify-between items-start gap-3 md:w-auto md:block pr-8 md:pr-0">
                     <div className="min-w-0 break-words">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>
-                        {h.nama || 'Tanpa Nama'} <span className="opacity-50 ml-1 text-xs font-normal">({h.kelamin})</span>
+                        {h.nama || 'Tanpa Nama'} <span className="opacity-50 ml-1 text-xs font-normal">{h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}</span>
                       </div>
                       <div
                         className="opacity-60 flex items-center gap-1.5 mt-0.5"
-                        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}
+                        style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12 }}
                       >
                         {h.tag}
                       </div>
@@ -236,12 +237,12 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
                         <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }} className="truncate">
                           {lastMedis.diagnosis}
                         </div>
-                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: 'rgba(13,20,15,0.5)' }} className="mt-1">
-                          {new Date(lastMedis.tanggal).toLocaleDateString('id-ID')}
+                        <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)' }} className="mt-1">
+                          {formatTanggalWIB(new Date(lastMedis.tanggal))}
                         </div>
                       </>
                     ) : (
-                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.4)', fontStyle: 'italic' }}>
+                      <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)', fontStyle: 'italic' }}>
                         Belum ada riwayat
                       </div>
                     )}

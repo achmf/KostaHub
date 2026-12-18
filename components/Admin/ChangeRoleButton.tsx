@@ -41,8 +41,8 @@ export default function ChangeRoleButton({ user }: { user: { id: string; name: s
       type="button"
       onClick={handleChange}
       disabled={pending}
-      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-black/[0.04] disabled:opacity-50"
-      style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#A0692B' }}
+      className="inline-flex items-center gap-1.5 rounded-lg min-h-9 px-2.5 py-1.5 hover:bg-black/[0.04] disabled:opacity-50"
+      style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#85561C' }}
     >
       <UserCog size={13} /> {pending ? 'Menyimpan...' : `Jadikan ${LABEL[target]}`}
     </button>

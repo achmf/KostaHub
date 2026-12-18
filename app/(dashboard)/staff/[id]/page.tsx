@@ -34,7 +34,7 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
         <Link
           href="/staff"
           className="flex w-fit items-center gap-1 text-sm py-2.5 -mt-2.5 mb-1.5 transition-opacity hover:opacity-70"
-          style={{ color: 'rgba(13,20,15,0.6)' }}
+          style={{ color: 'rgba(13,20,15,0.65)' }}
         >
           <ChevronLeft size={16} />
           Kembali ke Kelola Staff
@@ -47,7 +47,7 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
             letterSpacing: '-0.025em',
           }}
         >
-          Profil Staff
+          Profil Petugas
         </h1>
       </div>
 
@@ -66,9 +66,9 @@ export default async function StaffProfilePage({ params }: { params: Promise<{ i
           <div className="bg-white rounded-2xl p-6" style={{ border: `1px solid ${palette.border}` }}>
             <div className="mb-6">
               <h2 style={{ fontFamily: "'Fraunces',serif", fontSize: 20, fontWeight: 500 }}>
-                Edit Profil Staff
+                Ubah Profil Petugas
               </h2>
-              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.5)' }}>
+              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.65)' }}>
                 Perbarui nama, nomor telepon, atau ubah password untuk {staff.name}.
               </p>
             </div>

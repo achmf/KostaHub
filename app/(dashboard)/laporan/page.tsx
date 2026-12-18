@@ -3,6 +3,7 @@ import { getFarmSession } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import LaporanClient from './LaporanClient'
 import { HEWAN_AKTIF } from '@/lib/hewan-aktif'
+import { kelompokMedis } from '@/lib/kategori-medis'
 
 export default async function LaporanPage(props: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const session = await getFarmSession()
@@ -29,7 +30,7 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     hewanMasuk, hewanKeluar, mutasiData,
     medisData, breedingData, beratData,
     hewanHidup, totalMasuk, totalHidup, totalMati, totalMutasi, totalMedis, totalReproduksi, beratDipantau, reproduksiPerStatus, totalInbreeding,
-    jualRows, beliRows,
+    jualRows, beliRows, medisPerKategori,
   ] = await Promise.all([
     // Farm name lookup
     farmId
@@ -73,7 +74,7 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     prisma.transferHewan.findMany({
       where: farmId ? { OR: [{ fromFarmId: farmId }, { toFarmId: farmId }] } : {},
       include: {
-        hewan: { select: { tag: true, nama: true, kategori: true } },
+        hewan: { select: { tag: true, nama: true, kategori: true, farmId: true } },
         fromFarm: { select: { nama: true } },
         toFarm: { select: { nama: true } },
       },
@@ -132,12 +133,13 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     prisma.reproduksi.count({ where: reproduksiFarmFilter }),
     prisma.beratBadan.groupBy({ by: ['hewanId'], where: beratFarmFilter }),
     // Kartu statistik breeding: hitung dari seluruh data, bukan dari 100 baris tabel
-    prisma.reproduksi.groupBy({ by: ['status'], where: reproduksiFarmFilter, _count: { _all: true } }),
+    prisma.reproduksi.groupBy({ by: ['status'], where: { ...reproduksiFarmFilter, NOT: { status: 'HAMIL', induk: { penjualan: { isNot: null } } } }, _count: { _all: true } }),
     prisma.reproduksi.count({ where: { ...reproduksiFarmFilter, inbreedingWarning: true } }),
     // Ringkasan jual beli (seluruh riwayat; laporan ini belum punya filter periode)
     // Dijumlah di JS: SUM Int di database bisa overflow di atas ~2,1 miliar
     prisma.penjualanHewan.findMany({ where: { hewan: hewanFarmFilter }, select: { harga: true } }),
     prisma.pembelianHewan.findMany({ where: { hewan: hewanFarmFilter }, select: { harga: true } }),
+    prisma.rekamMedis.groupBy({ by: ['kategori'], where: medisFarmFilter, _count: { _all: true } }),
   ])
 
   const totals = {
@@ -146,6 +148,11 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
     mati: totalMati,
     mutasi: totalMutasi,
     medis: totalMedis,
+    medisPerKelompok: medisPerKategori.reduce<Record<string, number>>((s, r) => {
+      const k = kelompokMedis(r.kategori)
+      s[k] = (s[k] ?? 0) + r._count._all
+      return s
+    }, {}),
     reproduksi: totalReproduksi,
     dipantau: beratDipantau.length,
     reproduksiHamil: reproduksiPerStatus.find((r) => r.status === 'HAMIL')?._count._all ?? 0,
@@ -251,13 +258,14 @@ export default async function LaporanPage(props: { searchParams: Promise<{ [key:
       id: t.id, hewanId: t.hewanId, tag: t.hewan?.tag, nama: t.hewan?.nama, kategori: t.hewan?.kategori,
       fromFarm: t.fromFarm?.nama, toFarm: t.toFarm?.nama,
       tanggal: t.tanggal.toISOString(), alasan: t.alasan,
+      bisaDibuka: session.role === 'SUPER_ADMIN' || t.hewan.farmId === farmId,
     })),
 
     // Laporan 2: Kesehatan & Medis
     medisData: medisData.map(m => ({
       id: m.id, hewanId: m.hewanId, hewanTag: m.hewan?.tag, hewanNama: m.hewan?.nama,
       hewanKategori: m.hewan?.kategori, farm: m.hewan?.farm?.nama,
-      tanggal: m.tanggal.toISOString(), kategori: m.kategori,
+      tanggal: m.tanggal.toISOString(), kategori: kelompokMedis(m.kategori),
       diagnosis: m.diagnosis, obat: m.obat, namaDokter: m.namaDokter,
       notes: m.notes,
       tanggalLanjut: m.tanggalLanjut?.toISOString() ?? null,

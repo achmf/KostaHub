@@ -29,7 +29,7 @@ export default async function ProfilPage() {
         select: {
           assignedAt: true,
           farm: {
-            select: { id: true, nama: true, status: true },
+            select: { id: true, nama: true, status: true, rejectionReason: true },
           },
         },
       },

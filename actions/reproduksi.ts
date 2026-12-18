@@ -62,16 +62,16 @@ export const tambahReproduksi = withMutationAuth(async (session, formData: FormD
     }
   }
 
-  await prisma.reproduksi.create({
-    data: {
-      indukId,
-      pejantanId,
-      tanggalKawin,
-      estimasiLahir,
-      status: 'HAMIL',
-      inbreedingWarning: forceSubmit,
-    }
+  const tersimpan = await prisma.$transaction(async (tx) => {
+    // Kunci baris induk supaya dua kiriman bersamaan tidak membuat dua kehamilan
+    await tx.$queryRaw`SELECT 1 FROM "Hewan" WHERE "id" = ${indukId} FOR UPDATE`
+    if (await tx.reproduksi.count({ where: { indukId, status: 'HAMIL' } })) return false
+    await tx.reproduksi.create({
+      data: { indukId, pejantanId, tanggalKawin, estimasiLahir, status: 'HAMIL', inbreedingWarning: forceSubmit },
+    })
+    return true
   })
+  if (!tersimpan) return { error: 'Induk ini masih tercatat hamil' }
 
   // Notifikasi H-7 dibuat generator; jalankan sekarang supaya push langsung terkirim jika sudah dekat
   after(() => generateNotifikasiOtomatis(induk.farmId))
@@ -97,9 +97,12 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
   if (alasan) return { error: alasan }
   if (repro.status !== 'HAMIL') return { error: 'Hasil kehamilan ini sudah pernah dicatat' }
 
+  const pengingatLahir = { farmId: repro.induk.farmId, refKey: { in: [`LAHIR-${reproduksiId}`, `TELAT-${reproduksiId}`] } }
   const hasil = formData.get('hasil')
   if (hasil === 'GAGAL') {
-    await prisma.reproduksi.update({ where: { id: reproduksiId }, data: { status: 'GAGAL' } })
+    const { count } = await prisma.reproduksi.updateMany({ where: { id: reproduksiId, status: 'HAMIL' }, data: { status: 'GAGAL' } })
+    if (count === 0) return { error: 'Hasil kehamilan ini sudah pernah dicatat' }
+    await prisma.notifikasi.deleteMany({ where: pengingatLahir })
     invalidateReproduksi()
     revalidatePath('/reproduksi')
     return { success: true, jumlahAnak: 0, tags: [] }
@@ -115,6 +118,9 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
   const farmId = repro.induk.farmId
 
   const tags = await prisma.$transaction(async (tx) => {
+    // Klaim dulu: kiriman kedua yang bersamaan tidak boleh mendaftarkan anak dua kali
+    const { count } = await tx.reproduksi.updateMany({ where: { id: reproduksiId, status: 'HAMIL' }, data: { status: 'LAHIR' } })
+    if (count === 0) return null
     const tags = await buatTag(tx, kodeFarmTeks(repro.induk.farm.kode), tanggalLahir, anak.map((a) => a.kelamin))
     const ids: string[] = []
     for (const [i, a] of anak.entries()) {
@@ -137,10 +143,12 @@ export const catatHasilReproduksi = withMutationAuth(async (session, reproduksiI
     }
     await tx.reproduksi.update({
       where: { id: reproduksiId },
-      data: { status: 'LAHIR', anakId: ids[0], anakTag: tags.join(', ') },
+      data: { anakId: ids[0], anakTag: tags.join(', ') },
     })
+    await tx.notifikasi.deleteMany({ where: pengingatLahir })
     return tags
   })
+  if (!tags) return { error: 'Hasil kehamilan ini sudah pernah dicatat' }
 
   invalidateReproduksi()
   invalidateHewan()

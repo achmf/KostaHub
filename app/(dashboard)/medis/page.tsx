@@ -42,7 +42,7 @@ export default async function MedisPage(props: {
   const [catatanBulanIni, vaccinCount, diagnosesGrouped, doctorsGrouped] = await Promise.all([
     prisma.rekamMedis.count({ where: { ...medisFarmFilter, tanggal: { gte: awalBulanWIB() } } }),
     prisma.rekamMedis.count({
-      where: { ...medisFarmFilter, diagnosis: { contains: 'vaksin', mode: 'insensitive' } },
+      where: { ...medisFarmFilter, kategori: 'VAKSINASI' },
     }),
     prisma.rekamMedis.groupBy({ by: ['diagnosis'], where: medisFarmFilter }),
     prisma.rekamMedis.groupBy({
@@ -73,9 +73,9 @@ export default async function MedisPage(props: {
       <div className="grid grid-cols-12 gap-3 sm:gap-4 mb-6">
         {[
           { l: 'Catatan bulan ini', v: catatanBulanIni, tone: palette.moss },
-          { l: 'Vaksinasi PMK', v: vaccinCount, tone: palette.ochre },
+          { l: 'Vaksinasi', v: vaccinCount, tone: palette.ochre },
           { l: 'Tindakan unik', v: uniqueDiagnoses, tone: palette.ink },
-          { l: 'Dokter terlibat', v: uniqueDoctors, tone: palette.emerald },
+          { l: 'Petugas pemeriksa', v: uniqueDoctors, tone: palette.emerald },
         ].map((s, i) => (
           <div
             key={s.l}

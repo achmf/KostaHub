@@ -36,7 +36,7 @@ export default function ResetPasswordButton({ user }: { user: { id: string; name
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 hover:bg-black/[0.04]"
+        className="inline-flex items-center gap-1.5 rounded-lg min-h-9 px-2.5 py-1.5 hover:bg-black/[0.04]"
         style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: '#2C5F8A' }}
       >
         <KeyRound size={13} /> Reset password
