@@ -68,7 +68,7 @@ export function EditProfileForm({ name, phone }: EditProfileFormProps) {
               type="tel"
               autoComplete="tel"
               defaultValue={phone ?? ''}
-              placeholder="Contoh: 08123456789"
+              placeholder="Contoh: +6281234567890"
               className={KELAS_KOLOM}
             />
             <PesanKolom salah={validasi.salah} nama="phone" />
