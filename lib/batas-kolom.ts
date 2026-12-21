@@ -20,28 +20,28 @@ export const BATAS = {
   alasanTolak: 255,
   namaFarm: 100,
   /** Alamat lengkap hasil pencarian lokasi (jalan, kelurahan, kecamatan, kota, provinsi). */
-  alamat: 500,
-  deskripsi: 1000,
+  alamat: 255,
+  deskripsi: 500,
   /** GeoJSON poligon kandang, kira-kira 40 karakter per titik, jadi sekitar 500 titik. */
   geojson: 20000,
   /** Path file di penyimpanan, paling panjang "/api/files/hewan/<uuid>/<uuid>.webp" = 95 karakter. */
   urlFile: 100,
-  /** Tag hewan buatan sistem paling panjang 11 digit (lib/tag-hewan.ts), sisanya cadangan. */
-  tag: 30,
-  /** Daftar tag anak sekelahiran: maksimal 3 tag x 30 karakter + pemisah ", " = 94 karakter. */
-  anakTag: 100,
+  /** Tag hewan buatan sistem: 5 digit kode + nomor urut 3 sampai 6 digit (lib/tag-hewan.ts) = paling panjang 11. */
+  tag: 11,
+  /** Daftar tag anak sekelahiran: maksimal 3 tag x 11 karakter + 2 pemisah ", " = 37 karakter. */
+  anakTag: 40,
   namaHewan: 50,
   diagnosis: 255,
   obat: 255,
   namaDokter: 100,
-  catatanMedis: 1000,
+  catatanMedis: 500,
   /** Catatan singkat pada berat, kematian, penjualan, dan pembelian. */
-  catatan: 500,
+  catatan: 255,
   alasanTransfer: 255,
   /** Nama pembeli atau penjual hewan. */
   pihak: 100,
-  /** Judul notifikasi; judul otomatis memuat tag dan nama hewan sehingga dibuat lebih longgar. */
-  judulNotifikasi: 150,
+  /** Judul notifikasi; judul otomatis terpanjang "Jadwal Kontrol Medis: <tag> (<nama>)" = 86 karakter. */
+  judulNotifikasi: 100,
   pesanNotifikasi: 500,
   /** Kunci dedup notifikasi, paling panjang "BERAT-<uuid>-YYYY-MM" = 50 karakter. */
   refKey: 60,
