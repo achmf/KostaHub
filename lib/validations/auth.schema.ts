@@ -4,13 +4,21 @@ import { BATAS, pesanMaks } from '../batas-kolom'
 import { salahPassword, type IdentitasPassword } from './password'
 
 const maks = (label: string, n: number) => [n, pesanMaks(label, n)] as const
-/** Kosong = tidak diisi. Maksimal 15 digit (E.164); "+", spasi, tanda hubung, dan kurung boleh. */
+/** Ubah ke format E.164 Indonesia: buang spasi, titik, kurung, dan tanda hubung; awalan 0 atau 62 menjadi +62. */
+export function normalTelepon(v: string): string {
+  const s = v.replace(/[\s().-]/g, '')
+  if (s.startsWith('0')) return '+62' + s.slice(1)
+  if (s.startsWith('62')) return '+' + s
+  return s
+}
+
+/** Kosong = tidak diisi. Disimpan sebagai +62 diikuti 8 sampai 13 digit (maksimal 15 digit menurut E.164). */
 export const teleponSchema = z
   .string()
   .trim()
-  .max(...maks('Nomor telepon', BATAS.telepon))
-  .refine((v) => v === '' || (/^\+?[0-9 ()-]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, ''))), {
-    message: 'Nomor telepon harus 8 sampai 15 digit angka',
+  .transform(normalTelepon)
+  .refine((v) => v === '' || /^\+62[1-9]\d{7,12}$/.test(v), {
+    message: 'Nomor telepon tidak valid. Contoh: +6281234567890',
   })
   .optional()
 

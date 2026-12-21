@@ -215,7 +215,7 @@ export default function StaffManager({ staff, isOwner }: { staff: StaffItem[]; i
                   id="staff-phone" name="phone" maxLength={BATAS.telepon}
                   type="tel"
                   autoComplete="off"
-                  placeholder="08xxxxxxxxxx"
+                  placeholder="+6281234567890"
                   className={KELAS_KOLOM}
                 />
                 <PesanKolom salah={validasi.salah} nama="phone" />

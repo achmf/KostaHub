@@ -213,7 +213,7 @@ export default async function HewanDetailPage(props: { params: Promise<{ id: str
                 <div><span className="opacity-55 mr-2">Tanggal:</span>{hewan.penjualan.tanggalJual.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
                 <div><span className="opacity-55 mr-2">Harga:</span>Rp {hewan.penjualan.harga.toLocaleString('id-ID')}</div>
                 <div><span className="opacity-55 mr-2">Pembeli:</span>{hewan.penjualan.pembeli}</div>
-                {hewan.penjualan.kontakPembeli && <div><span className="opacity-55 mr-2">Kontak:</span>{hewan.penjualan.kontakPembeli}</div>}
+                {hewan.penjualan.kontakPembeli && <div><span className="opacity-55 mr-2">No. HP:</span>{hewan.penjualan.kontakPembeli}</div>}
                 {hewan.penjualan.catatan && <div><span className="opacity-55 mr-2">Catatan:</span>{hewan.penjualan.catatan}</div>}
               </div>
             </div>

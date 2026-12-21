@@ -205,7 +205,7 @@ export default function AdminCreateUserModal({ open, onClose }: Props) {
                 </div>
 
                 {/* Phone */}
-                <InputField id="phone" salah={validasi.salah} label="No. Telepon" icon={Phone} type="tel" placeholder="08xxxxxxxxxx (opsional)" autoComplete="off" />
+                <InputField id="phone" salah={validasi.salah} label="No. Telepon" icon={Phone} type="tel" placeholder="+6281234567890 (opsional)" autoComplete="off" />
 
                 {/* Role */}
                 <div>

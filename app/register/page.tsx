@@ -219,7 +219,7 @@ export default function RegisterPage() {
               type="tel"
               name="phone" maxLength={BATAS.telepon}
               autoComplete="tel"
-              placeholder="08xxxxxxxxxx"
+              placeholder="+6281234567890"
             />
             <PesanKolom salah={validasi.salah} nama="phone" />
 
