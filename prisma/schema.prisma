@@ -89,7 +89,7 @@ model User {
   email              String         @unique @db.VarChar(254)
   password           String         @db.VarChar(60)
   role               Role
-  phone              String?        @db.VarChar(20)
+  phone              String?        @db.VarChar(16)
   approvalStatus     ApprovalStatus @default(APPROVED)
   rejectionReason    String?        @db.VarChar(255) // alasan penolakan dari admin
   deletedAt          DateTime?

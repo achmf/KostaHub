@@ -65,6 +65,17 @@ describe('validasi menolak teks yang melebihi kolom', () => {
 })
 
 describe('teleponSchema', () => {
-  it.each(['', '08123456789', '+62 812-3456-7890', undefined])('menerima %s', (v) => expect(teleponSchema.safeParse(v).success).toBe(true))
-  it.each(['123', 'abc08123456', '99999999999999999q99', '0812345678901234'])('menolak %s', (v) => expect(teleponSchema.safeParse(v).success).toBe(false))
+  it.each([
+    ['', ''],
+    ['+6281234567890', '+6281234567890'],
+    ['081234567890', '+6281234567890'],
+    ['6281234567890', '+6281234567890'],
+    ['+62 812-3456-7890', '+6281234567890'],
+    ['(021) 1234.5678', '+622112345678'],
+    ['+62812345678901', '+62812345678901'],
+  ])('menerima %s sebagai %s', (v, hasil) => expect(teleponSchema.parse(v)).toBe(hasil))
+  it('boleh tidak diisi', () => expect(teleponSchema.parse(undefined)).toBeUndefined())
+  it.each(['123', 'abc08123456', '+6512345678', '+620812345678', '+6281234567890123', '0812345'])('menolak %s', (v) =>
+    expect(teleponSchema.safeParse(v).success).toBe(false))
+  it('nomor terpanjang (15 digit) pas dengan ukuran kolom', () => expect(teleponSchema.parse('+628123456789012')).toHaveLength(BATAS.telepon))
 })

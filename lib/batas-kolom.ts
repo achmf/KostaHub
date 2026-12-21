@@ -12,8 +12,8 @@ export const BATAS = {
   email: 254,
   /** Hash bcrypt selalu 60 karakter. */
   hashPassword: 60,
-  /** Nomor telepon: maksimal 15 digit (E.164) ditambah "+", spasi, atau tanda hubung. */
-  telepon: 20,
+  /** Nomor telepon format E.164: "+" dan maksimal 15 digit termasuk kode negara, mis. +6281234567890. */
+  telepon: 16,
   /** Kontak pembeli: nomor telepon atau keterangan singkat kontak. */
   kontak: 50,
   /** Alasan penolakan akun atau farm yang ditulis admin. */
