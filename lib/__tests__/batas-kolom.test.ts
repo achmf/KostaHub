@@ -49,12 +49,13 @@ describe('validasi menolak teks yang melebihi kolom', () => {
     expect(updateStaffSchema('budi@contoh.id').safeParse({ name: 'Budi', phone: '', password: '' }).success).toBe(true)
     expect(updateStaffSchema('budi@contoh.id').safeParse({ name: 'Budi', password: '123' }).success).toBe(false)
   })
-  it('farm', () => expect(farmSchema.safeParse({ nama: 'Koni Farm', alamat: x(501) }).success).toBe(false))
+  it('farm', () => expect(farmSchema.safeParse({ nama: 'Koni Farm', alamat: x(256) }).success).toBe(false))
   it('nama hewan', () => expect(hewanSchema.safeParse({ kelamin: 'BETINA', kategori: 'DARA', tanggalLahir: '2026-01-01', nama: x(51) }).success).toBe(false))
   it('medis', () => {
     const m = { tanggal: '2026-01-01', kategori: 'VITAMIN', diagnosis: 'Sehat' }
     expect(medisSchema.safeParse(m).success).toBe(true)
-    expect(medisSchema.safeParse({ ...m, notes: x(1001) }).success).toBe(false)
+    expect(medisSchema.safeParse({ ...m, notes: x(500) }).success).toBe(true)
+    expect(medisSchema.safeParse({ ...m, notes: x(501) }).success).toBe(false)
     expect(medisSchema.safeParse({ ...m, obat: x(256) }).success).toBe(false)
   })
   it('pembeli dan penjual', () => {

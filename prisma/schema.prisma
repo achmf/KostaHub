@@ -124,11 +124,11 @@ model Farm {
   id              String     @id @default(uuid()) @db.VarChar(36)
   nama            String     @db.VarChar(100)
   kode            Int        @unique @default(autoincrement()) // bagian FF pada tag hewan (01–99)
-  alamat          String?    @db.VarChar(500)
+  alamat          String?    @db.VarChar(255)
   lat             Float?
   lng             Float?
   geojson         String?    @db.VarChar(20000) // JSON polygon kandang (GeoJSON string)
-  deskripsi       String?    @db.VarChar(1000)
+  deskripsi       String?    @db.VarChar(500)
   sertifikatUrl   String?    @db.VarChar(100) // foto sertifikat farm (opsional)
   status          FarmStatus @default(NONAKTIF) // NONAKTIF sampai diapprove admin
   rejectionReason String?    @db.VarChar(255) // alasan penolakan dari Super Admin
@@ -159,7 +159,7 @@ model UserFarm {
 
 model Hewan {
   id           String        @id @default(uuid()) @db.VarChar(36)
-  tag          String        @db.VarChar(30)
+  tag          String        @db.VarChar(11)
   nama         String?       @db.VarChar(50)
   kelamin      Kelamin
   tanggalLahir DateTime
@@ -227,7 +227,7 @@ model RekamMedis {
   dokterId        String?       @db.VarChar(36) // Untuk dokter internal (user sistem)
   dokter          User?         @relation("DokterPemeriksa", fields: [dokterId], references: [id])
   namaDokter      String?       @db.VarChar(100) // Untuk dokter eksternal (tidak punya akun)
-  notes           String?       @db.VarChar(1000)
+  notes           String?       @db.VarChar(500)
   fotoUrl         String?       @db.VarChar(100)
   tanggalLanjut   DateTime?
   butuhNotifikasi Boolean       @default(false)
@@ -248,7 +248,7 @@ model Reproduksi {
   tanggalKawin      DateTime
   estimasiLahir     DateTime
   status            StatusReproduksi @default(HAMIL)
-  anakTag           String?          @db.VarChar(100) // Referensi text
+  anakTag           String?          @db.VarChar(40) // Referensi text
   anakId            String?          @db.VarChar(36) // Relasi jika anak diregistrasi di sistem
   anak              Hewan?           @relation("AnakReproduksi", fields: [anakId], references: [id])
   inbreedingWarning Boolean          @default(false)
@@ -285,7 +285,7 @@ model BeratBadan {
   hewan     Hewan    @relation(fields: [hewanId], references: [id])
   tanggal   DateTime
   berat     Float
-  catatan   String?  @db.VarChar(500)
+  catatan   String?  @db.VarChar(255)
   createdAt DateTime @default(now())
 
   @@index([tanggal])
@@ -294,7 +294,7 @@ model BeratBadan {
 
 model Notifikasi {
   id        String         @id @default(uuid()) @db.VarChar(36)
-  title     String         @db.VarChar(150)
+  title     String         @db.VarChar(100)
   message   String         @db.VarChar(500)
   tanggal   DateTime
   readBy    String[]       @default([]) @db.VarChar(36)
@@ -318,7 +318,7 @@ model KematianHewan {
   hewan       Hewan            @relation(fields: [hewanId], references: [id], onDelete: Cascade)
   tanggalMati DateTime
   penyebab    PenyebabKematian
-  catatan     String?          @db.VarChar(500)
+  catatan     String?          @db.VarChar(255)
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -333,7 +333,7 @@ model PenjualanHewan {
   harga         Int
   pembeli       String   @db.VarChar(100)
   kontakPembeli String?  @db.VarChar(50)
-  catatan       String?  @db.VarChar(500)
+  catatan       String?  @db.VarChar(255)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -347,7 +347,7 @@ model PembelianHewan {
   tanggalBeli DateTime
   harga       Int
   penjual     String   @db.VarChar(100)
-  catatan     String?  @db.VarChar(500)
+  catatan     String?  @db.VarChar(255)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
