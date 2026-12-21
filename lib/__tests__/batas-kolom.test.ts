@@ -19,15 +19,23 @@ describe('ukuran kolom database sama dengan batas aplikasi', () => {
     ['User', 'phone', 'telepon'], ['User', 'rejectionReason', 'alasanTolak'],
     ['PushSubscription', 'endpoint', 'endpointPush'], ['PushSubscription', 'p256dh', 'kunciP256dh'], ['PushSubscription', 'auth', 'kunciAuth'],
     ['Farm', 'nama', 'namaFarm'], ['Farm', 'alamat', 'alamat'], ['Farm', 'deskripsi', 'deskripsi'],
-    ['Farm', 'geojson', 'geojson'], ['Farm', 'sertifikatUrl', 'urlFile'], ['Farm', 'rejectionReason', 'alasanTolak'],
-    ['Hewan', 'tag', 'tag'], ['Hewan', 'nama', 'namaHewan'], ['Hewan', 'fotoUrl', 'urlFile'],
+    ['Farm', 'geojson', 'geojson'], ['Farm', 'sertifikatUrl', 'urlSertifikat'], ['Farm', 'rejectionReason', 'alasanTolak'],
+    ['Hewan', 'tag', 'tag'], ['Hewan', 'nama', 'namaHewan'], ['Hewan', 'fotoUrl', 'urlFoto'], ['RekamMedis', 'fotoUrl', 'urlFoto'],
     ['RekamMedis', 'diagnosis', 'diagnosis'], ['RekamMedis', 'obat', 'obat'], ['RekamMedis', 'namaDokter', 'namaDokter'], ['RekamMedis', 'notes', 'catatanMedis'],
     ['Reproduksi', 'anakTag', 'anakTag'], ['TransferHewan', 'alasan', 'alasanTransfer'],
     ['BeratBadan', 'catatan', 'catatan'], ['KematianHewan', 'catatan', 'catatan'],
     ['Notifikasi', 'title', 'judulNotifikasi'], ['Notifikasi', 'message', 'pesanNotifikasi'], ['Notifikasi', 'refKey', 'refKey'],
-    ['PenjualanHewan', 'pembeli', 'pihak'], ['PenjualanHewan', 'kontakPembeli', 'kontak'], ['PenjualanHewan', 'catatan', 'catatan'],
+    ['PenjualanHewan', 'pembeli', 'pihak'], ['PenjualanHewan', 'kontakPembeli', 'telepon'], ['PenjualanHewan', 'catatan', 'catatan'],
     ['PembelianHewan', 'penjual', 'pihak'], ['PembelianHewan', 'catatan', 'catatan'],
   ] as const)('%s.%s', (model, kolom, kunci) => expect(ukuran(model, kolom)).toBe(BATAS[kunci]))
+
+  it('kolom buatan sistem sepanjang nilai terpanjang yang dibentuk aplikasi', () => {
+    const uuid = '123e4567-e89b-42d3-a456-426614174000'
+    expect(`/api/files/hewan/${uuid}/${uuid}.webp`).toHaveLength(BATAS.urlFoto)
+    expect(`/api/files/sertifikat/${uuid}.webp`).toHaveLength(BATAS.urlSertifikat)
+    expect(`BERAT-${uuid}-2026-12`).toHaveLength(BATAS.refKey)
+    expect(Array(3).fill('x'.repeat(BATAS.tag)).join(', ')).toHaveLength(BATAS.anakTag)
+  })
 
   it('tag RFID 64 karakter, sama dengan batas di actions/rfid.ts', () => expect(ukuran('TagRfid', 'rfidUid')).toBe(64))
 
@@ -62,6 +70,13 @@ describe('validasi menolak teks yang melebihi kolom', () => {
     expect(penjualanSchema.safeParse({ tanggalJual: '2026-01-01', harga: '1', pembeli: x(101) }).success).toBe(false)
     expect(pembelianSchema.safeParse({ tanggalBeli: '2026-01-01', harga: '1', penjual: x(101) }).success).toBe(false)
   })
+})
+
+describe('kontak pembeli memakai format telepon', () => {
+  const jual = (kontakPembeli?: string) => penjualanSchema.safeParse({ tanggalJual: '2026-01-01', harga: '1', pembeli: 'Budi', kontakPembeli })
+  it('08... disimpan sebagai +62...', () => expect(jual('0812 3456 7890').data?.kontakPembeli).toBe('+6281234567890'))
+  it('boleh kosong', () => expect(jual('').success && jual(undefined).success).toBe(true))
+  it('alamat ditolak', () => expect(jual('Jl. Raya Serang').success).toBe(false))
 })
 
 describe('teleponSchema', () => {

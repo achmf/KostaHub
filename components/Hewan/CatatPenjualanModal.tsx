@@ -118,8 +118,8 @@ export function CatatPenjualanModal({ hewanId, hewanNama, hewanTag, onClose }: P
             </div>
 
             <div>
-              <label htmlFor="kontakPembeli" style={labelStyle}>KONTAK PEMBELI (OPSIONAL)</label>
-              <input id="kontakPembeli" name="kontakPembeli" maxLength={BATAS.kontak} placeholder="No. HP / alamat" className={KELAS_KOLOM} />
+              <label htmlFor="kontakPembeli" style={labelStyle}>NO. HP PEMBELI (OPSIONAL)</label>
+              <input id="kontakPembeli" name="kontakPembeli" type="tel" maxLength={BATAS.telepon} placeholder="+6281234567890" className={KELAS_KOLOM} />
               <PesanKolom salah={validasi.salah} nama="kontakPembeli" />
             </div>
 

@@ -14,8 +14,6 @@ export const BATAS = {
   hashPassword: 60,
   /** Nomor telepon format E.164: "+" dan maksimal 15 digit termasuk kode negara, mis. +6281234567890. */
   telepon: 16,
-  /** Kontak pembeli: nomor telepon atau keterangan singkat kontak. */
-  kontak: 50,
   /** Alasan penolakan akun atau farm yang ditulis admin. */
   alasanTolak: 255,
   namaFarm: 100,
@@ -24,12 +22,14 @@ export const BATAS = {
   deskripsi: 500,
   /** GeoJSON poligon kandang, kira-kira 40 karakter per titik, jadi sekitar 500 titik. */
   geojson: 20000,
-  /** Path file di penyimpanan, paling panjang "/api/files/hewan/<uuid>/<uuid>.webp" = 95 karakter. */
-  urlFile: 100,
+  /** Path foto hewan: "/api/files/hewan/" (17) + uuid (36) + "/" + uuid (36) + ".webp" (5) = 95 karakter (lib/storage.ts). */
+  urlFoto: 95,
+  /** Path sertifikat: "/api/files/sertifikat/" (22) + uuid (36) + ".webp" (5) = 63 karakter (lib/storage.ts). */
+  urlSertifikat: 63,
   /** Tag hewan buatan sistem: 5 digit kode + nomor urut 3 sampai 6 digit (lib/tag-hewan.ts) = paling panjang 11. */
   tag: 11,
   /** Daftar tag anak sekelahiran: maksimal 3 tag x 11 karakter + 2 pemisah ", " = 37 karakter. */
-  anakTag: 40,
+  anakTag: 37,
   namaHewan: 50,
   diagnosis: 255,
   obat: 255,
@@ -43,8 +43,8 @@ export const BATAS = {
   /** Judul notifikasi; judul otomatis terpanjang "Jadwal Kontrol Medis: <tag> (<nama>)" = 86 karakter. */
   judulNotifikasi: 100,
   pesanNotifikasi: 500,
-  /** Kunci dedup notifikasi, paling panjang "BERAT-<uuid>-YYYY-MM" = 50 karakter. */
-  refKey: 60,
+  /** Kunci dedup notifikasi, paling panjang "BERAT-" (6) + uuid (36) + "-YYYY-MM" (8) = 50 karakter. */
+  refKey: 50,
   /** Alamat push service berbeda-beda per browser; FCM sekitar 200-300 karakter. */
   endpointPush: 1000,
   /** Kunci publik P-256 (65 byte) dalam base64url = 87 karakter. */
