@@ -97,7 +97,7 @@ function ToastItem({ toast, removeToast }: { toast: ToastOptions, removeToast: (
       <div className="w-1.5 shrink-0" style={{ background: styles.bg }} />
       <div className="p-4 flex gap-3 flex-1 items-start">
         <div className="mt-0.5 shrink-0">{styles.icon}</div>
-        <div className="flex-1 min-w-0 pr-2 break-words">
+        <div className="flex-1 min-w-0 pr-2 wrap-anywhere">
           <h4 className="font-medium" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: palette.ink, lineHeight: 1.3 }}>
             {toast.title}
           </h4>

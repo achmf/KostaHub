@@ -180,10 +180,10 @@ export default function AdminActivityClient({ activities }: { activities: Activi
                     {/* Ponsel: badge & link farm turun ke bawah teks agar judul tidak terjepit */}
                     <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2">
                       <div className="min-w-0 w-full sm:w-auto">
-                        <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500, color: palette.ink }}>
+                        <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, fontWeight: 500, color: palette.ink }}>
                           {item.title}
                         </div>
-                        <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted, marginTop: 2 }}>
+                        <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: palette.muted, marginTop: 2 }}>
                           {item.subtitle}
                         </div>
                       </div>
@@ -209,7 +209,7 @@ export default function AdminActivityClient({ activities }: { activities: Activi
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: 'rgba(13,20,15,0.65)', letterSpacing: '0.05em' }}>
                       <span className="flex items-center gap-1.5" suppressHydrationWarning><Clock size={9} />{timeAgo(item.timestamp)}</span>
                       {item.farmNama && (
-                        <span className="min-w-0 break-words" style={{ color: 'rgba(13,20,15,0.65)' }}>{item.farmNama}</span>
+                        <span className="min-w-0 wrap-anywhere" style={{ color: 'rgba(13,20,15,0.65)' }}>{item.farmNama}</span>
                       )}
                     </div>
                   </div>

@@ -44,7 +44,7 @@ export function Badge({
   const c = surface === 'dark' ? mapDark[variant] || mapDark.default : mapLight[variant] || mapLight.default
   return (
     <span
-      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded"
+      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2 py-0.5 rounded"
       style={{
         background: c.bg,
         color: c.fg,
@@ -162,7 +162,7 @@ export function KostaButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-full inline-flex items-center gap-2 transition-transform active:scale-[0.97] hover:-translate-y-px cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${sz} ${className}`}
+      className={`rounded-full inline-flex items-center gap-2 transition-transform active:scale-[0.97] hover:-translate-y-px cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed wrap-break-word ${sz} ${className}`}
       style={{ fontFamily: "'Inter',sans-serif", ...styles[variant], ...style }}
     >
       {children}

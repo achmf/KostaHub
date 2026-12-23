@@ -65,7 +65,7 @@ export default async function RekamMedisHewanPage(props: { params: Promise<{ id:
               <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.08em', opacity: 0.55 }}>
                 {hewan.tag}
               </div>
-              <h1 className="mt-3 mb-4 break-words" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.75rem, 7vw, 2.5rem)', lineHeight: 1, letterSpacing: '-0.025em' }}>
+              <h1 className="mt-3 mb-4 wrap-anywhere" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(1.75rem, 7vw, 2.5rem)', lineHeight: 1, letterSpacing: '-0.025em' }}>
                 Riwayat Medis: {hewan.nama || 'Tanpa Nama'}
               </h1>
               <div className="flex gap-2 flex-wrap">

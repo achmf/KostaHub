@@ -1029,7 +1029,7 @@ export default function DashboardClient({
                   <div key={d.name}>
                     <div className="flex items-center justify-between mb-1">
                       <span
-                        className="min-w-0 break-words"
+                        className="min-w-0 wrap-anywhere"
                         style={{
                           fontFamily: "'Inter',sans-serif",
                           fontSize: 12.5,
@@ -1246,7 +1246,7 @@ export default function DashboardClient({
                     {(r.induk.nama || r.induk.tag || '?').slice(0, 1)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
+                    <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
                       {r.induk.nama || 'Tanpa Nama'}
                     </div>
                     <div
@@ -1319,7 +1319,7 @@ export default function DashboardClient({
               >
                 <Syringe size={14} className="shrink-0" style={{ color: palette.ochre, marginTop: 3 }} />
                 <div className="flex-1 min-w-0">
-                  <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
+                  <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>
                     {n.title ?? n.message ?? 'Jadwal kontrol'}
                   </div>
                   <div
