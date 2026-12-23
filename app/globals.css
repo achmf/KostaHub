@@ -106,6 +106,12 @@ body {
    `clip` (bukan `hidden`) supaya position: sticky tetap berfungsi. */
 body { overflow-x: clip; }
 
+/* Teks isian pengguna tanpa spasi (nama 100 karakter) dibungkus, bukan mendorong flex/grid melebar. */
+body { overflow-wrap: anywhere; }
+
+/* Header tabel tidak dipotong per huruf, supaya kolom angka pendek tidak menyusut. */
+table th { overflow-wrap: normal; }
+
 /* iOS Safari otomatis zoom saat fokus ke input < 16px — paksa 16px di perangkat sentuh */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),

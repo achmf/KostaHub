@@ -75,8 +75,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 </div>
               </div>
               {/* Desktop farm name */}
-              <div className="hidden lg:flex items-center gap-2">
-                <span
+              <div className="hidden lg:flex items-center gap-2 min-w-0">
+                <span className="shrink-0"
                   style={{
                     fontFamily: "'JetBrains Mono',monospace",
                     fontSize: 12,
@@ -89,7 +89,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 {farmName && (
                   <>
                     <span style={{ color: 'rgba(13,20,15,0.65)', fontSize: 12 }}>/</span>
-                    <span
+                    <span className="min-w-0"
                       style={{
                         fontFamily: "'Inter',sans-serif",
                         fontSize: 12,

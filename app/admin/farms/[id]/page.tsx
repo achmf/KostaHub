@@ -266,7 +266,7 @@ export default async function AdminFarmDetailPage({
           {farm.deskripsi && (
             <div>
               <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, letterSpacing: '0.1em', marginBottom: 4 }}>DESKRIPSI</div>
-              <p className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.7)', lineHeight: 1.55 }}>{farm.deskripsi}</p>
+              <p className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: 'rgba(13,20,15,0.7)', lineHeight: 1.55 }}>{farm.deskripsi}</p>
             </div>
           )}
           <div className="grid grid-cols-2 gap-4">
@@ -337,7 +337,7 @@ export default async function AdminFarmDetailPage({
                         {LABEL_KELOMPOK_MEDIS[kelompokMedis(rm.kategori)]}
                       </Badge>
                     </div>
-                    <div className="break-words mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{rm.diagnosis}</div>
+                    <div className="wrap-anywhere mt-0.5" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: 'rgba(13,20,15,0.65)' }}>{rm.diagnosis}</div>
                     <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: extra.muted, marginTop: 2 }}>{formatTanggalWIB(rm.tanggal)}</div>
                   </div>
                 </div>
@@ -459,7 +459,7 @@ export default async function AdminFarmDetailPage({
                         {u.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500 }}>{u.name}</div>
+                        <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500 }}>{u.name}</div>
                         <div className="break-all" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, color: extra.muted }}>{u.email}</div>
                       </div>
                     </div>

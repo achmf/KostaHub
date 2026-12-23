@@ -95,7 +95,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
           <form action={logout} onSubmit={forgetPushOnThisDevice}>
             <button
               type="submit"
-              className="cursor-pointer min-h-10 sm:min-h-0 px-3 py-1.5 rounded-full text-xs"
+              className="cursor-pointer shrink-0 whitespace-nowrap min-h-10 sm:min-h-0 px-3 py-1.5 rounded-full text-xs"
               style={{
                 fontFamily: "'Inter',sans-serif",
                 border: `1px solid ${palette.border}`,
@@ -225,7 +225,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-0.5">
                       <span
-                        className="min-w-0 break-words"
+                        className="min-w-0 wrap-anywhere"
                         style={{
                           fontFamily: "'Fraunces',serif",
                           fontSize: 17,
@@ -314,7 +314,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                   <Clock size={20} style={{ color: palette.inkMuted }} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className="break-words" style={{ fontFamily: "'Fraunces',serif", fontSize: 17, fontWeight: 600, color: palette.ink }}>
+                  <span className="wrap-anywhere" style={{ fontFamily: "'Fraunces',serif", fontSize: 17, fontWeight: 600, color: palette.ink }}>
                     {farm.nama}
                   </span>
                   <div className="flex items-center gap-1.5 mt-0.5">
@@ -347,7 +347,7 @@ export default function FarmPickerClient({ farms, userName, userRole, activeFarm
                   <XCircle size={20} style={{ color: '#B5443B' }} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className="break-words" style={{ fontFamily: "'Fraunces',serif", fontSize: 17, fontWeight: 600, color: palette.ink }}>
+                  <span className="wrap-anywhere" style={{ fontFamily: "'Fraunces',serif", fontSize: 17, fontWeight: 600, color: palette.ink }}>
                     {farm.nama}
                   </span>
                   <div className="flex items-center gap-1.5 mt-0.5">

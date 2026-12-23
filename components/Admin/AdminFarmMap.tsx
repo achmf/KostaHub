@@ -172,7 +172,7 @@ function FarmPopupContent({ farm }: { farm: AdminFarm }) {
   const hasPolygon = !!farm.geojson
 
   return (
-    <div style={{ fontFamily: "'Inter', sans-serif", minWidth: 240, maxWidth: 260, overflowWrap: 'break-word', padding: '4px 0', paddingRight: 12 }}>
+    <div style={{ fontFamily: "'Inter', sans-serif", minWidth: 240, maxWidth: 260, overflowWrap: 'anywhere', padding: '4px 0', paddingRight: 12 }}>
       {/* Header */}
       <div style={{ marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>

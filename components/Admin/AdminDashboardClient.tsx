@@ -15,6 +15,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
+import { potongLabel } from '@/lib/utils'
 import {
   Building2,
   Users,
@@ -380,9 +381,9 @@ export default function AdminDashboardClient({
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <Flame size={11} style={{ color: palette.danger, flexShrink: 0 }} />
-                      <span className="min-w-0 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }}>{f.nama}</span>
+                      <span className="min-w-0 wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }}>{f.nama}</span>
                     </div>
-                    <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.danger, fontWeight: 600 }}>
+                    <span className="shrink-0" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.danger, fontWeight: 600 }}>
                       {f.mortalityRate}%
                     </span>
                   </Link>
@@ -427,7 +428,7 @@ export default function AdminDashboardClient({
                   >
                     <AlertTriangle size={12} style={{ color: palette.danger, flexShrink: 0, marginTop: 2 }} />
                     <div className="min-w-0">
-                      <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }}>
+                      <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fontWeight: 500, color: palette.ink }}>
                         {alert.nama}
                       </div>
                       <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: palette.danger, letterSpacing: '0.05em' }}>
@@ -563,7 +564,7 @@ export default function AdminDashboardClient({
                       <BarChart data={sorted} layout="vertical" margin={{ top: 0, right: 40, left: 0, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="rgba(13,20,15,0.05)" horizontal={false} vertical={true} />
                         <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
-                        <YAxis dataKey="shortName" type="category" width={100} tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} axisLine={false} tickLine={false} />
+                        <YAxis tickFormatter={potongLabel} dataKey="shortName" type="category" width={100} tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} axisLine={false} tickLine={false} />
                         <Tooltip
                           content={<CustomTooltip />}
                           cursor={{ fill: 'rgba(13,20,15,0.04)' }}
@@ -671,7 +672,7 @@ export default function AdminDashboardClient({
                   <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
                   <YAxis
                     type="category"
-                    dataKey="name"
+                    dataKey="name" tickFormatter={potongLabel}
                     width={140}
                     tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }}
                     axisLine={false}
@@ -729,7 +730,7 @@ export default function AdminDashboardClient({
                         <Building2 size={13} style={{ color: f.status === 'AKTIF' ? palette.moss : palette.danger }} />
                       </div>
                       <div className="min-w-0">
-                        <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500, color: palette.ink }}>
+                        <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12.5, fontWeight: 500, color: palette.ink }}>
                           {f.namaPanjang}
                         </div>
                         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: f.status === 'AKTIF' ? palette.moss : palette.danger, letterSpacing: '0.08em' }}>

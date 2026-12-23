@@ -17,6 +17,7 @@ import {
   Pie,
   Cell,
 } from 'recharts'
+import { potongLabel } from '@/lib/utils'
 
 const palette = {
   ink: '#0D140F',
@@ -179,7 +180,7 @@ export default function AdminAnalyticsClient({
                       <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
                       <YAxis 
                         type="category" 
-                        dataKey="shortName" 
+                        dataKey="shortName" tickFormatter={potongLabel} 
                         width={110} 
                         tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} 
                         axisLine={false} 
@@ -234,7 +235,7 @@ export default function AdminAnalyticsClient({
               {mortalityP.paged.map((farm, i) => (
                   <div key={farm.id}>
                     <div className="flex items-center justify-between gap-3 mb-1.5">
-                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }} className="min-w-0 break-words">
+                      <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 13, color: palette.ink }} className="min-w-0 wrap-anywhere">
                         {farm.namaPanjang}
                       </span>
                       <span style={{
@@ -320,7 +321,7 @@ export default function AdminAnalyticsClient({
                         <XAxis type="number" tick={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, fill: 'rgba(13,20,15,0.65)' }} axisLine={false} tickLine={false} />
                         <YAxis 
                           type="category" 
-                          dataKey="shortName"
+                          dataKey="shortName" tickFormatter={potongLabel}
                           width={110} 
                           tick={{ fontFamily: "'Inter',sans-serif", fontSize: 12, fill: 'rgba(13,20,15,0.7)' }} 
                           axisLine={false} 

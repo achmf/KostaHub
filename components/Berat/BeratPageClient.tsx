@@ -315,7 +315,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
               <div className="mt-2" style={{ fontFamily: "'Fraunces',serif", fontSize: 'clamp(26px, 7vw, 30px)', lineHeight: 1, letterSpacing: '-0.02em' }}>
                 {s.v}
               </div>
-              <div className="mt-1 opacity-60 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
+              <div className="mt-1 opacity-60 wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 12 }}>
                 {s.sub}
               </div>
             </motion.div>
@@ -388,7 +388,7 @@ export default function BeratPageClient({ hewanList, canEdit }: { hewanList: Hew
                 {(h.nama || h.tag).slice(0, 1)}
               </div>
               <div className="min-w-0">
-                <div className="break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{h.nama || 'Tanpa Nama'}</div>
+                <div className="wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 13 }}>{h.nama || 'Tanpa Nama'}</div>
                 <div className="opacity-55" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11 }}>{h.tag}</div>
               </div>
             </div>

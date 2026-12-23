@@ -14,3 +14,6 @@ const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '
 export function escapeHtml(value: unknown): string {
   return String(value ?? '').replace(/[&<>"']/g, (c) => HTML_ESCAPES[c])
 }
+
+/** Label sumbu grafik (SVG) tidak bisa membungkus kata panjang, jadi dipotong; teks penuh ada di tooltip. */
+export const potongLabel = (v: string) => (v.length > 16 ? `${v.slice(0, 15)}…` : v)
