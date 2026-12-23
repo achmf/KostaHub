@@ -208,7 +208,7 @@ export function HewanMedisList({ hewans }: { hewans: HewanMedis[] }) {
               <Link key={h.id} href={`/medis/${h.id}`} className="block transition-colors hover:bg-[rgba(13,20,15,0.015)] group">
                 <div className="px-5 py-4 flex flex-col md:grid md:grid-cols-[1.5fr_1fr_2fr_auto] gap-3 md:gap-4 items-start md:items-center relative">
                   <div className="flex w-full justify-between items-start gap-3 md:w-auto md:block pr-8 md:pr-0">
-                    <div className="min-w-0 break-words">
+                    <div className="min-w-0 wrap-anywhere">
                       <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>
                         {h.nama || 'Tanpa Nama'} <span className="opacity-50 ml-1 text-xs font-normal">{h.kelamin === 'BETINA' ? '♀ Betina' : '♂ Jantan'}</span>
                       </div>

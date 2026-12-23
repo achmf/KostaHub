@@ -169,7 +169,7 @@ function MapResizer() {
 function buildPopupHtml(farm: Farm, isAdmin: boolean) {
   const isActive = farm.status === 'AKTIF'
   return `
-    <div style="font-family:'Inter',sans-serif; min-width:220px; max-width:240px; overflow-wrap:break-word; padding:4px 0;">
+    <div style="font-family:'Inter',sans-serif; min-width:220px; max-width:240px; overflow-wrap:anywhere; padding:4px 0;">
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
         <div style="width:8px;height:8px;border-radius:50%;background:${isActive ? '#4ade80' : '#9ca3af'};flex-shrink:0;"></div>
         <strong style="font-size:14px;color:#0D140F;">${escapeHtml(farm.nama)}</strong>

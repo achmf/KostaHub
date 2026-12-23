@@ -154,7 +154,7 @@ export default async function AdminLaporanPage() {
           {farmDetailList.map((farm) => (
             <div key={farm.id} className="px-4 py-4" style={{ borderTop: `1px solid ${palette.border}` }}>
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 break-words" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{farm.nama}</div>
+                <div className="min-w-0 wrap-anywhere" style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}>{farm.nama}</div>
                 <span
                   className="shrink-0 px-2 py-0.5 rounded-full"
                   style={{

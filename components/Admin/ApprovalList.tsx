@@ -600,7 +600,7 @@ export default function ApprovalList({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="min-w-0 break-words" style={{ fontWeight: 500, fontSize: 15 }}>
+                    <span className="min-w-0 wrap-anywhere" style={{ fontWeight: 500, fontSize: 15 }}>
                       {user.name}
                     </span>
                     <span
@@ -622,7 +622,7 @@ export default function ApprovalList({
                   >
                     <span className="flex items-center gap-1 min-w-0">
                       <Building2 size={11} className="shrink-0" />
-                      <span className="min-w-0 break-words">{user.farm?.nama}</span>
+                      <span className="min-w-0 wrap-anywhere">{user.farm?.nama}</span>
                     </span>
                     <span className="flex items-center gap-1 min-w-0">
                       <Mail size={11} className="shrink-0" />
@@ -660,7 +660,7 @@ export default function ApprovalList({
                   >
                     <div className="grid md:grid-cols-2 gap-6 pt-5">
                       {/* Owner info */}
-                      <div>
+                      <div className="min-w-0">
                         <div
                           className="mb-3"
                           style={{
@@ -680,8 +680,8 @@ export default function ApprovalList({
                           }}
                         >
                           <div className="flex items-center gap-2">
-                            <User size={13} style={{ opacity: 0.5 }} />
-                            {user.name}
+                            <User size={13} className="shrink-0" style={{ opacity: 0.5 }} />
+                            <span className="min-w-0 wrap-anywhere">{user.name}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Mail size={13} className="shrink-0" style={{ opacity: 0.5 }} />
@@ -697,7 +697,7 @@ export default function ApprovalList({
                       </div>
 
                       {/* Farm info */}
-                      <div>
+                      <div className="min-w-0">
                         <div
                           className="mb-3"
                           style={{
@@ -717,13 +717,13 @@ export default function ApprovalList({
                           }}
                         >
                           <div className="flex items-center gap-2">
-                            <Building2 size={13} style={{ opacity: 0.5 }} />
-                            {user.farm?.nama}
+                            <Building2 size={13} className="shrink-0" style={{ opacity: 0.5 }} />
+                            <span className="min-w-0 wrap-anywhere">{user.farm?.nama}</span>
                           </div>
                           {user.farm?.alamat && (
                             <div className="flex items-center gap-2">
                               <MapPin size={13} className="shrink-0" style={{ opacity: 0.5 }} />
-                              {user.farm.alamat}
+                              <span className="min-w-0 wrap-anywhere">{user.farm.alamat}</span>
                             </div>
                           )}
                           {user.farm?.lat && user.farm?.lng && (

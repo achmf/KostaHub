@@ -112,7 +112,7 @@ export function FarmMemberships({ farms }: FarmMembershipsProps) {
                     </div>
                     <div className="flex-1 min-w-24">
                       <div
-                        className="break-words"
+                        className="wrap-anywhere"
                         style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, fontWeight: 500, color: palette.ink }}
                       >
                         {farm.nama}

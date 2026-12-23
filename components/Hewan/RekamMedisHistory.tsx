@@ -144,7 +144,7 @@ export function RekamMedisHistory({ records, canEdit = false }: { records: Rekam
                 <div className="flex items-center gap-2 opacity-50 mb-2" style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, letterSpacing: '0.05em' }}>
                   <FileText size={12} /> CATATAN MEDIS
                 </div>
-                <div className="p-4 rounded-xl border leading-relaxed break-words" style={{ borderColor: palette.border, fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
+                <div className="p-4 rounded-xl border leading-relaxed wrap-anywhere" style={{ borderColor: palette.border, fontFamily: "'Inter',sans-serif", fontSize: 14 }}>
                   {selectedRecord.notes}
                 </div>
               </div>

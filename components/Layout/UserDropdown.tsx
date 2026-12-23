@@ -120,8 +120,7 @@ export default function UserDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="absolute right-0 top-full mt-2 z-50 max-w-[calc(100vw-1.5rem)]"
-            style={{ minWidth: 240 }}
+            className="absolute right-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-1.5rem)]"
             role="menu"
             aria-labelledby="user-dropdown-trigger"
           >
